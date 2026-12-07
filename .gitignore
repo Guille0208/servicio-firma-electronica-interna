@@ -12,3 +12,7 @@ documento_alterado.txt
 # Python
 __pycache__/
 *.pyc
+
+# Makle P2: secretos y almacenamiento
+.env.p2
+data/

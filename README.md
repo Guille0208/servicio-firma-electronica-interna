@@ -100,3 +100,9 @@ El servidor limita cada línea JSON a 1 MiB. El cliente limita los archivos a 72
 | `pruebasextra.py` | Catorce pruebas de casos límite e integración; requiere el servidor, `firma.json` y las claves. |
 | `Makefile` | Compilación con GCC y `pkg-config`. |
 | `ejemplo_informe.txt` | Documento de ejemplo para probar el cliente. |
+
+## Versión Makle: integración P2
+
+La rama `P2documentos` agrega una API de documentos independiente. Consulta
+[P2_INTEGRACION.md](P2_INTEGRACION.md) para endpoints, autenticación, carga,
+descarga y despliegue. La carga de documentos no ejecuta la firma automáticamente.
