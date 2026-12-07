@@ -1,6 +1,112 @@
-# firmad — Servicio de Firma Electrónica Interna
+# Makle — Firma electrónica interna y API de documentos para P2
 
-Prototipo académico del curso de Sistemas Operativos (UNAMBA) para firmar y verificar documentos mediante Ed25519. Incluye un servidor TCP secuencial escrito en C y un cliente de consola en Python. El servidor escucha únicamente en `127.0.0.1:5050`.
+Proyecto académico de Sistemas Operativos (UNAMBA) con dos servicios independientes:
+
+| Componente | Función | Dirección predeterminada |
+| --- | --- | --- |
+| `firmad` (C + OpenSSL/Jansson) | Firmar y verificar bytes con Ed25519 por TCP | `127.0.0.1:5050` |
+| API documental Makle (Python + SQLite) | Cargar, consultar y descargar PDF/TXT para el equipo P2 | `http://127.0.0.1:3002` |
+
+La API de documentos ya está integrada en **`main`**; su desarrollo está en
+`P2documentos`. P2 puede descargar documentos para extraer texto e indexarlo en
+Qdrant. La extracción, el OCR, Qdrant y las respuestas RAG pertenecen al servicio
+de P2 y no están implementados en este repositorio.
+
+**Cargar un documento no lo firma.** La firma se genera por separado con
+`cliente.py` y se guarda en un JSON externo; no se incrusta una firma en el PDF.
+El hash SHA-256 de la API permite identificar contenido, no certificar al firmante.
+
+## API de documentos: inicio rápido
+
+Requiere Python 3.10 o superior, sin paquetes Python adicionales. Desde la raíz
+del repositorio, genera la configuración una sola vez (no sobrescribe tokens):
+
+```bash
+python3 - <<'PY'
+import os
+import secrets
+os.umask(0o077)
+with open('.env.p2', 'x') as config:
+    config.write('P2_READ_TOKEN=' + secrets.token_urlsafe(48) + '\n')
+    config.write('P2_WRITE_TOKEN=' + secrets.token_urlsafe(48) + '\n')
+PY
+set -a
+. ./.env.p2
+set +a
+python3 api_documentos.py
+```
+
+Si `.env.p2` ya existe, conserva ese archivo y ejecuta solamente los pasos de
+carga de variables y arranque. No inicies otro proceso si systemd ya usa el puerto.
+Los tokens y `data/` están excluidos de Git. Comparte con P2 únicamente el token
+de lectura, por un canal privado; permite consultar todos los documentos de esta
+instancia. El token de escritura permite cargar y consultar.
+
+### Cargar y consultar documentos
+
+En otra terminal, carga las variables de `.env.p2` como se indica arriba:
+
+```bash
+python3 cargar_documento.py contrato.pdf --nombre 'Contrato de servicios' --tipo contrato
+curl -H "Authorization: Bearer $P2_READ_TOKEN" http://127.0.0.1:3002/api/documentos
+```
+
+Tipos admitidos: `contrato`, `cv`, `oferta`, `otro`. Archivos: PDF o TXT UTF-8,
+hasta 10 MiB. SQLite almacena metadatos y bytes originales en una transacción.
+
+| Método y ruta | Resultado | Acceso |
+| --- | --- | --- |
+| `GET /health` | Estado de la API y conexión con SQLite | Lectura o escritura |
+| `GET /api/documentos?limit=50&offset=0` | Lista paginada, total y metadatos | Lectura o escritura |
+| `GET /api/documentos/{id}` | Metadatos de un documento | Lectura o escritura |
+| `GET /api/documentos/{id}/archivo` | Archivo original | Lectura o escritura |
+| `POST /api/documentos` | Carga JSON con archivo en Base64 | Escritura |
+
+Todas las rutas requieren `Authorization: Bearer <token>`, incluida la descarga.
+Cada documento tiene `id`, `nombre`, `tipo`, `mime_type`, `tamano_bytes`, `sha256`,
+`creado_en`, `texto` y `archivo_url`. La URL del archivo es relativa a la base.
+En TXT, `texto` contiene el contenido; en PDF es `null` y P2 debe descargarlo.
+
+Consulta el [contrato completo para P2](P2_INTEGRACION.md) y la
+[respuesta real de un documento sintético](ejemplo_respuesta_p2.json).
+
+### Acceso desde otra computadora
+
+La API escucha solo dentro del servidor. Si tienes acceso SSH autorizado:
+
+```bash
+ssh -N -L 3002:127.0.0.1:3002 gaaa@192.168.122.87
+```
+
+Desde esa computadora usa `http://127.0.0.1:3002` con el token de lectura.
+La IP corresponde a la VM de esta instalación y puede cambiar. La conectividad
+desde las computadoras de P2 aún debe comprobarse; una red virtual privada no
+garantiza acceso desde la red de los compañeros. Para exposición compartida
+permanente, prepara HTTPS y un proxy; no expongas este servidor HTTP de laboratorio
+directamente a Internet ni envíes tokens por HTTP sin un túnel protegido.
+
+### Servicio y pruebas de la API
+
+La plantilla presupone el proyecto en `~/proyecto/servicio-firma-electronica-interna`:
+
+```bash
+mkdir -p ~/.config/systemd/user
+cp deploy/makle-p2.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now makle-p2
+systemctl --user status makle-p2
+python3 -m unittest -v test_api_documentos
+```
+
+Para mantener el servicio sin una sesión abierta, el administrador puede ejecutar
+`sudo loginctl enable-linger gaaa` (adapta el usuario en otras instalaciones).
+Las seis pruebas de integración usan una base temporal y comprueban permisos,
+listado/detalle/descarga, bytes PDF, entradas inválidas y persistencia tras reinicio.
+
+## Servicio de firma Ed25519
+
+El daemon de firma es secuencial y acepta un cliente a la vez. Se ejecuta por
+separado de la API documental; conserva el protocolo y cliente del prototipo.
 
 > **Alcance:** es un proyecto de laboratorio, no una firma institucional certificada. No lo expongas a redes externas ni uses sus claves de demostración para documentos reales.
 
@@ -101,8 +207,31 @@ El servidor limita cada línea JSON a 1 MiB. El cliente limita los archivos a 72
 | `Makefile` | Compilación con GCC y `pkg-config`. |
 | `ejemplo_informe.txt` | Documento de ejemplo para probar el cliente. |
 
-## Versión Makle: integración P2
+## Archivos de la integración P2
 
-La rama `P2documentos` agrega una API de documentos independiente. Consulta
-[P2_INTEGRACION.md](P2_INTEGRACION.md) para endpoints, autenticación, carga,
-descarga y despliegue. La carga de documentos no ejecuta la firma automáticamente.
+| Ruta | Propósito |
+| --- | --- |
+| `api_documentos.py` | API HTTP autenticada y almacenamiento SQLite |
+| `cargar_documento.py` | Cliente de carga de archivos PDF/TXT |
+| `test_api_documentos.py` | Seis pruebas de integración aisladas |
+| `deploy/makle-p2.service` | Servicio systemd de usuario |
+| `P2_INTEGRACION.md` | Contrato técnico, ejemplo de consumo y operación |
+| `ejemplo_respuesta_p2.json` | Respuesta real con datos sintéticos |
+
+## Alcance actual y siguientes pasos
+
+- **Integración con P2:** verificar la red de ambos equipos, entregar el token por
+  un canal privado y probar la extracción e indexación de un PDF de extremo a extremo.
+- **Firma vinculada al documento:** diseñar la relación entre ID, versión del
+  archivo y firma; la carga actual no firma ni valida firmas.
+- **Operación:** comprobar arranque tras reinicio, respaldos restaurables, espacio
+  disponible, cuotas y retención de documentos.
+- **Acceso compartido:** permisos por usuario/documento, rotación de credenciales,
+  auditoría y HTTPS si se amplía el uso más allá de la integración académica.
+- **Procesamiento:** extracción de texto/OCR en P2, deduplicación por ID/hash y
+  respuestas RAG con referencias a los documentos fuente.
+
+No hay edición ni eliminación de documentos en esta versión. La comprobación de
+PDF valida su cabecera, no su estructura completa ni ausencia de contenido dañino.
+La API admite archivos de hasta 10 MiB; el cliente de firma mantiene su límite
+de 720 KiB. El proyecto no incluye certificación institucional ni firma PDF PAdES.
