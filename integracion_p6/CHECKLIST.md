@@ -65,3 +65,16 @@ del documento para conocer la situacion actual.
 
 Los resultados documentados no sustituyen las pruebas
 de integracion extremo a extremo con aplicaciones reales.
+
+
+## Validaciones finales HTTPS - 10/12/2026
+
+- [x] Rotar las cuatro credenciales de G2 y G10.
+- [x] Comprobar el rechazo de credenciales antiguas.
+- [x] Eliminar el respaldo temporal de credenciales antiguas.
+- [x] Verificar autenticacion HTTPS con ngrok: 3/3.
+- [x] Verificar firma e integridad TXT: 6/6.
+- [x] Verificar PDF, DOCX y XLSX por HTTPS: 18/18.
+- [ ] Comprobar integracion desde el backend real de G2.
+- [ ] Comprobar integracion desde el backend real de G10.
+- [ ] Registrar las actas de integracion de ambos grupos.

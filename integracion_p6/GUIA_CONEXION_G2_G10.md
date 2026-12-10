@@ -7,20 +7,35 @@ G2 y G10 conservan sus documentos, usuarios y permisos.
 
 ## 2. Direccion HTTPS de pruebas
 
-Direccion temporal utilizada anteriormente con ngrok:
+Direccion utilizada y verificada el 10/12/2026:
 
 https://bluish-manager-blank.ngrok-free.dev
 
-Esta direccion pertenece al historial de pruebas.
-No se ha confirmado que siga funcionando actualmente.
+La conexion HTTPS se establece mediante ngrok,
+dirigido a la API local en 127.0.0.1:8056.
 
-El 10/12/2026 se comprobo que cloudflared.service
-esta activo en Ubuntu.
+Comando de inicio:
 
-La URL HTTPS publica actual y su accesibilidad
-desde los backends reales requieren validacion.
+`ngrok http 8056 --inspect=false`
 
-No publicar el puerto 8056 directamente en Internet.
+La direccion funciona mientras ngrok este conectado
+y el servicio API permanezca disponible.
+
+Resultados posteriores a la rotacion de credenciales:
+
+- Autenticacion HTTPS: 3/3.
+- Firma e integridad TXT: 6/6.
+- Firma, verificacion e integridad de PDF,
+  DOCX y XLSX: 18/18.
+
+Las pruebas fueron realizadas desde Ubuntu,
+utilizando las credenciales separadas de G2 y G10.
+
+La integracion con los backends reales de ambos
+grupos todavia requiere validacion.
+
+No compartir credenciales por GitHub ni
+incluirlas en el frontend publico.
 
 ## 3. Autenticacion
 

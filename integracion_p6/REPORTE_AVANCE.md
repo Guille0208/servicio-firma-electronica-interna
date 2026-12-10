@@ -60,3 +60,30 @@ Pendiente:
 
 La firma Ed25519 utiliza una clave de laboratorio
 y no certifica la identidad personal del firmante.
+
+
+## Validacion HTTPS posterior a la rotacion - 10/12/2026
+
+Se renovaron los tokens internos y las claves externas
+de los grupos G2 y G10.
+
+Resultados comprobados:
+
+- Autenticacion local: 7/7.
+- Autenticacion HTTPS mediante ngrok: 3/3.
+- Firma y verificacion de integridad TXT: 6/6.
+- Pruebas HTTPS PDF, DOCX y XLSX: 18/18.
+- Los documentos originales verificaron correctamente.
+- Los documentos alterados fueron rechazados.
+- Credenciales antiguas rechazadas.
+- Respaldo temporal de credenciales antiguas eliminado.
+- Servidor C y API Python activos.
+
+La direccion ngrok utilizada fue:
+https://bluish-manager-blank.ngrok-free.dev
+
+La URL requiere mantener ngrok ejecutandose.
+Las pruebas se ejecutaron desde Ubuntu.
+
+La integracion desde los backends reales de G2 y G10
+continua pendiente.
