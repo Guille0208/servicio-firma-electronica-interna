@@ -34,3 +34,29 @@ y G10 permanece pendiente.
 
 La firma Ed25519 es separada y utiliza una clave de
 laboratorio; no certifica la identidad personal.
+
+
+## Verificacion del despliegue - 10/12/2026
+
+Se comprobaron los siguientes componentes:
+
+- Servidor TCP firmad activo en 127.0.0.1:5050.
+- API HTTP Python activa en 127.0.0.1:8056.
+- Servicios administrados mediante systemd --user.
+- Directorio activo: firmad_prototipo.
+- Servicio cloudflared activo.
+- P6_REQUIRE_EDGE_PAIR=1 en el proceso de la API.
+- Autenticacion por parejas G2/G10 revisada.
+- 20/20 pruebas automatizadas aprobadas.
+- Repositorio main vinculado a origin/main.
+
+Pendiente:
+- Verificar la direccion HTTPS publica actual.
+- Confirmar arranque automatico despues de reiniciar.
+- Comprobar permisos de credenciales.
+- Rotar credenciales anteriormente expuestas.
+- Integrar con los backends reales G2 y G10.
+- Publicar las modificaciones locales pendientes.
+
+La firma Ed25519 utiliza una clave de laboratorio
+y no certifica la identidad personal del firmante.

@@ -10,9 +10,15 @@
 - [x] Plantillas systemd y contrato de API candidato.
 - [x] Mantener intactos archivos existentes y no modificar la API documental de P2.
 
-## Pendientes que requieren tu Ubuntu / grupos IHC
+## Lista inicial de instalacion e integracion (historica)
 
-- [ ] Copiar `integracion_p6` a la carpeta real del proyecto en VirtualBox.
+Esta lista conserva los pasos planteados inicialmente.
+Algunas actividades ya fueron verificadas parcialmente.
+Consultar la seccion de estado verificado al final
+del documento para conocer la situacion actual.
+
+
+- [x] Copiar `integracion_p6` a la carpeta real del proyecto en VirtualBox.
 - [ ] Verificar que `make`, `./firmad` y las claves locales funcionen.
 - [ ] Generar `.env.p6` con permisos 600; activar API HTTP local.
 - [ ] Ejecutar firma + verificación + documento alterado con **firmad real**.
@@ -26,3 +32,36 @@
 - [x] Ampliados los límites a 10 MiB por documento y 15 MiB por solicitud/línea JSON; realizadas pruebas de límites, firma y verificación.
 
 **Criterio de proyecto terminado:** G2 y G10 pueden firmar/verificar documentos de prueba desde sus propias aplicaciones y recibir una respuesta fiable de P6, con autorización y comunicación protegida. No se requiere que P6 almacene documentos ni integre RAG.
+
+
+## Estado verificado en Ubuntu - 10/12/2026
+
+### Componentes comprobados
+
+- [x] Servidor TCP `firmad` escuchando en 127.0.0.1:5050.
+- [x] API HTTP Python escuchando en 127.0.0.1:8056.
+- [x] Servicios `p6-firmad.service` y `p6-api.service` activos mediante systemd --user.
+- [x] Servicio cloudflared activo.
+- [x] Variable P6_REQUIRE_EDGE_PAIR=1 presente en el proceso de la API.
+- [x] Codigo de autenticacion por parejas G2/G10 revisado.
+- [x] Pruebas automatizadas de API y aislamiento: 20/20.
+- [x] Repositorio GitHub vinculado a origin/main.
+
+### Resultados registrados en el reporte
+
+- Pruebas HTTPS de autenticacion: 7/7.
+- Pruebas HTTPS con PDF, DOCX y XLSX: 9/9.
+- Limite por documento: 10 MB.
+- Limite por solicitud HTTP JSON: 15 MB.
+
+### Verificaciones pendientes
+
+- [ ] Confirmar el arranque automatico despues de reiniciar Ubuntu.
+- [ ] Verificar los permisos de los archivos de credenciales.
+- [ ] Confirmar la ruta HTTPS publica actualmente utilizada.
+- [ ] Rotar las credenciales expuestas anteriormente.
+- [ ] Validar la integracion con los backends reales de G2 y G10.
+- [ ] Revisar y publicar los cambios finales de GitHub.
+
+Los resultados documentados no sustituyen las pruebas
+de integracion extremo a extremo con aplicaciones reales.

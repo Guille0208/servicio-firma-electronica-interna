@@ -9,14 +9,22 @@ import uuid
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+from urllib.parse import urlsplit
 
 from .api import MAX_FILE
 
 
-def enviar(base_url, ruta, token, cuerpo):
+def enviar(base_url, ruta, token, edge_key, cuerpo):
+    direccion = urlsplit(base_url)
+    if direccion.scheme != "https" and not (
+        direccion.scheme == "http"
+        and direccion.hostname in ("127.0.0.1", "localhost", "::1")
+    ):
+        raise ValueError("Se requiere HTTPS para servidores remotos")
     req = Request(base_url.rstrip("/") + ruta,
                   data=json.dumps(cuerpo, separators=(",", ":")).encode("utf-8"),
                   headers={"Authorization": "Bearer " + token,
+                           "X-P6-Edge-Key": edge_key,
                            "Content-Type": "application/json"},
                   method="POST")
     try:
@@ -39,6 +47,12 @@ def main():
     secreto = os.getenv("P6_" + args.grupo + "_TOKEN", "")
     if not secreto:
         raise ValueError("No se ha cargado el token de " + args.grupo)
+
+    clave_externa = os.getenv("P6_" + args.grupo + "_EDGE_KEY", "")
+    if not clave_externa:
+        raise ValueError(
+            "No se ha cargado la clave externa de " + args.grupo
+        )
     if not args.archivo.is_file():
         raise ValueError("No existe el archivo solicitado")
     tamano = args.archivo.stat().st_size
@@ -50,7 +64,7 @@ def main():
     if args.operacion == "verificar":
         firma = json.loads(args.firma.read_text(encoding="utf-8"))
         solicitud["signature_b64"] = firma["signature_b64"]
-    res = enviar(args.base_url, ruta, secreto, solicitud)
+    res = enviar(args.base_url, ruta, secreto, clave_externa, solicitud)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     if res.get("status") != "OK":
         return 1
