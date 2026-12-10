@@ -16,3 +16,27 @@ __pycache__/
 # Makle P2: secretos y almacenamiento
 .env.p2
 data/
+
+# P6 - Credenciales y claves privadas
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+keys/
+*.pem
+*.key
+
+# P6 - Documentos y resultados locales
+firma*.json
+resultados_*.json
+P6_Documentos_Prueba/
+
+# P6 - Respaldos y archivos generados
+respaldo_*/
+*.tar.gz
+*.zip
+*.deb
+*.bin
+__pycache__/
+*.pyc

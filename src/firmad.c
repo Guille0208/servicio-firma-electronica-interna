@@ -20,7 +20,7 @@
 #include <unistd.h>
 
 #define SERVER_PORT 5050
-#define MAX_LINE (1024U * 1024U)
+#define MAX_LINE (15U * 1024U * 1024U)
 #define KEY_ID "demo-local"
 #define PRIVATE_PEM "keys/private.pem"
 #define PUBLIC_PEM "keys/public.pem"
