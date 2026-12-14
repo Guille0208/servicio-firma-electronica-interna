@@ -1,0 +1,111 @@
+
+/* ESPERANZA VIVA
+   Menú lateral adaptable a celulares.
+   No altera la versión de escritorio.
+*/
+
+@media (max-width: 768px) {
+
+  body .sidebar-viva {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: min(82vw, 300px) !important;
+    max-width: 300px !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    z-index: 10002 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    transform: translateX(-105%) !important;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.25s ease, visibility 0.25s ease;
+  }
+
+  body.ev-menu-open .sidebar-viva {
+    transform: translateX(0) !important;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  body.ev-menu-ready .admin-container,
+  body.ev-menu-ready .secretario-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  body.ev-menu-ready .main-content-viva,
+  body.ev-menu-ready .main-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    padding-top: 72px !important;
+  }
+
+  .ev-menu-boton {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 10001;
+    width: 44px;
+    height: 44px;
+    border: 2px solid #111;
+    border-radius: 9px;
+    background: #ffc107;
+    color: #111;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ev-menu-fondo {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(0, 0, 0, 0.65);
+    display: none;
+  }
+
+  body.ev-menu-open .ev-menu-fondo {
+    display: block;
+  }
+
+  .ev-menu-cerrar {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 3;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #111;
+    border-radius: 8px;
+    background: #111;
+    color: #ffc107;
+    font-size: 24px;
+    cursor: pointer;
+  }
+
+  body.ev-menu-open {
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 769px) {
+  .ev-menu-boton,
+  .ev-menu-cerrar,
+  .ev-menu-fondo {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.ev-menu-ready .sidebar-viva {
+    transition: none !important;
+  }
+}

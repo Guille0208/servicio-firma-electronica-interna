@@ -1,0 +1,924 @@
+---
+
+---
+
+<html lang="es">
+  <head>
+   <meta charset="UTF-8" />
+
+<script is:inline>
+  try {
+    document.documentElement.dataset.tema =
+      localStorage.getItem("evTema") === "claro"
+        ? "claro"
+        : "oscuro";
+  } catch {
+    document.documentElement.dataset.tema = "oscuro";
+  }
+</script>
+    <meta name="viewport" content="width=device-width" />
+  <title data-i18n="loginTituloPagina">
+  Acceso - Esperanza Viva
+</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+    />
+  </head>
+
+  <body>
+    <div class="login-overlay">
+      <div class="login-modal animate__animated animate__fadeInDown">
+<div class="modal-header-custom border-bottom border-secondary pb-3">
+
+<div class="d-flex justify-content-end align-items-center gap-2 flex-wrap mb-3 controles-login">
+
+  <button
+    id="btnAlternarTema"
+    type="button"
+    class="btn-tema"
+    aria-pressed="false"
+  >
+    <i class="bi bi-sun-fill" aria-hidden="true"></i>
+    <span>Activar modo claro</span>
+  </button>
+
+  <select
+    id="selectorIdioma"
+      class="form-select form-select-sm bg-dark text-warning border-warning"
+      aria-label="Seleccionar idioma"
+      data-i18n-aria-label="loginSeleccionarIdioma"
+      style="max-width: 160px;"
+    >
+      <option value="es">Español</option>
+      <option value="qu">Quechua Chanka</option>
+    </select>
+  </div>
+
+  <h1 class="text-warning fw-bold m-0 fs-5">
+    <i
+      class="bi bi-shield-lock-fill me-2"
+      aria-hidden="true"
+    ></i>
+
+    <span data-i18n="loginAcceso">ACCESO</span>
+    <span id="rolTexto">PERSONAL</span>
+  </h1>
+
+  <p
+    class="text-secondary small m-0 mt-1"
+    data-i18n="loginDescripcion"
+  >
+    Sistema de Conciliación Esperanza Viva
+  </p>
+
+</div>
+
+        <div class="modal-body-custom mt-4">
+<div
+  id="mensajeError"
+  class="alert-viva-error mb-3 animate__animated animate__shakeX"
+  role="alert"
+  aria-atomic="true"
+  style="display:none;"
+></div>
+
+          <div class="mb-3 text-start">
+<label
+  for="usuario"
+  class="label-viva"
+  data-i18n="loginUsuario"
+>
+  Nombre de Usuario
+</label>
+            <div class="input-group">
+              <span
+                class="input-group-text bg-black border-secondary text-secondary"
+              >
+                <i class="bi bi-person-fill"></i>
+              </span>
+
+<input
+  id="usuario"
+  type="text"
+  class="form-control input-wireframe"
+  placeholder="Ej: dquispe"
+  autocomplete="username"
+  aria-invalid="false"
+/>
+            </div>
+          </div>
+
+          <div class="mb-4 text-start">
+        <label
+  for="contrasena"
+  class="label-viva"
+  data-i18n="loginContrasena"
+>
+  Contraseña
+</label>
+
+            <div class="input-group">
+              <span
+                class="input-group-text bg-black border-secondary text-secondary"
+              >
+                <i class="bi bi-key-fill"></i>
+              </span>
+
+<input
+  id="contrasena"
+  type="password"
+  class="form-control input-wireframe"
+  placeholder="••••••••"
+  autocomplete="current-password"
+  aria-invalid="false"
+/>
+
+<button
+  id="btnMostrarContrasena"
+  type="button"
+  class="btn-mostrar-contrasena"
+  aria-label="Mostrar contraseña"
+  aria-pressed="false"
+  title="Mostrar contraseña"
+>
+  <i class="bi bi-eye" aria-hidden="true"></i>
+</button>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-center gap-3 mt-4">
+<button
+  id="btnCancelar"
+  class="btn-modal-white"
+  type="button"
+  data-i18n="loginCancelar"
+>
+  Cancelar
+</button>
+
+<button
+  id="btnIngresar"
+  class="btn-modal-yellow"
+  type="button"
+  data-i18n="loginIngresar"
+>
+  Iniciar Sesión
+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script is:inline>
+      const parametros = new URLSearchParams(window.location.search);
+
+const rolSeleccionado =
+  (parametros.get("rol") || "").trim().toUpperCase();
+
+const rolesPermitidos = ["DIRECTOR"];
+
+// Si no se seleccionó un rol, volver a la pantalla principal
+if (!rolesPermitidos.includes(rolSeleccionado)) {
+  window.location.replace("/consulta");
+}
+
+function traducirLogin(clave, respaldo) {
+  return window.traducirEV?.(clave) ?? respaldo;
+}
+
+const clavesRoles = { DIRECTOR: "rolDirector" };
+
+function actualizarRolTraducido() {
+  const clave = clavesRoles[rolSeleccionado];
+
+  document.getElementById("rolTexto").textContent =
+    clave
+      ? traducirLogin(clave, rolSeleccionado)
+      : traducirLogin("loginPersonal", "PERSONAL");
+}
+
+actualizarRolTraducido();
+
+document.addEventListener(
+  "idiomaEVActualizado",
+  actualizarRolTraducido
+);
+
+
+
+      const inputUsuario = document.getElementById("usuario");
+      const inputContrasena = document.getElementById("contrasena");
+
+const btnMostrarContrasena =
+  document.getElementById("btnMostrarContrasena");
+
+function actualizarBotonContrasena() {
+  const visible = inputContrasena.type === "text";
+
+  btnMostrarContrasena.setAttribute(
+    "aria-pressed",
+    String(visible)
+  );
+
+  btnMostrarContrasena.setAttribute(
+    "aria-label",
+    visible ? "Ocultar contraseña" : "Mostrar contraseña"
+  );
+
+  btnMostrarContrasena.title =
+    visible ? "Ocultar contraseña" : "Mostrar contraseña";
+
+  btnMostrarContrasena.querySelector("i").className =
+    visible ? "bi bi-eye-slash" : "bi bi-eye";
+}
+
+btnMostrarContrasena.addEventListener("click", () => {
+  inputContrasena.type =
+    inputContrasena.type === "password" ? "text" : "password";
+
+  actualizarBotonContrasena();
+});
+
+actualizarBotonContrasena();
+      const btnIngresar = document.getElementById("btnIngresar");
+      const btnCancelar = document.getElementById("btnCancelar");
+      const mensajeError = document.getElementById("mensajeError");
+
+      
+const rutas = { DIRECTOR: "/director/bandeja-solicitudes" };
+
+
+function mostrarError(mensaje) {
+  mensajeError.textContent = "";
+
+  const icono = document.createElement("i");
+  icono.className = "bi bi-exclamation-octagon-fill me-2";
+  icono.setAttribute("aria-hidden", "true");
+
+  mensajeError.appendChild(icono);
+  mensajeError.appendChild(
+    document.createTextNode(mensaje)
+  );
+
+  mensajeError.style.display = "block";
+}
+
+function limpiarError() {
+  mensajeError.style.display = "none";
+  mensajeError.textContent = "";
+
+  inputUsuario.setAttribute("aria-invalid", "false");
+  inputContrasena.setAttribute("aria-invalid", "false");
+}
+
+      async function ingresar() {
+        limpiarError();
+
+if (!rolesPermitidos.includes(rolSeleccionado)) {
+mostrarError(
+  traducirLogin(
+    "loginRolInvalido",
+    "Debe seleccionar un rol válido desde el menú de ingreso."
+  )
+);
+  return;
+}
+        const usuario = inputUsuario.value.trim();
+const contrasena = inputContrasena.value;
+        if (!usuario || !contrasena) {
+mostrarError(
+  traducirLogin(
+    "loginCamposVacios",
+    "Por favor, complete todos los campos."
+  )
+);
+
+inputUsuario.setAttribute(
+  "aria-invalid",
+  String(!usuario)
+);
+
+inputContrasena.setAttribute(
+  "aria-invalid",
+  String(!contrasena)
+);          return;
+        }
+
+        btnIngresar.disabled = true;
+        btnCancelar.disabled = true;
+
+btnIngresar.textContent = "";
+
+const spinner = document.createElement("span");
+spinner.className = "spinner-border spinner-border-sm me-2";
+spinner.setAttribute("aria-hidden", "true");
+
+btnIngresar.appendChild(spinner);
+
+btnIngresar.appendChild(
+  document.createTextNode(
+    traducirLogin("loginAutenticando", "Autenticando...")
+  )
+);
+
+        try {
+          const respuesta = await fetch(
+            (
+  window.location.hostname === 'localhost' ||
+  window.location.hostname === '127.0.0.1'
+    ? 'http://127.0.0.1:3010/api/auth/login'
+    : 'http://127.0.0.1:3010/api/auth/login'
+),
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+  usuario,
+  contrasena,
+  rol: rolSeleccionado,
+}),
+            }
+          );
+
+          const datos = await respuesta.json();
+
+          if (!respuesta.ok) {
+mostrarError(
+  respuesta.status === 401 || respuesta.status === 403
+    ? traducirLogin(
+        "loginCredencialesIncorrectas",
+        "Usuario, contraseña o rol incorrectos."
+      )
+    : (
+        datos.mensaje ||
+        traducirLogin(
+          "loginErrorServidor",
+          "No se pudo completar el inicio de sesión."
+        )
+      )
+);
+            return;
+          }
+
+          const roles = Array.isArray(datos.roles) ? datos.roles : [];
+
+const rolesUpper = roles
+  .filter((rol) => typeof rol === "string")
+  .map((rol) => rol.trim().toUpperCase());
+
+if (!rolesUpper.includes(rolSeleccionado)) {
+mostrarError(
+  traducirLogin(
+    "loginRolNoCorresponde",
+    "Acceso denegado: Las credenciales no corresponden al rol seleccionado."
+  )
+);
+  return;
+}
+
+          localStorage.setItem("currentUser", JSON.stringify(datos));
+          localStorage.setItem("token", datos.token);
+
+          window.location.href = rutas[rolSeleccionado];
+        } catch (error) {
+          console.error(error);
+mostrarError(
+  traducirLogin(
+    "loginSinConexion",
+    "No se pudo conectar con el servidor."
+  )
+);        } finally {
+          btnIngresar.disabled = false;
+          btnCancelar.disabled = false;
+btnIngresar.textContent =
+  traducirLogin("loginIngresar", "Iniciar Sesión");        }
+      }
+
+      btnIngresar.addEventListener("click", ingresar);
+
+      inputContrasena.addEventListener("keyup", (event) => {
+        if (event.key === "Enter") {
+          ingresar();
+        }
+      });
+
+      inputUsuario.addEventListener("input", limpiarError);
+      inputContrasena.addEventListener("input", limpiarError);
+
+btnCancelar.addEventListener("click", () => {
+  inputUsuario.value = "";
+  inputContrasena.value = "";
+  limpiarError();
+
+  window.location.replace("/consulta");
+});
+    </script>
+
+    <style>
+      body {
+        margin: 0;
+        background: #000;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      .login-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(10px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+      }
+
+      .login-modal {
+        background-color: #121212;
+        border: 2px solid #ffc107;
+        border-radius: 15px;
+        padding: 35px;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 0 30px rgba(255, 193, 7, 0.15);
+      }
+
+      .label-viva {
+        color: #adb5bd;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 5px;
+      }
+
+      .input-wireframe {
+        background-color: #000 !important;
+        border: 1px solid #333 !important;
+        color: #fff !important;
+        padding: 12px !important;
+        border-radius: 0 8px 8px 0 !important;
+        font-size: 0.95rem;
+      }
+/* OJITO PARA MOSTRAR Y OCULTAR CONTRASEÑA */
+
+.btn-mostrar-contrasena {
+  background: #000;
+  color: #ffc107;
+  border: 1px solid #333;
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  padding: 0 15px;
+  min-width: 48px;
+  cursor: pointer;
+  font-size: 1.15rem;
+}
+
+.btn-mostrar-contrasena:hover {
+  background: #252525;
+  color: #ffda47;
+}
+
+.btn-mostrar-contrasena:focus-visible {
+  outline: 3px solid #ffc107;
+  outline-offset: 3px;
+}
+
+/* El campo ahora comparte su borde derecho con el ojito */
+
+#contrasena.input-wireframe {
+  border-radius: 0 !important;
+}
+
+/* Modo claro */
+
+html[data-tema="claro"] .btn-mostrar-contrasena {
+  background: #fff4cf;
+  color: #674900;
+  border-color: #aa842d;
+}
+
+html[data-tema="claro"] .btn-mostrar-contrasena:hover {
+  background: #ffe49a;
+}
+.input-wireframe:focus {
+  border-color: #ffc107 !important;
+  box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.35) !important;
+}
+
+.input-wireframe:focus-visible,
+.btn-modal-white:focus-visible,
+.btn-modal-yellow:focus-visible,
+#selectorIdioma:focus-visible {
+  outline: 3px solid #ffffff !important;
+  outline-offset: 3px;
+}
+
+      .alert-viva-error {
+        background: rgba(220, 53, 69, 0.1);
+        color: #ff4d4d;
+        border: 1px solid #dc3545;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 500;
+      }
+
+      .btn-modal-white {
+        background: #fff;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 8px;
+        font-weight: bold;
+        transition: 0.3s;
+      }
+
+      .btn-modal-yellow {
+        background: #ffc107;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 8px;
+        font-weight: bold;
+        transition: 0.3s;
+      }
+
+      .btn-modal-yellow:hover:not(:disabled) {
+        background: #e5ac00;
+        transform: scale(1.02);
+      }
+
+      .btn-modal-yellow:disabled,
+      .btn-modal-white:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+    </style>
+
+    <script>
+import {
+  aplicarTraducciones,
+  cambiarIdioma,
+  obtenerIdioma,
+  traducir
+} from '../i18n/index.js';
+
+import { configurarTema } from '../utils/tema.js';
+
+ Object.assign(window, { traducirEV: traducir });
+
+document.addEventListener("DOMContentLoaded", () => {
+    aplicarTraducciones();
+    configurarTema();
+
+    document.dispatchEvent(
+      new Event("idiomaEVActualizado")
+    );
+
+    const selector = document.getElementById("selectorIdioma");
+
+      if (selector instanceof HTMLSelectElement) {
+      selector.value = obtenerIdioma();
+
+      selector.addEventListener("change", () => {
+        cambiarIdioma(selector.value);
+
+        document.dispatchEvent(
+          new Event("idiomaEVActualizado")
+        );
+      });
+    }
+  });
+</script>
+
+<style>
+.login-overlay {
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.login-modal {
+  margin: auto;
+}
+
+@media (max-width: 480px) {
+  .login-modal {
+    padding: 24px 18px;
+  }
+
+  .btn-modal-white,
+  .btn-modal-yellow {
+    padding: 10px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-modal,
+  .login-modal * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+    </style>
+    <style is:global>
+/* TAREA 7 - MODO CLARO DEL LOGIN */
+
+html[data-tema="claro"] body {
+  background: #edece7;
+}
+
+html[data-tema="claro"] .login-overlay {
+  background: rgba(237, 236, 231, 0.92);
+}
+
+html[data-tema="claro"] .login-modal {
+  background: #faf9f5;
+  color: #252525;
+  border: 2px solid #c99e00;
+  box-shadow: 0 12px 35px rgba(55, 45, 20, 0.16);
+}
+
+/* TÍTULOS Y TEXTOS */
+
+html[data-tema="claro"] .login-modal .text-warning {
+  color: #765300 !important;
+}
+
+html[data-tema="claro"] .login-modal .text-secondary {
+  color: #525252 !important;
+}
+
+html[data-tema="claro"] .label-viva {
+  color: #674900;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] .modal-header-custom {
+  border-bottom-color: #d4cfc2 !important;
+}
+
+/* CAMPOS DE USUARIO Y CONTRASEÑA */
+
+html[data-tema="claro"] .input-wireframe {
+  background: #ffffff !important;
+  color: #252525 !important;
+  border: 1px solid #aa842d !important;
+}
+
+html[data-tema="claro"] .input-wireframe:focus {
+  border-color: #765300 !important;
+  box-shadow: 0 0 0 3px rgba(168, 121, 0, 0.2) !important;
+}
+
+html[data-tema="claro"] .input-group-text {
+  background: #fff4cf !important;
+  color: #674900 !important;
+  border-color: #aa842d !important;
+}
+
+/* BOTÓN INICIAR SESIÓN */
+
+html[data-tema="claro"] .btn-modal-yellow {
+  background: #ffd600;
+  color: #171717;
+  border: 1px solid #c99e00;
+}
+
+html[data-tema="claro"] .btn-modal-yellow:hover:not(:disabled) {
+  background: #f5c900;
+  color: #171717;
+}
+
+/* BOTÓN CANCELAR */
+
+html[data-tema="claro"] .btn-modal-white {
+  background: #fff4cf;
+  color: #674900;
+  border: 1px solid #b78a18;
+}
+
+html[data-tema="claro"] .btn-modal-white:hover:not(:disabled) {
+  background: #f7e5aa;
+  color: #4d3700;
+}
+
+/* BOTÓN CAMBIAR TEMA */
+
+.btn-tema {
+  min-height: 42px;
+  padding: 8px 12px;
+  background: #171717;
+  color: #ffc107;
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+html[data-tema="claro"] .btn-tema {
+  background: #fff0bf;
+  color: #674900;
+  border-color: #b78a18;
+}
+
+html[data-tema="claro"] .btn-tema:hover {
+  background: #ffe49a;
+}
+
+/* SELECTOR DE IDIOMA */
+
+#selectorIdioma {
+  width: auto;
+  min-width: 145px;
+  max-width: 100%;
+}
+
+html[data-tema="claro"] #selectorIdioma {
+  background: #fff8e7 !important;
+  color: #674900 !important;
+  border-color: #b78a18 !important;
+}
+
+/* MENSAJES DE ERROR */
+
+html[data-tema="claro"] .alert-viva-error {
+  background: #fff1f2;
+  color: #881337;
+  border-color: #be123c;
+}
+
+/* FOCO ACCESIBLE */
+
+html[data-tema="claro"] .btn-tema:focus-visible,
+html[data-tema="claro"] .input-wireframe:focus-visible,
+html[data-tema="claro"] .btn-modal-white:focus-visible,
+html[data-tema="claro"] .btn-modal-yellow:focus-visible,
+html[data-tema="claro"] #selectorIdioma:focus-visible {
+  outline: 3px solid #252525 !important;
+  outline-offset: 3px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 480px) {
+  .controles-login {
+    justify-content: center !important;
+  }
+
+  .btn-tema span {
+    display: none;
+  }
+}
+</style>
+<style is:inline>
+/* ==========================================
+   CORRECCIÓN LOGIN - TODOS LOS ROLES
+   ========================================== */
+
+/* TEMA E IDIOMA SIEMPRE ALINEADOS */
+
+.login-modal .controles-login {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.login-modal #btnAlternarTema,
+.login-modal #selectorIdioma {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  margin: 0 !important;
+  box-sizing: border-box;
+}
+
+/* BOTÓN DE TEMA */
+
+.login-modal #btnAlternarTema {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.login-modal #btnAlternarTema span {
+  display: inline !important;
+}
+
+/* SELECTOR DE IDIOMA */
+
+.login-modal #selectorIdioma {
+  font-size: 0.78rem;
+  padding: 7px 22px 7px 8px;
+}
+
+/* BOTÓN CANCELAR: MODO OSCURO */
+
+html[data-tema="oscuro"] .login-modal .btn-modal-white {
+  background: #fff4cf !important;
+  color: #674900 !important;
+  border: 1px solid #b78a18 !important;
+  font-weight: 700;
+}
+
+html[data-tema="oscuro"] .login-modal .btn-modal-white:hover,
+html[data-tema="oscuro"] .login-modal .btn-modal-white:active {
+  background: #ffe49a !important;
+  color: #4d3700 !important;
+  border-color: #98700c !important;
+}
+
+/* BOTÓN CANCELAR: MODO CLARO */
+
+html[data-tema="claro"] .login-modal .btn-modal-white {
+  background: #fff4cf !important;
+  color: #674900 !important;
+  border: 1px solid #b78a18 !important;
+}
+
+html[data-tema="claro"] .login-modal .btn-modal-white:hover,
+html[data-tema="claro"] .login-modal .btn-modal-white:active {
+  background: #ffe49a !important;
+  color: #4d3700 !important;
+}
+
+/* MANTENER VISIBLES LOS DOS BOTONES INFERIORES */
+
+.login-modal .btn-modal-yellow {
+  background: #ffd600;
+  color: #171717;
+}
+
+/* ADAPTACIÓN A MÓVILES */
+
+@media (max-width: 380px) {
+  .login-modal #btnAlternarTema {
+    font-size: 0.65rem;
+    padding: 5px 3px;
+  }
+
+  .login-modal #selectorIdioma {
+    font-size: 0.72rem;
+  }
+}
+/* ==========================================
+   CORRECCIÓN DE CAMPOS - LOGIN
+   ========================================== */
+
+/* MODO OSCURO: TEXTO DE EJEMPLO VISIBLE */
+
+html[data-tema="oscuro"] .login-modal input::placeholder {
+  color: #aeb7c2 !important;
+  opacity: 1 !important;
+}
+
+/* MODO OSCURO: TEXTO ESCRITO */
+
+html[data-tema="oscuro"] .login-modal input {
+  color: #ffffff !important;
+}
+
+/* MODO CLARO: TEXTO DE EJEMPLO */
+
+html[data-tema="claro"] .login-modal input::placeholder {
+  color: #596273 !important;
+  opacity: 1 !important;
+}
+
+/* MODO CLARO: TEXTO ESCRITO */
+
+html[data-tema="claro"] .login-modal input {
+  color: #252525 !important;
+}
+</style>
+
+<script>
+  import { iniciarConexionGlobal } from '../utils/conexion-global.js';
+
+  iniciarConexionGlobal();
+</script>
+</body>
+</html>

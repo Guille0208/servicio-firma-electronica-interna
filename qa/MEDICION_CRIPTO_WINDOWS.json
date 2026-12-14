@@ -1,0 +1,30 @@
+{
+  "fecha_utc": "2026-12-14T05:14:29.402Z",
+  "entorno": "win32 10.0.26300, Node.js v24.21.0",
+  "alcance": "Primitivas criptogr├íficas en un proceso local, sin HTTP ni MySQL",
+  "repeticiones_por_operacion": 1000,
+  "documento_ficticio_bytes": 819,
+  "original_valido": true,
+  "copia_modificada_valida": false,
+  "sha256": {
+    "mediana_ms": 0.0041,
+    "p95_ms": 0.0119,
+    "cpu_total_ms": 0,
+    "rss_inicial_bytes": 40259584,
+    "rss_final_bytes": 42893312
+  },
+  "firmar_ed25519": {
+    "mediana_ms": 0.06325,
+    "p95_ms": 0.0809,
+    "cpu_total_ms": 62,
+    "rss_inicial_bytes": 42926080,
+    "rss_final_bytes": 43831296
+  },
+  "verificar_ed25519": {
+    "mediana_ms": 0.1128,
+    "p95_ms": 0.1753,
+    "cpu_total_ms": 125,
+    "rss_inicial_bytes": 43966464,
+    "rss_final_bytes": 44015616
+  }
+}

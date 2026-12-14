@@ -1,0 +1,229 @@
+
+---
+export const prerender = false;
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Error interno - Esperanza Viva</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #0d0d0d;
+      color: #ffffff;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    main {
+      width: min(100%, 600px);
+      padding: 55px 45px;
+      background: #1a1a1a;
+      border: 1px solid #555;
+      border-radius: 18px;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .marca {
+      color: #ffc107;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .codigo {
+      font-size: clamp(5rem, 15vw, 8rem);
+      line-height: 1.1;
+      color: #ffc107;
+      font-weight: 800;
+      margin: 20px 0;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin: 16px 0;
+    }
+
+    p {
+      color: #d1d5db;
+      font-size: 1.1rem;
+      line-height: 1.7;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .acciones {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    button,
+    a {
+      display: inline-block;
+      padding: 14px 22px;
+      border: 1px solid #ffc107;
+      border-radius: 8px;
+      background: transparent;
+      color: #ffc107;
+      text-decoration: none;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition:
+        background-color 200ms ease,
+        color 200ms ease;
+    }
+
+    button,
+    a:hover {
+      background: #ffc107;
+      color: #111111;
+    }
+
+    button:hover {
+      background: #ffda47;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 4px;
+    }
+
+    .nota {
+      margin-top: 24px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 35px 22px;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      p {
+        font-size: 1rem;
+      }
+
+      .acciones {
+        flex-direction: column;
+      }
+
+      button,
+      a {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button,
+      a {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <div class="marca">ESPERANZA VIVA</div>
+
+    <div class="codigo" aria-hidden="true">500</div>
+
+    <h1>Ocurrió un problema inesperado</h1>
+
+    <p>
+      No pudimos completar la operación en este momento.
+      Puedes intentar nuevamente o regresar al inicio
+      para continuar utilizando el sistema.
+    </p>
+
+    <div class="acciones">
+      <button id="btnReintentar" type="button">
+        Reintentar
+      </button>
+
+      <a href="/consulta">
+        Volver al inicio
+      </a>
+    </div>
+
+    <p class="nota">
+      Si el problema continúa, comunícate
+      con el administrador del sistema.
+    </p>
+  </main>
+
+  <script is:inline>
+    const boton = document.getElementById("btnReintentar");
+
+    boton.addEventListener("click", () => {
+      const parametros = new URLSearchParams(
+        window.location.search
+      );
+
+      const ruta = parametros.get("volver");
+
+      // Evitar redirecciones externas o hacia el propio error.
+      const rutaValida =
+        ruta &&
+        ruta.startsWith("/") &&
+        !ruta.startsWith("//") &&
+        !ruta.startsWith("/\\") &&
+        !ruta.startsWith("/500");
+
+      if (rutaValida) {
+        window.location.assign(ruta);
+        return;
+      }
+
+      // Si no hay ruta explícita, intentar la página anterior.
+      try {
+        const anterior = new URL(document.referrer);
+
+        if (
+          anterior.origin === window.location.origin &&
+          anterior.pathname !== "/500"
+        ) {
+          window.location.assign(
+            anterior.pathname +
+            anterior.search +
+            anterior.hash
+          );
+          return;
+        }
+      } catch {
+        // Sin página anterior válida.
+      }
+
+      window.location.assign("/consulta");
+    });
+  </script>
+
+<script>
+  import { iniciarConexionGlobal } from '../utils/conexion-global.js';
+
+  iniciarConexionGlobal();
+</script>
+</body>
+</html>

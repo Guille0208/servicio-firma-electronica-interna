@@ -1,0 +1,95 @@
+
+/* ==========================================
+   ESPERANZA VIVA
+   ESTADOS UI REUTILIZABLES
+   TAREA: ESTADO LÍMITE
+   ========================================== */
+
+/* Evitar que las tablas se desborden */
+.ev-tabla-contenedor {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Textos largos en tablas */
+.ev-texto-limite {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+/* Para nombres o descripciones más extensas */
+.ev-texto-limite-amplio {
+  display: inline-block;
+  max-width: 320px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+/* Evitar desbordamiento de columnas */
+.ev-tabla-contenedor table {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Paginación compartida */
+.ev-paginacion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.ev-paginacion button {
+  padding: 8px 14px;
+  border: 1px solid #ffc107;
+  border-radius: 7px;
+  background: transparent;
+  color: #ffc107;
+  cursor: pointer;
+}
+
+.ev-paginacion button:hover:not(:disabled) {
+  background: #ffc107;
+  color: #000000;
+}
+
+.ev-paginacion button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Adaptación para celulares */
+@media (max-width: 768px) {
+  .ev-texto-limite {
+    max-width: 140px;
+  }
+
+  .ev-texto-limite-amplio {
+    max-width: 190px;
+  }
+
+  .ev-paginacion {
+    gap: 6px;
+  }
+}
+
+/* Modo claro */
+html[data-tema="claro"] .ev-paginacion button {
+  color: #765300;
+  border-color: #a87900;
+}
+
+html[data-tema="claro"]
+.ev-paginacion button:hover:not(:disabled) {
+  background: #765300;
+  color: #ffffff;
+}

@@ -1,0 +1,23 @@
+[Unit]
+Description=P6 - API HTTP para firma y verificacion de Esperanza Viva (G10)
+Requires=p6-firmad.service
+After=p6-firmad.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/firma_electronica/firmad_prototipo
+EnvironmentFile=%h/firma_electronica/firmad_prototipo/integracion_p6/.env.p6
+LoadCredential=g10-edge:%h/.config/p6_ngrok/clave_g10.txt
+ExecStart=/usr/bin/python3 -m integracion_p6.api
+Restart=always
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+CPUAccounting=true
+MemoryAccounting=true
+CPUQuota=50%
+MemoryMax=128M
+TasksMax=64
+
+[Install]
+WantedBy=default.target

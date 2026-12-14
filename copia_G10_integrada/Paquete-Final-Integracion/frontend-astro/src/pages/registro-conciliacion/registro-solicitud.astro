@@ -1,0 +1,3145 @@
+
+---
+export const prerender = false;
+import '../../styles/tailwind.css';
+---
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+
+<script is:inline>
+  try {
+    document.documentElement.dataset.tema =
+      localStorage.getItem("evTema") === "claro"
+        ? "claro"
+        : "oscuro";
+  } catch {
+    document.documentElement.dataset.tema = "oscuro";
+  }
+</script>
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+<title data-i18n="registroTituloPagina">
+  Registro de Solicitud - Esperanza Viva
+</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+</head>
+
+<body>
+
+<div class="wireframe-container">
+
+  <!-- HEADER -->
+  <header class="p-3 d-flex align-items-center">
+
+    
+<button
+  id="btnVolver"
+  class="btn-volver me-3"
+  type="button"
+>
+  <span>&#8617;</span>
+  <span data-i18n="volver">Volver</span>
+</button>
+
+
+    <div class="logo-text">
+
+<div class="m-0 text-warning fw-bold fs-5">
+  Esperanza Viva
+</div>
+
+<small
+  class="text-white d-block"
+  data-i18n="centro"
+>
+  Centro de Conciliación
+</small>
+
+    </div>
+
+<!-- CONTROLES DE TEMA E IDIOMA -->
+<div class="ms-auto d-flex align-items-center gap-3 controles-header">
+
+  <button
+    id="btnAlternarTema"
+    type="button"
+    class="btn-tema"
+    aria-pressed="false"
+  >
+    <i class="bi bi-sun-fill" aria-hidden="true"></i>
+    <span>Activar modo claro</span>
+  </button>
+
+<!-- TAREA 9: CONTROL DE SONIDO ACCESIBLE -->
+<button
+  id="btnAlternarSonido"
+  type="button"
+  class="btn-sonido"
+  aria-label="Silenciar sonido"
+  aria-pressed="false"
+>
+  <i class="bi bi-volume-up-fill" aria-hidden="true"></i>
+  <span aria-hidden="true">Silenciar sonido</span>
+</button>
+
+  <!-- SELECTOR DE IDIOMA -->
+<select
+  id="selectorIdioma"
+  class="form-select form-select-sm bg-dark text-warning border-warning"
+  aria-label="Seleccionar idioma"
+  data-i18n-aria-label="registroSeleccionarIdioma"
+>
+    <option value="es">Español</option>
+    <option value="qu">Quechua Chanka</option>
+  </select>
+</div>
+
+   </header>
+
+
+<main class="container mt-3" id="contenidoPrincipal">
+
+  <!-- STEPS -->
+    
+    <div
+      class="d-flex justify-content-between step-labels"
+    >
+
+      
+<span class="active-step">
+  <i class="bi bi-people-fill"></i>
+  <span data-i18n="datosPartes">Datos de las partes</span>
+</span>
+
+
+      
+<span class="inactive-step">
+  <i class="bi bi-file-text"></i>
+  <span data-i18n="pasoDescripcion">Descripción</span>
+</span>
+
+
+      
+<span class="inactive-step">
+  <i class="bi bi-upload"></i>
+  <span data-i18n="pasoDocumentos">Documentos</span>
+</span>
+
+
+    </div>
+
+
+    <div class="progress-bar-custom mt-2">
+
+      <div
+        class="progress-fill"
+        style="width:33%;"
+      ></div>
+
+    </div>
+
+
+    <!-- ============================= -->
+    <!-- SOLICITANTE -->
+    <!-- ============================= -->
+
+    <div id="seccionSolicitante" class="custom-card mt-5 p-4">
+
+      
+<h1 class="text-warning mb-1 fs-6" data-i18n="datosSolicitante">
+  Datos del Solicitante
+</h1>
+
+
+      
+<p class="text-secondary small mb-4" data-i18n="ingresaDatos">
+  Ingresa tus datos personales
+</p>
+
+
+
+      <div class="row g-4">
+
+        <div class="col-md-6">
+
+          
+
+<label for="solNombres" class="label-yellow" data-i18n="nombresSoloLetras">
+  Nombres (solo letras)
+</label>
+
+
+
+          
+<input
+  id="solNombres"
+  type="text"
+  class="input-dark"
+  placeholder="Ej: Juan"
+  data-i18n-placeholder="placeholderNombres"
+  autocomplete="off"
+/>
+
+
+        </div>
+
+
+        <div class="col-md-6">
+
+          
+<label for="solApellidos" class="label-yellow" data-i18n="apellidos">
+  Apellidos
+</label>
+
+
+          
+<input
+  id="solApellidos"
+  type="text"
+  class="input-dark"
+  placeholder="Ej: Perez"
+  data-i18n-placeholder="placeholderApellidos"
+  autocomplete="off"
+/>
+
+
+        </div>
+
+
+        <div class="col-md-6">
+
+          
+<label for="solDni" class="label-yellow" data-i18n="dniOcho">
+  DNI (8 dígitos)
+</label>
+
+
+          
+<input
+  id="solDni"
+  type="text"
+  class="input-dark"
+  maxlength="8"
+  inputmode="numeric"
+  placeholder="Solo números"
+  data-i18n-placeholder="placeholderNumeros"
+  autocomplete="off"
+/>
+
+
+        </div>
+
+
+        <div class="col-md-6">
+
+          
+<label for="solTelefono" class="label-yellow" data-i18n="telefonoNueve">
+  Teléfono (9 dígitos)
+</label>
+
+
+          <input
+            id="solTelefono"
+            type="text"
+            class="input-dark"
+            maxlength="9"
+            inputmode="numeric"
+            placeholder="999888777"
+            autocomplete="off"
+          />
+
+        </div>
+
+
+        <div class="col-md-12">
+
+          
+<label for="solDomicilio" class="label-yellow" data-i18n="domicilioActual">
+  Domicilio Actual
+</label>
+
+
+          
+<input
+  id="solDomicilio"
+  type="text"
+  class="input-dark"
+  placeholder="Dirección completa"
+  data-i18n-placeholder="placeholderDireccion"
+  autocomplete="off"
+/>
+
+
+        </div>
+
+
+        <div class="col-md-12">
+
+          
+<label for="solCorreo" class="label-yellow" data-i18n="correo">
+  Correo Electrónico
+</label>
+
+
+          <input
+            id="solCorreo"
+            type="email"
+            class="input-dark"
+            placeholder="ejemplo@correo.com"
+            autocomplete="off"
+          />
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ============================= -->
+    <!-- PREGUNTA APODERADO -->
+    <!-- ============================= -->
+
+    <div id="seccionPreguntaApoderado" class="mt-4 px-2">
+
+      <div
+        class="d-flex justify-content-between align-items-center flex-wrap gap-3"
+      >
+
+        
+<p class="text-white m-0 fs-6 fw-medium" data-i18n="preguntaApoderado">
+  ¿Es usted una persona con discapacidad o mayor de 60 años?
+</p>
+
+
+
+        <div class="d-flex gap-2">
+
+          
+<button
+  id="btnSiApoderado"
+  type="button"
+  class="btn-check-custom"
+  aria-pressed="false"
+  data-i18n="si"
+>
+  SÍ
+</button>
+
+
+
+         
+<button
+  id="btnNoApoderado"
+  type="button"
+  class="btn-check-custom"
+  aria-pressed="false"
+  data-i18n="no"
+>
+  NO
+</button>
+
+
+        </div>
+
+      </div>
+
+
+      
+<p
+  id="mensajeApoderado"
+  class="text-secondary small mt-2 mb-0"
+  style="display:none;"
+  data-i18n="mensajeApoderado"
+>
+  Se requiere la información de un apoderado para continuar.
+</p>
+
+<div
+  id="avisoContinuarInvitado"
+  role="status"
+  aria-live="polite"
+  style="
+    display:none;
+    margin-top:16px;
+    padding:14px 18px;
+    border:1px solid #ffc107;
+    border-radius:10px;
+    background:#302a18;
+    color:#fff4cb;
+    font-size:15px;
+    line-height:1.5;
+  "
+>
+  <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+  No es necesario completar los datos del apoderado.
+  Presiona <strong>Siguiente</strong> para continuar
+  con los datos del Invitado.
+</div>
+
+
+    </div>
+
+
+    <!-- ============================= -->
+    <!-- APODERADO -->
+    <!-- ============================= -->
+
+    <div
+      id="cardApoderado"
+      class="custom-card mt-3 p-4"
+      style="display:none;"
+    >
+
+      
+<h2 class="text-warning mb-1 fs-6" data-i18n="datosApoderado">
+  Datos del apoderado
+</h2>
+
+
+      
+<p class="text-secondary small mb-4" data-i18n="ingresaDatos">
+  Ingresa tus datos personales
+</p>
+
+
+
+      <div class="row g-4">
+
+        <div class="col-md-6">
+
+          
+<label for="apoNombres" class="label-yellow" data-i18n="nombres">
+  Nombres
+</label>
+
+
+          <input
+            id="apoNombres"
+            type="text"
+            class="input-dark"
+            autocomplete="off"
+          />
+
+        </div>
+
+
+        <div class="col-md-6">
+
+          
+<label for="apoApellidos" class="label-yellow" data-i18n="apellidos">
+  Apellidos
+</label>
+
+
+          <input
+            id="apoApellidos"
+            type="text"
+            class="input-dark"
+            autocomplete="off"
+          />
+
+        </div>
+
+
+        <div class="col-md-6">
+
+          
+<label for="apoDni" class="label-yellow" data-i18n="dniDocumento">
+  DNI/ Documento
+</label>
+
+
+          <input
+            id="apoDni"
+            type="text"
+            class="input-dark"
+            maxlength="8"
+            inputmode="numeric"
+            autocomplete="off"
+          />
+
+        </div>
+
+
+        <div class="col-md-6">
+
+          
+<label for="apoTelefono" class="label-yellow" data-i18n="telefono">
+  Telefono
+</label>
+
+
+          <input
+            id="apoTelefono"
+            type="text"
+            class="input-dark"
+            maxlength="9"
+            inputmode="numeric"
+            autocomplete="off"
+          />
+
+        </div>
+
+
+        <div class="col-md-12">
+
+          
+<label for="apoDomicilio" class="label-yellow">
+  <span data-i18n="domicilio">Domicilio</span>
+  <span class="text-danger" aria-hidden="true">*</span>
+</label>
+
+          <input
+            id="apoDomicilio"
+            type="text"
+            class="input-dark"
+            autocomplete="off"
+          />
+
+        </div>
+
+
+        <div class="col-md-12">
+
+         
+<label for="apoCorreo" class="label-yellow" data-i18n="correo">
+  Correo Electronico
+</label>
+
+
+          <input
+            id="apoCorreo"
+            type="email"
+            class="input-dark"
+            autocomplete="off"
+          />
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ============================= -->
+    <!-- INVITADO -->
+    <!-- ============================= -->
+
+    <div id="seccionInvitado" class="custom-card mt-4 p-4">
+
+      
+<h2 class="text-warning mb-1 fs-6" data-i18n="datosInvitado">
+  Datos del Invitado
+</h2>
+
+
+      
+<p class="text-secondary small mb-4" data-i18n="descripcionInvitado">
+  Datos de la otra parte en el conflicto
+</p>
+
+
+
+      <div class="row g-4">
+
+        <div class="col-md-6">
+
+         
+<label for="invNombres" class="label-yellow" data-i18n="nombresInvitado">
+  Nombres del Invitado
+</label>
+
+
+          <input
+            id="invNombres"
+            type="text"
+            class="input-dark"
+            autocomplete="off"
+          />
+
+        </div>
+
+
+        <div class="col-md-6">
+
+         
+<label for="invApellidos" class="label-yellow" data-i18n="apellidosInvitado">
+  Apellidos del Invitado
+</label>
+
+
+          <input
+            id="invApellidos"
+            type="text"
+            class="input-dark"
+            autocomplete="off"
+          />
+
+        </div>
+
+
+        <div class="col-md-6">
+
+          
+<label for="invDni" class="label-yellow" data-i18n="dniInvitado">
+  DNI del Invitado
+</label>
+
+
+          <input
+            id="invDni"
+            type="text"
+            class="input-dark"
+            maxlength="8"
+            inputmode="numeric"
+            autocomplete="off"
+          />
+
+        </div>
+
+
+        <div class="col-md-6">
+
+          
+<label for="invTelefono" class="label-yellow" data-i18n="telefonoInvitado">
+  Teléfono del Invitado
+</label>
+
+
+          <input
+            id="invTelefono"
+            type="text"
+            class="input-dark"
+            maxlength="9"
+            inputmode="numeric"
+            autocomplete="off"
+          />
+
+        </div>
+
+
+        <div class="col-md-12">
+
+          
+<label for="invDomicilio" class="label-yellow">
+  <span data-i18n="domicilioInvitado">Domicilio del Invitado</span>
+  <span class="text-danger" aria-hidden="true">*</span>
+</label>
+
+
+          <input
+            id="invDomicilio"
+            type="text"
+            class="input-dark"
+            autocomplete="off"
+          />
+
+        </div>
+
+
+        <div class="col-md-12">
+
+          
+<label for="invCorreo" class="label-yellow" data-i18n="correoInvitado">
+  Correo Electrónico del Invitado
+</label>
+
+
+          <input
+            id="invCorreo"
+            type="email"
+            class="input-dark"
+            autocomplete="off"
+          />
+
+        </div>
+
+      </div>
+
+    </div>
+
+<!-- TAREA 10 - MENSAJE ACCESIBLE DE VALIDACIÓN -->
+<div
+  id="mensajeValidacion"
+  class="mensaje-validacion"
+  role="alert"
+  aria-live="assertive"
+  aria-atomic="true"
+  tabindex="-1"
+  hidden
+></div>
+
+
+    <!-- BOTONES -->
+  <div
+  id="navegacionSubpasos"
+  class="d-flex justify-content-between mt-5 pb-5"
+>
+
+      <button
+        id="btnAnterior"
+        class="btn-action"
+        type="button"
+      >
+        
+<span data-i18n="anterior">Anterior</span>
+
+      </button>
+
+
+      <button
+        id="btnSiguiente"
+        class="btn-action yellow-border"
+        type="button"
+      >
+        
+<span data-i18n="siguiente">Siguiente</span>
+ &#10132;
+      </button>
+
+    </div>
+
+  </main>
+
+</div>
+
+<script is:inline>
+// @ts-nocheck
+
+/*
+  Equivalente Astro de DatosSolicitudService.
+
+  Angular mantenía los datos temporalmente
+  dentro del servicio.
+
+  Aquí utilizamos sessionStorage para conservar
+  la información durante los pasos del registro.
+*/
+
+const STORAGE_KEY =
+  'datosSolicitud';
+// ==========================================
+// ACTIVIDAD 24: RECUPERACIÓN SIN CONEXIÓN
+// ==========================================
+
+const BORRADOR_KEY = "evBorradorRegistroSolicitud";
+
+const CAMPOS_BORRADOR = [
+  "solNombres",
+  "solApellidos",
+  "solDni",
+  "solTelefono",
+  "solDomicilio",
+  "solCorreo",
+
+  "apoNombres",
+  "apoApellidos",
+  "apoDni",
+  "apoTelefono",
+  "apoDomicilio",
+  "apoCorreo",
+
+  "invNombres",
+  "invApellidos",
+  "invDni",
+  "invTelefono",
+  "invDomicilio",
+  "invCorreo"
+];
+
+// Guardar los campos sin esperar a presionar Siguiente.
+function guardarBorradorAutomatico() {
+  const campos = {};
+
+  CAMPOS_BORRADOR.forEach(id => {
+    const elemento = document.getElementById(id);
+
+    if (elemento) {
+      campos[id] = elemento.value;
+    }
+  });
+
+  const borrador = {
+    campos,
+   tieneApoderado: mostrarApoderado,
+respuestaApoderado: respuestaApoderado,
+    actualizado: Date.now()
+  };
+
+  try {
+    localStorage.setItem(
+      BORRADOR_KEY,
+      JSON.stringify(borrador)
+    );
+  } catch (error) {
+    console.warn(
+      "No se pudo guardar el borrador local.",
+      error
+    );
+  }
+}
+
+// Recuperar lo escrito después de una recarga.
+function recuperarBorradorAutomatico() {
+  try {
+    const guardado = localStorage.getItem(BORRADOR_KEY);
+
+    if (!guardado) return;
+
+    const borrador = JSON.parse(guardado);
+
+    if (!borrador || typeof borrador.campos !== "object") {
+      return;
+    }
+
+    CAMPOS_BORRADOR.forEach(id => {
+      const elemento = document.getElementById(id);
+      const valorGuardado = borrador.campos[id];
+
+      if (
+        elemento &&
+        typeof valorGuardado === "string"
+      ) {
+        elemento.value = valorGuardado;
+      }
+    });
+
+// Recuperar respuestas explícitas del formato nuevo.
+// En borradores antiguos, false no demuestra que
+// el usuario haya presionado NO.
+respuestaApoderado =
+  typeof borrador.respuestaApoderado === 'boolean'
+    ? borrador.respuestaApoderado
+    : borrador.tieneApoderado === true
+      ? true
+      : null;
+
+mostrarApoderado = respuestaApoderado === true;
+  } catch (error) {
+    console.warn(
+      "No se pudo recuperar el borrador.",
+      error
+    );
+  }
+}
+
+// Mostrar u ocultar el aviso de desconexión.
+function actualizarEstadoConexion() {
+  if (!navigator.onLine) {
+    guardarBorradorAutomatico();
+  }
+}
+// Configurar todos los eventos de recuperación.
+function configurarRecuperacionConexion() {
+
+  // Guardar después de escribir o modificar campos.
+  CAMPOS_BORRADOR.forEach(id => {
+    const elemento = document.getElementById(id);
+
+    if (!elemento) return;
+
+    elemento.addEventListener(
+      "input",
+      guardarBorradorAutomatico
+    );
+
+    elemento.addEventListener(
+      "change",
+      guardarBorradorAutomatico
+    );
+  });
+
+  // Guardar también al elegir Sí/No.
+  ["btnSiApoderado", "btnNoApoderado"].forEach(id => {
+    document.getElementById(id)
+      ?.addEventListener(
+        "click",
+        guardarBorradorAutomatico
+      );
+  });
+
+  // Conservar datos al abandonar o recargar la página.
+  window.addEventListener(
+    "pagehide",
+    guardarBorradorAutomatico
+  );
+
+  // Detectar pérdida y recuperación de conexión.
+  window.addEventListener(
+    "offline",
+    actualizarEstadoConexion
+  );
+
+  window.addEventListener(
+    "online",
+    actualizarEstadoConexion
+  );
+
+  actualizarEstadoConexion();
+}
+
+// ==========================================
+// TAREA 9 - RETROALIMENTACIÓN MULTIMODAL
+// ==========================================
+
+let audioContext = null;
+
+function crearTono(inicio, fin, duracion, volumen = 0.08, tipo = 'sine') {
+  if (localStorage.getItem("evSonidoHabilitado") === "false") {
+    return;
+  }
+
+  try {
+    const AudioAPI = window.AudioContext || window.webkitAudioContext;
+    if (!AudioAPI) return;
+
+    if (!audioContext) {
+      audioContext = new AudioAPI();
+    }
+
+    if (audioContext.state === 'suspended') {
+      audioContext.resume().catch(() => {});
+    }
+
+    const oscilador = audioContext.createOscillator();
+    const ganancia = audioContext.createGain();
+    const tiempo = audioContext.currentTime;
+
+    oscilador.type = tipo;
+    oscilador.frequency.setValueAtTime(inicio, tiempo);
+    oscilador.frequency.exponentialRampToValueAtTime(fin, tiempo + duracion);
+
+    ganancia.gain.setValueAtTime(volumen, tiempo);
+    ganancia.gain.exponentialRampToValueAtTime(0.001, tiempo + duracion);
+
+    oscilador.connect(ganancia);
+    ganancia.connect(audioContext.destination);
+
+    oscilador.start(tiempo);
+    oscilador.stop(tiempo + duracion);
+  } catch (error) {
+    console.warn('Audio no disponible:', error);
+  }
+}
+
+function vibrar(patron) {
+  if ('vibrate' in navigator) {
+    navigator.vibrate(patron);
+  }
+}
+
+function feedbackError() {
+  crearTono(330, 220, 0.20, 0.14, 'square');
+
+  setTimeout(() => {
+    crearTono(260, 190, 0.20, 0.14, 'square');
+  }, 220);
+
+  vibrar([200, 100, 200]);
+}
+
+function feedbackCancelacion() {
+  crearTono(600, 350, 0.55, 0.08);
+  vibrar([50, 50, 50]);
+}
+
+function feedbackProgreso() {
+  crearTono(440, 470, 0.07, 0.04);
+  vibrar(35);
+}
+
+function feedbackExito() {
+  crearTono(523, 784, 0.28, 0.09, "sine");
+  vibrar(100);
+}
+
+// Control de sonido compartido entre pantallas
+function actualizarBotonSonido() {
+  const boton = document.getElementById("btnAlternarSonido");
+  if (!boton) return;
+
+  const habilitado =
+    localStorage.getItem("evSonidoHabilitado") !== "false";
+
+  const clave = habilitado
+    ? "sonidoSilenciar"
+    : "sonidoActivar";
+
+  const respaldo = habilitado
+    ? "Silenciar sonido"
+    : "Activar sonido";
+
+  const traduccion = window.traducirEV?.(clave);
+
+  const texto =
+    traduccion && traduccion !== clave
+      ? traduccion
+      : respaldo;
+
+  const icono = document.createElement("i");
+  icono.className = habilitado
+    ? "bi bi-volume-up-fill"
+    : "bi bi-volume-mute-fill";
+
+  icono.setAttribute("aria-hidden", "true");
+
+  const etiqueta = document.createElement("span");
+  etiqueta.textContent = texto;
+  etiqueta.setAttribute("aria-hidden", "true");
+
+  boton.replaceChildren(icono, etiqueta);
+
+  // Nombre accesible para lectores de pantalla.
+  boton.setAttribute("aria-label", texto);
+
+  // Indica si el modo silencio está activado.
+  boton.setAttribute(
+    "aria-pressed",
+    String(!habilitado)
+  );
+}
+
+function configurarControlSonido() {
+  actualizarBotonSonido();
+
+  document.getElementById("btnAlternarSonido")
+    ?.addEventListener("click", () => {
+      const habilitado =
+        localStorage.getItem("evSonidoHabilitado") !== "false";
+
+      localStorage.setItem(
+        "evSonidoHabilitado",
+        String(!habilitado)
+      );
+
+      actualizarBotonSonido();
+    });
+
+  document.addEventListener(
+    "idiomaEVActualizado",
+    actualizarBotonSonido
+  );
+}
+
+
+
+let mostrarApoderado = false;
+
+// null = sin responder, true = Sí, false = No
+let respuestaApoderado = null;
+
+// TAREA 3: formulario dividido en subpasos.
+// Valores: solicitante, apoderado, invitado.
+let subpasoActual = 'solicitante';
+
+
+// ==========================================
+// DATOS BASE
+// ==========================================
+
+const datosBase = {
+
+  solicitante: {
+    nombres: '',
+    apellidos: '',
+    dni: '',
+    domicilio: '',
+    telefono: '',
+    correoElectronico: ''
+  },
+
+  invitado: {
+    nombres: '',
+    apellidos: '',
+    dni: '',
+    domicilio: '',
+    telefono: '',
+    correoElectronico: ''
+  },
+
+  apoderado: {
+    nombres: '',
+    apellidos: '',
+    dni: '',
+    domicilio: '',
+    telefono: '',
+    correoElectronico: ''
+  },
+
+  materiaConciliable: '',
+  subMateria: '',
+  hechos: '',
+  pretension: '',
+  otrasPersonasAlimentario: ''
+
+};
+
+
+// ==========================================
+// INICIO
+// ==========================================
+
+document.addEventListener(
+  'DOMContentLoaded',
+  () => {
+
+    // Recuperar los datos guardados entre pasos.
+    cargarDatosGuardados();
+
+    // Recuperar campos que se escribieron sin avanzar.
+    recuperarBorradorAutomatico();
+
+configurarEventos();
+
+// Mostrar solamente la sección inicial.
+actualizarVistaSubpasos();
+
+configurarControlSonido();
+
+    // Actividad 24: activar autoguardado y aviso de red.
+    configurarRecuperacionConexion();
+
+  }
+);
+
+
+// ==========================================
+// EVENTOS
+// ==========================================
+
+function configurarEventos() {
+
+  // TAREA 10: limpiar el estado de error al escribir
+  document.querySelectorAll('.input-dark').forEach(campo => {
+    campo.setAttribute('aria-invalid', 'false');
+
+campo.addEventListener('input', () => {
+
+  // Solo limpiar si se está corrigiendo
+  // el campo que tenía el error.
+  if (campo.getAttribute('aria-invalid') !== 'true') {
+    return;
+  }
+
+  campo.setAttribute('aria-invalid', 'false');
+  campo.removeAttribute('aria-describedby');
+
+  const mensaje =
+    document.getElementById('mensajeValidacion');
+
+  if (mensaje) {
+    mensaje.hidden = true;
+    mensaje.textContent = '';
+  }
+
+});
+  });
+
+
+  document
+    .getElementById('btnSiApoderado')
+    .addEventListener(
+      'click',
+      () => {
+
+mostrarApoderado = true;
+respuestaApoderado = true;
+
+actualizarApoderado();
+guardarBorradorAutomatico();
+
+      }
+    );
+
+
+  document
+    .getElementById('btnNoApoderado')
+    .addEventListener(
+      'click',
+      () => {
+
+mostrarApoderado = false;
+respuestaApoderado = false;
+
+actualizarApoderado();
+guardarBorradorAutomatico();
+
+      }
+    );
+
+
+  document
+    .getElementById('btnSiguiente')
+    .addEventListener(
+      'click',
+      irASiguiente
+    );
+
+
+  document
+    .getElementById('btnVolver')
+    
+    .addEventListener(
+      'click',
+() => {
+
+  feedbackCancelacion();
+
+  setTimeout(() => {
+    window.location.href = '/consulta';
+  }, 550);
+
+}
+    );
+
+
+document
+  .getElementById('btnAnterior')
+  .addEventListener(
+    'click',
+    retrocederSubpaso
+  );
+
+}
+
+
+// ==========================================
+// TAREA 3: NAVEGACIÓN POR SUBPASOS
+// ==========================================
+
+function cambiarSubpaso(nuevoSubpaso) {
+  subpasoActual = nuevoSubpaso;
+
+  actualizarVistaSubpasos();
+
+  const mensaje = document.getElementById('mensajeValidacion');
+
+  if (mensaje) {
+    mensaje.hidden = true;
+    mensaje.textContent = '';
+  }
+
+  document.querySelectorAll('.input-dark').forEach(campo => {
+    campo.setAttribute('aria-invalid', 'false');
+    campo.removeAttribute('aria-describedby');
+  });
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+}
+
+function actualizarVistaSubpasos() {
+  const solicitante = document.getElementById('seccionSolicitante');
+  const pregunta = document.getElementById('seccionPreguntaApoderado');
+  const invitado = document.getElementById('seccionInvitado');
+
+  const esSolicitante = subpasoActual === 'solicitante';
+  const esInvitado = subpasoActual === 'invitado';
+
+  if (solicitante) {
+    solicitante.style.display = esSolicitante ? 'block' : 'none';
+  }
+
+  if (pregunta) {
+    pregunta.style.display = esSolicitante ? 'block' : 'none';
+  }
+
+  if (invitado) {
+    invitado.style.display = esInvitado ? 'block' : 'none';
+  }
+
+  actualizarApoderado();
+
+  const botonAnterior = document.getElementById('btnAnterior');
+  const botonSiguiente = document.getElementById('btnSiguiente');
+
+  if (botonAnterior) {
+    botonAnterior.setAttribute(
+      'aria-label',
+      esSolicitante
+        ? 'Volver a consulta'
+        : 'Volver al paso anterior'
+    );
+  }
+
+  if (botonSiguiente) {
+    botonSiguiente.disabled = false;
+  }
+}
+
+function retrocederSubpaso() {
+  guardarBorradorAutomatico();
+
+  if (subpasoActual === 'invitado') {
+    cambiarSubpaso('solicitante');
+    return;
+  }
+
+  feedbackCancelacion();
+
+  setTimeout(() => {
+    window.location.href = '/consulta';
+  }, 550);
+}
+
+// ==========================================
+// APODERADO
+// ==========================================
+
+function actualizarApoderado() {
+
+  const card =
+    document.getElementById(
+      'cardApoderado'
+    );
+
+
+  const mensaje =
+    document.getElementById(
+      'mensajeApoderado'
+    );
+
+
+  const btnSi =
+    document.getElementById(
+      'btnSiApoderado'
+    );
+
+
+  const btnNo =
+    document.getElementById(
+      'btnNoApoderado'
+    );
+
+btnSi.setAttribute(
+  'aria-pressed',
+  String(respuestaApoderado === true)
+);
+
+btnNo.setAttribute(
+  'aria-pressed',
+  String(respuestaApoderado === false)
+);
+  if (
+    mostrarApoderado
+  ) {
+
+card.style.display =
+  subpasoActual === 'solicitante'
+    ? 'block'
+    : 'none';
+
+mensaje.style.display =
+  subpasoActual === 'solicitante'
+    ? 'block'
+    : 'none';
+
+    btnSi.classList.add(
+      'active'
+    );
+
+    btnNo.classList.remove(
+      'active'
+    );
+
+  }
+
+  else {
+
+    card.style.display =
+      'none';
+
+    mensaje.style.display =
+      'none';
+
+    btnSi.classList.remove(
+      'active'
+    );
+
+btnNo.classList.toggle(
+  'active',
+  respuestaApoderado === false
+);
+
+  }
+
+  const aviso = document.getElementById(
+    'avisoContinuarInvitado'
+  );
+
+  if (aviso) {
+    aviso.style.display =
+respuestaApoderado === false &&
+subpasoActual === 'solicitante'
+        ? 'block'
+        : 'none';
+  }
+
+}
+
+
+// ==========================================
+// OBTENER DATOS DEL FORMULARIO
+// ==========================================
+
+function obtenerDatosFormulario() {
+
+  return {
+
+    solicitante: {
+
+      nombres:
+        valor('solNombres'),
+
+      apellidos:
+        valor('solApellidos'),
+
+      dni:
+        valor('solDni'),
+
+      telefono:
+        valor('solTelefono'),
+
+      domicilio:
+        valor('solDomicilio'),
+
+      correoElectronico:
+        valor('solCorreo')
+
+    },
+
+
+    apoderado: {
+
+      nombres:
+        valor('apoNombres'),
+
+      apellidos:
+        valor('apoApellidos'),
+
+      dni:
+        valor('apoDni'),
+
+      telefono:
+        valor('apoTelefono'),
+
+      domicilio:
+        valor('apoDomicilio'),
+
+      correoElectronico:
+        valor('apoCorreo')
+
+    },
+
+
+    invitado: {
+
+      nombres:
+        valor('invNombres'),
+
+      apellidos:
+        valor('invApellidos'),
+
+      dni:
+        valor('invDni'),
+
+      telefono:
+        valor('invTelefono'),
+
+      domicilio:
+        valor('invDomicilio'),
+
+      correoElectronico:
+        valor('invCorreo')
+
+    }
+
+  };
+
+}
+
+
+// ==========================================
+// VALIDACIONES
+// ==========================================
+
+function esSoloNumeros(
+  valor
+) {
+
+  return /^\d+$/.test(
+    valor
+  );
+
+}
+
+
+function esSoloLetras(
+  valor
+) {
+
+  return /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(
+    valor
+  );
+
+}
+
+
+function validarEmail(
+  email
+) {
+
+  const re =
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  return re.test(
+    email
+  );
+
+}
+
+
+function tieneCaracteresProhibidos(
+  texto
+) {
+
+  const prohibidos =
+    /[@$<>]/;
+
+
+  const esScript =
+    /<script.*?>.*?<\/script>/ig.test(
+      texto
+    )
+    ||
+    /<script/ig.test(
+      texto
+    );
+
+
+  return (
+    prohibidos.test(
+      texto
+    )
+    ||
+    esScript
+  );
+
+}
+
+// Mostrar error de validación con respuesta sonora
+
+function mostrarErrorValidacion(mensaje, campoId = null) {
+  feedbackError();
+
+  const mensajeElemento =
+    document.getElementById('mensajeValidacion');
+
+  mensajeElemento.textContent = mensaje;
+  mensajeElemento.hidden = false;
+
+  // Limpiar marcas de errores anteriores
+  document.querySelectorAll('.input-dark').forEach(campo => {
+    campo.setAttribute('aria-invalid', 'false');
+    campo.removeAttribute('aria-describedby');
+  });
+
+  // Identificar el campo que necesita corrección
+  if (campoId) {
+    const campo = document.getElementById(campoId);
+
+    if (campo) {
+      campo.setAttribute('aria-invalid', 'true');
+      campo.setAttribute('aria-describedby', 'mensajeValidacion');
+      campo.focus();
+    }
+  }
+
+// Mantener visible el campo incorrecto.
+// El mensaje de error se anunciará mediante role="alert".
+}
+
+
+
+// ==========================================
+// SIGUIENTE
+// ==========================================
+
+function irASiguiente() {
+
+  const datos =
+    obtenerDatosFormulario();
+
+
+  const s =
+    datos.solicitante;
+
+
+  const i =
+    datos.invitado;
+
+
+  const a =
+    datos.apoderado;
+
+
+  // ----------------------------------------
+  // SOLICITANTE
+  // ----------------------------------------
+
+  if (
+    !s.nombres
+    ||
+    !esSoloLetras(
+      s.nombres
+    )
+  ) {
+
+    
+mostrarErrorValidacion(
+  window.traducirEV?.('errorNombreSolicitante') ??
+  'El nombre del solicitante es obligatorio y debe contener solo letras.',
+  'solNombres'
+);
+
+
+    return;
+
+  }
+
+
+  if (
+    !s.apellidos
+    ||
+    !esSoloLetras(
+      s.apellidos
+    )
+  ) {
+
+   
+mostrarErrorValidacion(
+  window.traducirEV?.('errorApellidosSolicitante') ??
+  'Los apellidos del solicitante son obligatorios y deben contener solo letras.',
+  'solApellidos'
+);
+
+
+    return;
+
+  }
+
+
+  if (
+    !s.dni
+    ||
+    !esSoloNumeros(
+      s.dni
+    )
+    ||
+    s.dni.length !== 8
+  ) {
+
+    
+mostrarErrorValidacion(
+  window.traducirEV?.('errorDniSolicitante') ??
+  'El DNI del solicitante debe tener exactamente 8 números.',
+  'solDni'
+);
+
+
+    return;
+
+  }
+
+
+  if (
+    !s.telefono
+    ||
+    !esSoloNumeros(
+      s.telefono
+    )
+    ||
+    s.telefono.length < 9
+    ||
+    !s.telefono.startsWith(
+      '9'
+    )
+  ) {
+
+    
+mostrarErrorValidacion(
+  window.traducirEV?.('errorTelefonoSolicitante') ??
+  'Ingresa un número de teléfono válido para el solicitante (9 dígitos y debe empezar con 9).',
+  'solTelefono'
+);
+
+
+    return;
+
+  }
+
+
+  if (
+    !s.domicilio
+    ||
+    s.domicilio.length < 5
+  ) {
+
+   
+mostrarErrorValidacion(
+  window.traducirEV?.('errorDomicilioSolicitante') ??
+  'El domicilio del solicitante es obligatorio.',
+  'solDomicilio'
+);
+
+
+    return;
+
+  }
+
+
+  if (
+    tieneCaracteresProhibidos(
+      s.domicilio
+    )
+  ) {
+
+    
+mostrarErrorValidacion(
+  window.traducirEV?.('errorCaracteresDomicilio') ??
+  'La dirección contiene caracteres no válidos (@, $, <, >). No se permiten scripts ni caracteres especiales.',
+  'solDomicilio'
+);
+
+
+    return;
+
+  }
+
+
+  if (
+    s.correoElectronico
+    &&
+    !validarEmail(
+      s.correoElectronico
+    )
+  ) {
+
+    
+mostrarErrorValidacion(
+  window.traducirEV?.('errorCorreoSolicitante') ??
+  'El correo electrónico del solicitante no tiene un formato válido.',
+  'solCorreo'
+);
+
+
+    return;
+
+  }
+
+
+// ========================================
+// TAREA 3: AVANZAR DESDE SOLICITANTE
+// ========================================
+
+// Las validaciones del solicitante ya fueron
+// ejecutadas antes de llegar aquí.
+
+// El Solicitante y el Apoderado se validan
+// juntos antes de avanzar al Invitado.
+
+// ----------------------------------------
+// APODERADO
+// ----------------------------------------
+
+  if (
+    mostrarApoderado
+  ) {
+
+    if (
+      !a.nombres
+      ||
+      !esSoloLetras(
+        a.nombres
+      )
+    ) {
+
+      
+mostrarErrorValidacion(
+  window.traducirEV?.('errorNombreApoderado') ??
+  'El nombre del apoderado es obligatorio y debe contener solo letras.',
+  'apoNombres'
+);
+
+
+      return;
+
+    }
+
+
+    if (
+      !a.apellidos
+      ||
+      !esSoloLetras(
+        a.apellidos
+      )
+    ) {
+
+      
+mostrarErrorValidacion(
+  window.traducirEV?.('errorApellidosApoderado') ??
+  'Los apellidos del apoderado son obligatorios y deben contener solo letras.',
+  'apoApellidos'
+);
+
+
+
+      return;
+
+    }
+
+
+    if (
+      a.dni
+      &&
+      (
+        !esSoloNumeros(
+          a.dni
+        )
+        ||
+        a.dni.length !== 8
+      )
+    ) {
+
+      
+mostrarErrorValidacion(
+  window.traducirEV?.('errorDniApoderado') ??
+  'El DNI del apoderado debe tener exactamente 8 números.',
+  'apoDni'
+);
+
+
+      return;
+
+    }
+
+
+    if (
+      !a.telefono
+      ||
+      !esSoloNumeros(
+        a.telefono
+      )
+      ||
+      a.telefono.length < 9
+      ||
+      !a.telefono.startsWith(
+        '9'
+      )
+    ) {
+
+mostrarErrorValidacion(
+  window.traducirEV?.('errorTelefonoApoderado') ??
+  'Ingresa un número de teléfono válido para el apoderado (mínimo 9 dígitos y empezar con 9).',
+  'apoTelefono'
+);
+
+
+
+      return;
+
+    }
+
+
+if (
+  !a.domicilio
+  ||
+  a.domicilio.length < 5
+) {
+
+mostrarErrorValidacion(
+  window.traducirEV?.('errorDomicilioApoderado') ??
+  'El domicilio del apoderado es obligatorio.',
+  'apoDomicilio'
+);
+
+
+      return;
+
+    }
+
+
+    if (
+      tieneCaracteresProhibidos(
+        a.domicilio
+      )
+    ) {
+
+      
+mostrarErrorValidacion(
+  window.traducirEV?.('errorDireccionApoderado') ??
+  'La dirección del apoderado contiene caracteres no válidos (@, $, <, >).',
+  'apoDomicilio'
+);
+
+
+
+      return;
+
+    }
+
+
+    if (
+      a.correoElectronico
+      &&
+      !validarEmail(
+        a.correoElectronico
+      )
+    ) {
+
+      
+mostrarErrorValidacion(
+  window.traducirEV?.('errorCorreoApoderado') ??
+  'El correo electrónico del apoderado no tiene un formato válido.',
+  'apoCorreo'
+);
+
+
+      return;
+
+    }
+
+  }
+
+
+// ========================================
+// TAREA 3: AVANZAR DESDE APODERADO
+// ========================================
+
+if (subpasoActual === 'solicitante') {
+
+  guardarBorradorAutomatico();
+
+  cambiarSubpaso('invitado');
+
+  feedbackExito();
+
+  return;
+}
+
+// ----------------------------------------
+// INVITADO
+// ----------------------------------------
+
+  if (
+    !i.nombres
+    ||
+    !esSoloLetras(
+      i.nombres
+    )
+  ) {
+
+    
+mostrarErrorValidacion(
+  window.traducirEV?.('errorNombreInvitado') ??
+  'El nombre del invitado es obligatorio y debe contener solo letras.',
+  'invNombres'
+);
+
+
+    return;
+
+  }
+
+
+  if (
+    !i.apellidos
+    ||
+    !esSoloLetras(
+      i.apellidos
+    )
+  ) {
+
+    
+mostrarErrorValidacion(
+  window.traducirEV?.('errorApellidosInvitado') ??
+  'Los apellidos del invitado son obligatorios y deben contener solo letras.',
+  'invApellidos'
+);
+
+
+    return;
+
+  }
+
+
+  if (
+    i.dni
+    &&
+    (
+      !esSoloNumeros(
+        i.dni
+      )
+      ||
+      i.dni.length !== 8
+    )
+  ) {
+
+    
+mostrarErrorValidacion(
+  window.traducirEV?.('errorDniInvitado') ??
+  'El DNI del invitado debe tener exactamente 8 números.',
+  'invDni'
+);
+
+
+    return;
+
+  }
+
+
+  if (
+    i.telefono
+    &&
+    (
+      !esSoloNumeros(
+        i.telefono
+      )
+      ||
+      i.telefono.length < 9
+      ||
+      !i.telefono.startsWith(
+        '9'
+      )
+    )
+  ) {
+
+    
+mostrarErrorValidacion(
+  window.traducirEV?.('errorTelefonoInvitado') ??
+  'El teléfono del invitado, si se ingresa, debe ser válido (empezar con 9).',
+  'invTelefono'
+);
+
+
+    return;
+
+  }
+
+
+  if (
+  !i.domicilio
+  ||
+  i.domicilio.length < 5
+) {
+
+    
+mostrarErrorValidacion(
+  window.traducirEV?.('errorDomicilioInvitadoObligatorio') ??
+  'El domicilio del invitado es obligatorio y debe contener al menos 5 caracteres.',
+  'invDomicilio'
+);
+
+
+    return;
+
+  }
+
+
+  if (
+    tieneCaracteresProhibidos(
+      i.domicilio
+    )
+  ) {
+
+    
+mostrarErrorValidacion(
+  window.traducirEV?.('errorDireccionInvitado') ??
+  'La dirección del invitado contiene caracteres no válidos (@, $, <, >).',
+  'invDomicilio'
+);
+
+
+    return;
+
+  }
+
+
+  if (
+    i.correoElectronico
+    &&
+    !validarEmail(
+      i.correoElectronico
+    )
+  ) {
+
+    
+mostrarErrorValidacion(
+  window.traducirEV?.('errorCorreoInvitado') ??
+  'El correo del invitado no es válido.',
+  'invCorreo'
+);
+
+
+    return;
+
+  }
+
+
+  // ----------------------------------------
+  // DNI ÚNICOS
+  // ----------------------------------------
+
+  if (
+    s.dni === i.dni
+    &&
+    i.dni
+  ) {
+
+    
+mostrarErrorValidacion(
+  window.traducirEV?.('errorDniSolicitanteInvitado') ??
+  'El DNI del solicitante y del invitado no pueden ser iguales.',
+ 'invDni' 
+);
+
+
+    return;
+
+  }
+
+
+  if (
+    mostrarApoderado
+  ) {
+
+    if (
+      s.dni === a.dni
+      &&
+      a.dni
+    ) {
+
+      
+mostrarErrorValidacion(
+  window.traducirEV?.('errorDniSolicitanteApoderado') ??
+  'El DNI del solicitante y del apoderado no pueden ser iguales.',
+  'apoDni'
+);
+
+
+      return;
+
+    }
+
+
+    if (
+      a.dni === i.dni
+      &&
+      i.dni
+    ) {
+
+     
+mostrarErrorValidacion(
+  window.traducirEV?.('errorDniApoderadoInvitado') ??
+  'El DNI del apoderado y del invitado no pueden ser iguales.',
+  'invDni'
+);
+
+
+      return;
+
+    }
+
+  }
+
+
+  // ========================================
+  // GUARDAR COMO HACÍA EL SERVICE ANGULAR
+  // ========================================
+
+  let datosActuales =
+    { ...datosBase };
+
+
+  const guardados =
+    sessionStorage.getItem(
+      STORAGE_KEY
+    );
+
+
+  if (
+    guardados
+  ) {
+
+    try {
+
+      datosActuales =
+        {
+          ...datosActuales,
+          ...JSON.parse(
+            guardados
+          )
+        };
+
+    }
+    catch (error) {
+
+      console.warn(
+        'No se pudieron recuperar los datos anteriores.',
+        error
+      );
+
+    }
+
+  }
+
+
+  const datosCompletos =
+    {
+      ...datosActuales,
+
+      solicitante:
+        datos.solicitante,
+
+      invitado:
+        datos.invitado,
+
+      apoderado:
+        mostrarApoderado
+          ?
+          datos.apoderado
+          :
+          {
+            nombres: '',
+            apellidos: '',
+            dni: '',
+            telefono: '',
+            domicilio: '',
+            correoElectronico: ''
+          },
+
+      tieneApoderado:
+        mostrarApoderado
+    };
+
+
+  console.log(
+    'Datos listos para el Formato A:',
+    datosCompletos
+  );
+
+
+  sessionStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(datosCompletos)
+  );
+
+  // TAREA 9: confirmar el avance con sonido y vibración
+  feedbackExito();
+
+  // Evitar pulsaciones repetidas durante la transición
+  const boton = document.getElementById("btnSiguiente");
+  boton.disabled = true;
+
+  // Permitir escuchar la confirmación antes de navegar
+  setTimeout(() => {
+    window.location.href = '/descripcion-conflicto';
+  }, 450);
+
+}
+
+
+// ==========================================
+// RECUPERAR DATOS
+// ==========================================
+
+function cargarDatosGuardados() {
+
+  const guardados =
+    sessionStorage.getItem(
+      STORAGE_KEY
+    );
+
+
+  if (
+    !guardados
+  ) {
+
+    return;
+
+  }
+
+
+  try {
+
+    const datos =
+      JSON.parse(
+        guardados
+      );
+
+
+    const s =
+      datos.solicitante ||
+      {};
+
+
+    const a =
+      datos.apoderado ||
+      {};
+
+
+    const i =
+      datos.invitado ||
+      {};
+
+
+    setValor(
+      'solNombres',
+      s.nombres
+    );
+
+    setValor(
+      'solApellidos',
+      s.apellidos
+    );
+
+    setValor(
+      'solDni',
+      s.dni
+    );
+
+    setValor(
+      'solTelefono',
+      s.telefono
+    );
+
+    setValor(
+      'solDomicilio',
+      s.domicilio
+    );
+
+    setValor(
+      'solCorreo',
+      s.correoElectronico
+    );
+
+
+    setValor(
+      'apoNombres',
+      a.nombres
+    );
+
+    setValor(
+      'apoApellidos',
+      a.apellidos
+    );
+
+    setValor(
+      'apoDni',
+      a.dni
+    );
+
+    setValor(
+      'apoTelefono',
+      a.telefono
+    );
+
+    setValor(
+      'apoDomicilio',
+      a.domicilio
+    );
+
+    setValor(
+      'apoCorreo',
+      a.correoElectronico
+    );
+
+
+    setValor(
+      'invNombres',
+      i.nombres
+    );
+
+    setValor(
+      'invApellidos',
+      i.apellidos
+    );
+
+    setValor(
+      'invDni',
+      i.dni
+    );
+
+    setValor(
+      'invTelefono',
+      i.telefono
+    );
+
+    setValor(
+      'invDomicilio',
+      i.domicilio
+    );
+
+    setValor(
+      'invCorreo',
+      i.correoElectronico
+    );
+
+
+// El valor false de registros antiguos es ambiguo.
+// Solo recuperamos un SI confirmado.
+respuestaApoderado =
+  datos.tieneApoderado === true
+    ? true
+    : null;
+
+mostrarApoderado = respuestaApoderado === true;
+  }
+
+  catch (error) {
+
+    console.error(
+      'Error recuperando formulario:',
+      error
+    );
+
+  }
+
+}
+
+
+// ==========================================
+// HELPERS
+// ==========================================
+
+function valor(
+  id
+) {
+
+  return document
+    .getElementById(
+      id
+    )
+    .value
+    .trim();
+
+}
+
+
+function setValor(
+  id,
+  valor
+) {
+
+  const elemento =
+    document.getElementById(
+      id
+    );
+
+
+  if (
+    elemento
+  ) {
+
+    elemento.value =
+      valor ||
+      '';
+
+  }
+
+}
+
+</script>
+
+
+<script>
+ 
+import {
+  aplicarTraducciones,
+  cambiarIdioma,
+  obtenerIdioma,
+  traducir
+} from '../../i18n/index.js';
+
+import { configurarTema } from '../../utils/tema.js';
+  
+Object.assign(window, { traducirEV: traducir });
+
+document.addEventListener('DOMContentLoaded', () => {
+    aplicarTraducciones();
+    configurarTema();
+
+    const selector = document.getElementById('selectorIdioma');
+
+if (selector instanceof HTMLSelectElement) {
+  selector.value = obtenerIdioma();
+
+  selector.addEventListener('change', () => {
+    cambiarIdioma(selector.value);
+  });
+}
+  });
+</script>
+
+
+
+<style is:global>
+
+* {
+  box-sizing:border-box;
+}
+
+
+body {
+  margin:0;
+  background:#121212;
+}
+
+
+.wireframe-container {
+  background-color:#121212;
+  min-height:100vh;
+  font-family:'Segoe UI',sans-serif;
+}
+/* ==========================================
+   ACTIVIDAD 24: AVISO SIN CONEXIÓN
+   ========================================== */
+
+.aviso-sin-conexion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  max-width: 1100px;
+  margin: 16px auto;
+  padding: 16px 20px;
+
+  background: #3b2410;
+  color: #fff2d0;
+  border: 2px solid #ffc107;
+  border-radius: 10px;
+
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.aviso-sin-conexion i {
+  color: #ffc107;
+  font-size: 1.5rem;
+}
+
+.aviso-sin-conexion[hidden] {
+  display: none !important;
+}
+
+html[data-tema="claro"] .aviso-sin-conexion {
+  background: #fff3cf;
+  color: #674900;
+  border-color: #a87900;
+}
+
+html[data-tema="claro"] .aviso-sin-conexion i {
+  color: #765300;
+}
+
+@media (max-width: 600px) {
+  .aviso-sin-conexion {
+    margin: 12px 16px;
+    font-size: 0.9rem;
+    align-items: flex-start;
+  }
+}
+
+/* HEADER */
+
+header {
+  background:#121212;
+  border-bottom:1px solid #333;
+}
+
+
+.btn-volver {
+  background:transparent;
+  border:1px solid #ffc107;
+  color:#ffc107;
+  border-radius:5px;
+  padding:5px 15px;
+  font-size:.8rem;
+  transition:.2s;
+}
+
+
+.btn-volver:hover {
+  background:#ffc107;
+  color:#000;
+}
+
+
+/* STEPS */
+
+.progress-bar-custom {
+  background-color:#333;
+  height:6px;
+  width:100%;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+
+.progress-fill {
+  background-color:#4dfd8c;
+  height:100%;
+  border-radius:10px;
+}
+
+
+.active-step {
+  color:#ffc107;
+  font-weight:bold;
+  font-size:.9rem;
+}
+
+
+.inactive-step {
+  color: #bfc3c9;
+  font-size: .9rem;
+}
+
+
+/* CARDS */
+
+.custom-card {
+  background-color:#2e2e2e;
+  border-radius:15px;
+  border:1px solid #444;
+}
+
+
+/* LABEL */
+
+.label-yellow {
+  color:#ffc107;
+  font-size:.85rem;
+  display:block;
+  margin-bottom:5px;
+}
+
+
+/* INPUTS */
+
+.input-dark {
+  background-color:#000;
+  border:1px solid #ffc107;
+  color:white;
+  width:100%;
+  padding:10px;
+  border-radius:8px;
+  outline:none;
+  transition:.2s;
+}
+
+
+.input-dark:focus {
+  border-color:#ffdd61;
+  box-shadow:0 0 0 3px rgba(255,193,7,.12);
+}
+
+
+.input-dark::placeholder {
+  color: #bfc3c9;
+  opacity: 1;
+}
+
+/* TAREA 10 - MENSAJES ACCESIBLES */
+
+.mensaje-validacion {
+  margin-top: 24px;
+  padding: 14px 18px;
+  background-color: #351719;
+  border: 2px solid #ff6b6b;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.mensaje-validacion[hidden] {
+  display: none !important;
+}
+
+.input-dark[aria-invalid="true"] {
+  border: 2px solid #ff6b6b !important;
+  box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2);
+}
+
+
+/* YES / NO */
+
+.btn-check-custom {
+  min-width:65px;
+  background:#1b1b1b;
+  color:#aaa;
+  border:1px solid #555;
+  padding:7px 18px;
+  border-radius:7px;
+  font-weight:700;
+  transition:.2s;
+}
+
+
+.btn-check-custom:hover {
+  border-color:#ffc107;
+  color:#ffc107;
+}
+
+
+.btn-check-custom.active {
+  background:#ffc107;
+  color:#000;
+  border-color:#ffc107;
+}
+
+
+/* ACTION BUTTONS */
+
+.btn-action {
+  background:transparent;
+  color:white;
+  border:1px solid #666;
+  border-radius:8px;
+  padding:8px 25px;
+  transition:.2s;
+}
+
+
+.btn-action:hover {
+  background:#222;
+  border-color:#aaa;
+}
+
+
+.yellow-border {
+  border-color:#ffc107;
+  color:#ffc107;
+}
+
+
+.yellow-border:hover {
+  background:#ffc107;
+  color:#000;
+}
+
+
+/* RESPONSIVE */
+
+@media (
+  max-width:768px
+) {
+
+  .step-labels {
+    gap:10px;
+  }
+
+
+  .step-labels span {
+    font-size:.72rem;
+  }
+
+}
+
+/* =========================================
+   ACTIVIDAD N.º 18 - DISEÑO INCLUSIVO
+   Contraste y navegación accesible
+   ========================================= */
+
+/* Instrucciones secundarias más legibles */
+.wireframe-container .text-secondary {
+  color: #d1d5db !important;
+}
+
+/* Etiquetas y textos fáciles de identificar */
+.label-yellow {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Foco visible al utilizar el teclado */
+.input-dark:focus-visible,
+.btn-volver:focus-visible,
+.btn-action:focus-visible,
+.btn-check-custom:focus-visible,
+#selectorIdioma:focus-visible {
+  outline: 3px solid #ffffff !important;
+  outline-offset: 3px;
+}
+
+/* Evitar animaciones innecesarias */
+@media (prefers-reduced-motion: reduce) {
+  .wireframe-container *,
+  .wireframe-container *::before,
+  .wireframe-container *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ACTIVIDAD 18 - CONTRASTE DE CAMPOS OBLIGATORIOS */
+
+.label-yellow .text-danger {
+  color: #ff858d !important;
+}
+/* ==========================================
+   TAREA 7 - MODO CLARO ESPERANZA VIVA
+   REGISTRO DE SOLICITUD
+   ========================================== */
+
+html[data-tema="claro"] {
+  --ev-fondo: #edece7;
+  --ev-tarjeta: #faf9f5;
+  --ev-campo: #ffffff;
+  --ev-texto: #252525;
+  --ev-secundario: #525252;
+  --ev-acento: #765300;
+  --ev-borde: #d4cfc2;
+}
+
+/* FONDOS Y TARJETAS */
+
+html[data-tema="claro"] body,
+html[data-tema="claro"] .wireframe-container {
+  background: var(--ev-fondo);
+  color: var(--ev-texto);
+}
+
+html[data-tema="claro"] header {
+  background: #f6f4ee;
+  border-bottom-color: var(--ev-borde);
+}
+
+html[data-tema="claro"] .custom-card {
+  background: var(--ev-tarjeta);
+  border-color: var(--ev-borde);
+  color: var(--ev-texto);
+  box-shadow: 0 4px 14px rgba(55, 45, 20, 0.07);
+}
+
+/* TEXTOS Y ETIQUETAS */
+
+html[data-tema="claro"] .text-white {
+  color: #252525 !important;
+}
+
+html[data-tema="claro"] .wireframe-container .text-warning,
+html[data-tema="claro"] .label-yellow,
+html[data-tema="claro"] .active-step {
+  color: #765300 !important;
+}
+
+html[data-tema="claro"] .wireframe-container .text-secondary,
+html[data-tema="claro"] .inactive-step {
+  color: #525252 !important;
+}
+
+/* CAMPOS DEL FORMULARIO */
+
+html[data-tema="claro"] .input-dark {
+  background: #ffffff;
+  color: #252525;
+  border: 1px solid #aa842d;
+}
+
+html[data-tema="claro"] .input-dark::placeholder {
+  color: #596273;
+}
+
+html[data-tema="claro"] .input-dark:focus {
+  background: #ffffff;
+  color: #252525;
+  border-color: #765300;
+  box-shadow: 0 0 0 3px rgba(168, 121, 0, 0.2);
+}
+
+/* BOTONES SÍ Y NO DEL APODERADO */
+
+html[data-tema="claro"] .btn-check-custom {
+  background: #fff4cf;
+  color: #674900;
+  border: 1px solid #b78a18;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] .btn-check-custom:hover {
+  background: #f7e5aa;
+  color: #4d3700;
+}
+
+html[data-tema="claro"] .btn-check-custom.active,
+html[data-tema="claro"] .btn-check-custom.active:hover {
+  background: #ffd600;
+  color: #171717;
+  border-color: #c99e00;
+}
+
+/* BOTÓN SIGUIENTE - AMARILLO BRILLANTE */
+
+html[data-tema="claro"] .yellow-border {
+  background: #ffd600;
+  color: #171717;
+  border: 1px solid #c99e00;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] .yellow-border:hover {
+  background: #f5c900;
+  color: #171717;
+  border-color: #a67f00;
+}
+
+html[data-tema="claro"] .yellow-border:active {
+  background: #e8bd00;
+  color: #171717;
+}
+
+/* BOTÓN ANTERIOR */
+
+html[data-tema="claro"] #btnAnterior,
+html[data-tema="claro"] #btnAnterior:hover,
+html[data-tema="claro"] #btnAnterior:active {
+  background: #fff4cf;
+  color: #674900;
+  border: 1px solid #b78a18;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] #btnAnterior:hover,
+html[data-tema="claro"] #btnAnterior:active {
+  background: #f7e5aa;
+  color: #4d3700;
+}
+
+/* BOTÓN VOLVER */
+
+html[data-tema="claro"] .btn-volver {
+  background: #fff4cf;
+  color: #674900;
+  border-color: #b78a18;
+}
+
+html[data-tema="claro"] .btn-volver:hover {
+  background: #f7e5aa;
+  color: #4d3700;
+}
+
+/* PASOS DEL FORMULARIO */
+
+html[data-tema="claro"] .active-step,
+html[data-tema="claro"] .active-step i,
+html[data-tema="claro"] .active-step span {
+  color: #785200 !important;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] .progress-bar-custom {
+  background: #cbd5e1;
+}
+
+html[data-tema="claro"] .progress-fill {
+  background: #23975a;
+}
+
+/* CONTROL DEL MODO CLARO/OSCURO */
+
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 12px;
+  background: #171717;
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+  color: #ffc107;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-tema:hover {
+  background: #333333;
+}
+
+html[data-tema="claro"] .btn-tema {
+  background: #fff0bf;
+  color: #674900;
+  border-color: #b78a18;
+}
+
+html[data-tema="claro"] .btn-tema:hover {
+  background: #ffe49a;
+}
+
+/* SELECTOR DE IDIOMA */
+
+#selectorIdioma {
+  width: auto;
+  min-width: 145px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+html[data-tema="claro"] #selectorIdioma {
+  background-color: #fff8e7 !important;
+  color: #674900 !important;
+  border-color: #b78a18 !important;
+}
+
+/* MENSAJES DE VALIDACIÓN */
+
+html[data-tema="claro"] .mensaje-validacion {
+  background: #fff1f2;
+  color: #881337;
+  border-color: #be123c;
+}
+
+html[data-tema="claro"] .input-dark[aria-invalid="true"] {
+  border-color: #be123c !important;
+}
+
+/* FOCO DE TECLADO */
+
+.btn-tema:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+html[data-tema="claro"] .btn-tema:focus-visible,
+html[data-tema="claro"] .btn-action:focus-visible,
+html[data-tema="claro"] .btn-volver:focus-visible,
+html[data-tema="claro"] .btn-check-custom:focus-visible,
+html[data-tema="claro"] .input-dark:focus-visible,
+html[data-tema="claro"] #selectorIdioma:focus-visible {
+  outline: 3px solid #252525 !important;
+  outline-offset: 3px;
+}
+
+/* ENCABEZADO ADAPTABLE */
+
+header {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+header .controles-header {
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+@media (max-width: 800px) {
+  header .controles-header {
+    width: 100%;
+    margin-left: 0 !important;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .btn-tema {
+    min-width: 42px;
+    min-height: 42px;
+    padding: 8px;
+  }
+
+  .btn-tema span {
+    display: none;
+  }
+}
+/* ==========================================
+   TAREA 9 - CONTROL DE SONIDO
+   ========================================== */
+
+.btn-sonido {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+  background: #171717;
+  color: #ffc107;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-sonido:hover {
+  background: #333333;
+}
+
+.btn-sonido:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+html[data-tema="claro"] .btn-sonido {
+  background: #fff0bf;
+  color: #674900;
+  border-color: #b78a18;
+}
+
+html[data-tema="claro"] .btn-sonido:hover {
+  background: #ffe49a;
+}
+
+html[data-tema="claro"] .btn-sonido:focus-visible {
+  outline-color: #252525;
+}
+
+#btnSiguiente:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+
+@media (max-width: 600px) {
+  .btn-sonido {
+    min-height: 42px;
+    padding: 8px;
+  }
+
+  .btn-sonido span {
+    display: none;
+  }
+}
+</style>
+<script>
+  import { iniciarConexionGlobal } from '../../utils/conexion-global.js';
+
+  iniciarConexionGlobal();
+</script>
+</body>
+</html>

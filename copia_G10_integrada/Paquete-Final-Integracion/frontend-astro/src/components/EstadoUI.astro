@@ -1,0 +1,219 @@
+
+---
+/*
+  ESPERANZA VIVA
+  Componente reutilizable de estados UI
+
+  Estados:
+  - ideal
+  - vacio
+  - carga
+  - error
+
+  El estado limite se aplica a tablas y textos
+  mediante CSS y paginacion.
+*/
+
+interface Props {
+  id: string;
+  estadoInicial?: "ideal" | "vacio" | "carga" | "error";
+  mensajeVacio?: string;
+  mensajeError?: string;
+}
+
+const {
+  id,
+  estadoInicial = "carga",
+  mensajeVacio = "No se encontraron registros.",
+  mensajeError = "No se pudo cargar la información."
+} = Astro.props;
+---
+
+<section
+  id={id}
+  class="ev-estados-ui"
+  data-estado={estadoInicial}
+  aria-live="polite"
+>
+  <!-- ESTADO IDEAL -->
+  <div class="ev-estado ev-ideal" data-panel="ideal">
+    <slot />
+  </div>
+
+  <!-- ESTADO VACÍO -->
+  <div class="ev-estado ev-vacio" data-panel="vacio">
+    <i class="ev-icono" aria-hidden="true">◇</i>
+    <h3>Sin registros</h3>
+    <p>{mensajeVacio}</p>
+
+    <button
+      type="button"
+      class="ev-boton"
+      data-accion="limpiar"
+    >
+      Limpiar filtros
+    </button>
+  </div>
+
+  <!-- ESTADO DE CARGA -->
+  <div class="ev-estado ev-carga" data-panel="carga">
+    <p>Cargando información...</p>
+
+    <div class="ev-skeleton"></div>
+    <div class="ev-skeleton"></div>
+    <div class="ev-skeleton"></div>
+    <div class="ev-skeleton"></div>
+  </div>
+
+  <!-- ESTADO DE ERROR -->
+  <div class="ev-estado ev-error" data-panel="error">
+    <i class="ev-icono" aria-hidden="true">!</i>
+    <h3>No se pudo cargar</h3>
+    <p>{mensajeError}</p>
+
+    <button
+      type="button"
+      class="ev-boton"
+      data-accion="reintentar"
+    >
+      Reintentar
+    </button>
+  </div>
+</section>
+
+<style>
+  .ev-estados-ui {
+    width: 100%;
+  }
+
+  .ev-estado {
+    display: none;
+  }
+
+  .ev-estados-ui[data-estado="ideal"] .ev-ideal,
+  .ev-estados-ui[data-estado="vacio"] .ev-vacio,
+  .ev-estados-ui[data-estado="carga"] .ev-carga,
+  .ev-estados-ui[data-estado="error"] .ev-error {
+    display: block;
+  }
+
+  .ev-vacio,
+  .ev-error {
+    text-align: center;
+    padding: 35px 20px;
+    border-radius: 12px;
+    background: #242424;
+    color: #ffffff;
+  }
+
+  .ev-icono {
+    display: block;
+    font-size: 32px;
+    color: #ffc107;
+    margin-bottom: 12px;
+  }
+
+  .ev-vacio h3,
+  .ev-error h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+
+  .ev-boton {
+    background: #ffc107;
+    color: #000000;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: bold;
+    margin-top: 15px;
+    cursor: pointer;
+  }
+
+  .ev-boton:hover {
+    background: #ffd54f;
+  }
+
+  .ev-boton:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  .ev-carga {
+    padding: 20px;
+  }
+
+  .ev-skeleton {
+    height: 35px;
+    margin: 12px 0;
+    border-radius: 8px;
+    background: linear-gradient(
+      90deg,
+      #333333 25%,
+      #505050 50%,
+      #333333 75%
+    );
+    background-size: 200% 100%;
+    animation: ev-shimmer 1.5s infinite;
+  }
+
+  @keyframes ev-shimmer {
+    to {
+      background-position: -200% 0;
+    }
+  }
+  /* ==========================================
+   ACTIVIDAD 0.3 - ESTADOS UI EN MODO CLARO
+   ========================================== */
+
+:global(html[data-tema="claro"]) .ev-vacio,
+:global(html[data-tema="claro"]) .ev-error {
+  background: #faf9f5;
+  color: #252525;
+  border: 1px solid #d4cfc2;
+}
+
+:global(html[data-tema="claro"]) .ev-icono {
+  color: #765300;
+}
+
+:global(html[data-tema="claro"]) .ev-boton {
+  background: #ffd600;
+  color: #171717;
+  border: 1px solid #c99e00;
+}
+
+:global(html[data-tema="claro"]) .ev-boton:hover {
+  background: #f5c900;
+}
+
+:global(html[data-tema="claro"]) .ev-boton:focus-visible {
+  outline-color: #252525;
+}
+
+:global(html[data-tema="claro"]) .ev-carga {
+  color: #252525;
+}
+
+:global(html[data-tema="claro"]) .ev-skeleton {
+  background: linear-gradient(
+    90deg,
+    #e3ded3 25%,
+    #f5f0e7 50%,
+    #e3ded3 75%
+  );
+  background-size: 200% 100%;
+  animation: ev-shimmer 1.5s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html[data-tema="claro"]) .ev-skeleton {
+    animation: none;
+  }
+}
+  @media (prefers-reduced-motion: reduce) {
+    .ev-skeleton {
+      animation: none;
+    }
+  }
+</style>

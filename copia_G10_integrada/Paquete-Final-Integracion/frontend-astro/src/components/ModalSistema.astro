@@ -1,0 +1,171 @@
+
+<!-- ==========================================
+     MODAL GLOBAL - ESPERANZA VIVA
+=========================================== -->
+
+<div
+  id="modalSistema"
+  class="modal-sistema"
+  role="presentation"
+  hidden
+>
+  <div class="modal-sistema-fondo"></div>
+
+  <div
+    class="modal-sistema-contenido"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalSistemaTitulo"
+    aria-describedby="modalSistemaMensaje"
+    tabindex="-1"
+  >
+    <div
+      id="modalSistemaIcono"
+      class="modal-sistema-icono"
+    >
+      <i class="bi bi-info-circle-fill"></i>
+    </div>
+
+    <h3 id="modalSistemaTitulo">
+      Información
+    </h3>
+
+    <p id="modalSistemaMensaje"></p>
+
+    <div class="modal-sistema-acciones">
+      <button
+        id="modalSistemaCancelar"
+        type="button"
+        class="modal-sistema-btn modal-sistema-btn-cancelar"
+        hidden
+      >
+        Cancelar
+      </button>
+
+      <button
+        id="modalSistemaAceptar"
+        type="button"
+        class="modal-sistema-btn modal-sistema-btn-aceptar"
+      >
+        Aceptar
+      </button>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .modal-sistema[hidden] {
+    display: none !important;
+  }
+
+  .modal-sistema {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-sistema-fondo {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(5px);
+  }
+
+  .modal-sistema-contenido {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    padding: 30px 25px;
+    border-radius: 18px;
+    background: #1d1d1d;
+    border: 1px solid #505050;
+    color: #ffffff;
+    text-align: center;
+    box-shadow: 0 18px 55px rgba(0, 0, 0, 0.35);
+  }
+
+  .modal-sistema-icono {
+    font-size: 48px;
+    margin-bottom: 15px;
+    color: #38bdf8;
+  }
+
+  .modal-sistema-contenido h3 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+
+  .modal-sistema-contenido p {
+    color: #d1d5db;
+    line-height: 1.6;
+    font-size: 0.95rem;
+    white-space: pre-line;
+  }
+
+  .modal-sistema-acciones {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .modal-sistema-btn {
+    min-width: 110px;
+    padding: 10px 18px;
+    border-radius: 9px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .modal-sistema-btn-aceptar {
+    background: #facc15;
+    color: #171717;
+    border: 1px solid #eab308;
+  }
+
+  .modal-sistema-btn-cancelar {
+    background: transparent;
+    color: #e5e7eb;
+    border: 1px solid #6b7280;
+  }
+
+  .modal-sistema-btn:focus-visible {
+    outline: 3px solid #38bdf8;
+    outline-offset: 3px;
+  }
+
+  html[data-tema="claro"] .modal-sistema-contenido {
+    background: #ffffff;
+    color: #171717;
+    border-color: #d4d4d4;
+  }
+
+  html[data-tema="claro"] .modal-sistema-contenido p {
+    color: #404040;
+  }
+
+  html[data-tema="claro"] .modal-sistema-btn-cancelar {
+    color: #262626;
+    border-color: #a3a3a3;
+  }
+
+  @media (max-width: 480px) {
+    .modal-sistema-contenido {
+      padding: 24px 18px;
+    }
+
+    .modal-sistema-acciones {
+      flex-wrap: wrap;
+    }
+
+    .modal-sistema-btn {
+      flex: 1;
+    }
+  }
+</style>

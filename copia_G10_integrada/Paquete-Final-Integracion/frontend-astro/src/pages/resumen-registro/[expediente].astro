@@ -1,0 +1,690 @@
+
+---
+export const prerender = false;
+
+// Obtener el expediente desde los parámetros de Astro
+const parametroExpediente =
+  Astro.params.numeroExpediente ||
+  Astro.params.expediente ||
+  '';
+
+// Si no se encuentra, obtenerlo directamente de la URL
+const numeroExpediente =
+  parametroExpediente ||
+  decodeURIComponent(
+    Astro.url.pathname.split('/').filter(Boolean).pop() || ''
+  );
+---
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+
+<script is:inline>
+  try {
+    document.documentElement.dataset.tema =
+      localStorage.getItem("evTema") === "claro"
+        ? "claro"
+        : "oscuro";
+  } catch {
+    document.documentElement.dataset.tema = "oscuro";
+  }
+</script>
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+<title data-i18n="resumenTituloPagina">
+  Solicitud Enviada - Esperanza Viva
+</title>
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+</head>
+
+<body>
+
+<div
+  class="resumen-container d-flex align-items-center justify-content-center"
+  role="main"
+  id="contenidoPrincipal"
+>
+
+  <div
+  class="resumen-card p-5 text-center"
+>
+
+<!-- TAREA 7: CONTROLES DE TEMA E IDIOMA -->
+<div class="d-flex justify-content-end align-items-center gap-3 flex-wrap mb-3 controles-resumen">
+
+  <button
+    id="btnAlternarTema"
+    type="button"
+    class="btn-tema"
+    aria-pressed="false"
+  >
+    <i class="bi bi-sun-fill" aria-hidden="true"></i>
+    <span>Activar modo claro</span>
+  </button>
+
+  <!-- SELECTOR DE IDIOMA -->
+  <select
+    id="selectorIdioma"
+  class="form-select form-select-sm bg-dark text-warning border-warning"
+  aria-label="Seleccionar idioma"
+  data-i18n-aria-label="resumenSeleccionarIdioma"
+  style="max-width: 160px;"
+>
+      <option value="es">Español</option>
+      <option value="qu">Quechua Chanka</option>
+    </select>
+  </div>
+
+    <div class="mb-4">
+
+<i
+  class="bi bi-check-circle-fill text-success display-1"
+  aria-hidden="true"
+></i>
+
+    </div>
+
+
+<h1
+  class="text-warning fw-bold mb-3 fs-2"
+  data-i18n="resumenSolicitudEnviada"
+>
+  ¡SOLICITUD ENVIADA!
+</h1>
+
+
+<p
+  class="text-white mb-4"
+  data-i18n="resumenRegistroExitoso"
+>
+  Tu registro se completó con éxito en el sistema Esperanza Viva.
+</p>
+
+
+    <div
+  class="expediente-highlight p-3 mb-4"
+>
+
+<span
+  class="texto-seguimiento small d-block mb-2"
+  data-i18n="resumenNumeroSeguimiento"
+>
+  TU NÚMERO DE SEGUIMIENTO:
+</span>
+
+
+  <div
+    class="d-flex align-items-center justify-content-center gap-2 flex-wrap"
+  >
+
+<div
+  id="numeroExpediente"
+  class="text-info fw-bold m-0"
+>
+  {numeroExpediente}
+</div>
+
+
+<button
+  id="btnCopiar"
+  class="btn-copiar"
+  type="button"
+  title="Copiar número de expediente"
+  aria-label="Copiar número de expediente"
+  data-i18n-aria-label="resumenBotonCopiar"
+>
+  <i class="bi bi-clipboard" aria-hidden="true"></i>
+</button>
+
+  </div>
+
+
+<small
+  id="mensajeCopiado"
+  class="mensaje-copiado"
+  role="status"
+  aria-live="polite"
+  aria-atomic="true"
+></small>
+
+</div>
+
+
+    <button
+      id="btnCerrar"
+      class="btn btn-warning w-100 fw-bold py-2"
+      type="button"
+    >
+     <span data-i18n="resumenCerrarFinalizar">
+  CERRAR Y FINALIZAR
+</span>
+    </button>
+
+  </div>
+
+</div>
+
+
+<script is:inline>
+// @ts-nocheck
+
+document.addEventListener(
+  'DOMContentLoaded',
+  () => {
+
+    const btnCopiar =
+  document.getElementById(
+    'btnCopiar'
+  );
+
+
+const numero =
+  document
+    .getElementById(
+      'numeroExpediente'
+    )
+    .textContent
+    .trim();
+
+
+btnCopiar.addEventListener(
+  'click',
+  async () => {
+
+    try {
+
+      await navigator.clipboard.writeText(
+        numero
+      );
+
+
+      const mensaje =
+        document.getElementById(
+          'mensajeCopiado'
+        );
+
+
+      const icono =
+        btnCopiar.querySelector(
+          'i'
+        );
+
+
+      icono.className =
+        'bi bi-check-lg';
+
+mensaje.classList.remove('error');
+
+mensaje.textContent =
+  window.traducirEV?.('resumenCopiadoExito') ??
+  'Número de expediente copiado correctamente.';
+
+mensaje.classList.add('visible');
+
+
+      setTimeout(
+        () => {
+
+          icono.className =
+            'bi bi-clipboard';
+
+
+  mensaje.classList.remove('visible');
+mensaje.textContent = '';
+
+        },
+        1500
+      );
+
+    }
+
+catch (error) {
+
+  const mensaje =
+    document.getElementById('mensajeCopiado');
+
+mensaje.textContent =
+  window.traducirEV?.('resumenCopiadoError') ??
+  'No se pudo copiar el número de expediente.';
+
+mensaje.classList.add('visible');
+mensaje.classList.add('error');
+
+}
+
+  }
+);
+
+    document
+      .getElementById(
+        'btnCerrar'
+      )
+      .addEventListener(
+        'click',
+        () => {
+
+          /*
+            Limpiamos los datos temporales
+            porque el registro ya terminó.
+          */
+
+          sessionStorage.removeItem(
+            'datosSolicitud'
+          );
+
+
+          sessionStorage.removeItem(
+            'numeroExpedienteRegistrado'
+          );
+
+
+          window.location.href =
+            '/consulta';
+
+        }
+      );
+
+  }
+);
+
+
+</script>
+
+<!-- TAREA 10 - TRADUCCIÓN ESPAÑOL / QUECHUA -->
+<script>
+import {
+  aplicarTraducciones,
+  cambiarIdioma,
+  obtenerIdioma,
+  traducir
+} from '../../i18n/index.js';
+
+import { configurarTema } from '../../utils/tema.js';
+
+Object.assign(window, {
+  traducirEV: traducir
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    aplicarTraducciones();
+    configurarTema();
+
+    const selector =
+      document.getElementById('selectorIdioma');
+
+if (selector instanceof HTMLSelectElement) {
+  selector.value = obtenerIdioma();
+
+  selector.addEventListener('change', () => {
+    cambiarIdioma(selector.value);
+  });
+}
+  });
+</script>
+
+<style is:global>
+
+
+* {
+  box-sizing:
+    border-box;
+}
+
+
+body {
+  margin:
+    0;
+}
+
+
+.resumen-container {
+  background-color:
+    #0d0d0d;
+
+  min-height:
+    100vh;
+
+  font-family:
+    'Segoe UI',
+    sans-serif;
+}
+
+
+.resumen-card {
+  background-color:
+    #1a1a1a;
+
+  border:
+    1px solid #ffc107;
+
+  border-radius:
+    20px;
+
+  max-width:
+    500px;
+
+  width:
+    calc(100% - 30px);
+
+  box-shadow:
+    0 15px 40px rgba(0,0,0,.5);
+}
+
+/* ACTIVIDAD 18 - CONTRASTE ACCESIBLE */
+
+.texto-seguimiento {
+  color: #cbd5e1;
+}
+.expediente-highlight {
+  background-color: #000;
+  border: 2px dashed #ffc107;
+  border-radius: 10px;
+}
+
+#numeroExpediente {
+  font-size: 2.5rem;
+  overflow-wrap: anywhere;
+}
+
+
+#btnCerrar {
+  transition:
+    .2s;
+}
+
+
+#btnCerrar:hover {
+  transform:
+    translateY(-1px);
+}
+
+
+@media (
+  max-width:576px
+) {
+
+  .resumen-card {
+    padding:
+      30px !important;
+  }
+
+
+#numeroExpediente {
+  font-size: 1.5rem;
+}
+
+}
+
+
+.btn-copiar {
+  width: 44px;
+  height: 44px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #1a1a1a;
+  color: #ffc107;
+
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+
+  font-size: 1.2rem;
+
+  cursor: pointer;
+  transition: .2s;
+}
+
+.btn-copiar:hover {
+  background: #ffc107;
+  color: #000;
+}
+
+.mensaje-copiado {
+  display: block;
+  margin-top: 8px;
+  color: #4dfd8c;
+  font-size: .8rem;
+  opacity: 0;
+  transition: .2s;
+}
+
+.mensaje-copiado.visible {
+  opacity: 1;
+}
+/* TAREA 10 - ERROR AL COPIAR */
+
+.mensaje-copiado.error {
+  color: #ff6b6b;
+}
+
+/* Foco accesible */
+
+.btn-copiar:focus-visible,
+#btnCerrar:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
+}
+/* TAREA 10 - FOCO ACCESIBLE DEL IDIOMA */
+#selectorIdioma:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+/* ==========================================
+   TAREA 7 - MODO CLARO ESPERANZA VIVA
+   RESUMEN DE REGISTRO
+   ========================================== */
+
+html[data-tema="claro"] {
+  --ev-fondo: #edece7;
+  --ev-tarjeta: #faf9f5;
+  --ev-texto: #252525;
+  --ev-acento: #765300;
+  --ev-borde: #d4cfc2;
+}
+
+/* BOTÓN DE TEMA - AMBOS MODOS */
+
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 12px;
+  background: #171717;
+  color: #ffc107;
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-tema:hover {
+  background: #333333;
+}
+
+/* FONDO Y TARJETA */
+
+html[data-tema="claro"] body,
+html[data-tema="claro"] .resumen-container {
+  background: var(--ev-fondo);
+  color: var(--ev-texto);
+}
+
+html[data-tema="claro"] .resumen-card {
+  background: var(--ev-tarjeta);
+  color: var(--ev-texto);
+  border: 1px solid var(--ev-borde);
+  box-shadow: 0 8px 28px rgba(55, 45, 20, 0.12);
+}
+
+/* TÍTULO Y DESCRIPCIÓN */
+
+html[data-tema="claro"] .resumen-card .text-warning {
+  color: #765300 !important;
+}
+
+html[data-tema="claro"] .resumen-card .text-white {
+  color: #252525 !important;
+}
+
+/* ICONO VERDE DE SOLICITUD EXITOSA */
+
+html[data-tema="claro"] .resumen-card .text-success {
+  color: #187443 !important;
+}
+
+/* NÚMERO DE EXPEDIENTE */
+
+html[data-tema="claro"] .expediente-highlight {
+  background: #fff4d9;
+  border: 2px dashed #b78a18;
+}
+
+html[data-tema="claro"] .texto-seguimiento {
+  color: #674900;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] #numeroExpediente {
+  color: #155e75 !important;
+}
+
+/* BOTÓN COPIAR */
+
+html[data-tema="claro"] .btn-copiar {
+  background: #ffd600;
+  color: #171717;
+  border: 1px solid #c99e00;
+}
+
+html[data-tema="claro"] .btn-copiar:hover {
+  background: #f5c900;
+  color: #171717;
+}
+
+html[data-tema="claro"] .btn-copiar:active {
+  background: #e8bd00;
+}
+
+/* MENSAJES DE COPIADO */
+
+html[data-tema="claro"] .mensaje-copiado {
+  color: #187443;
+  font-weight: 600;
+}
+
+html[data-tema="claro"] .mensaje-copiado.error {
+  color: #b91c1c;
+}
+
+/* BOTÓN CERRAR Y FINALIZAR */
+
+html[data-tema="claro"] #btnCerrar {
+  background: #ffd600;
+  color: #171717;
+  border: 1px solid #c99e00;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] #btnCerrar:hover {
+  background: #f5c900;
+  color: #171717;
+}
+
+html[data-tema="claro"] #btnCerrar:active {
+  background: #e8bd00;
+}
+
+/* BOTÓN PARA CAMBIAR TEMA */
+
+html[data-tema="claro"] .btn-tema {
+  background: #fff0bf;
+  color: #674900;
+  border-color: #b78a18;
+}
+
+html[data-tema="claro"] .btn-tema:hover {
+  background: #ffe49a;
+}
+
+/* SELECTOR DE IDIOMA */
+
+#selectorIdioma {
+  width: auto;
+  min-width: 145px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+html[data-tema="claro"] #selectorIdioma {
+  background: #fff8e7 !important;
+  color: #674900 !important;
+  border-color: #b78a18 !important;
+}
+
+/* FOCO ACCESIBLE */
+
+.btn-tema:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+html[data-tema="claro"] .btn-tema:focus-visible,
+html[data-tema="claro"] .btn-copiar:focus-visible,
+html[data-tema="claro"] #btnCerrar:focus-visible,
+html[data-tema="claro"] #selectorIdioma:focus-visible {
+  outline: 3px solid #252525 !important;
+  outline-offset: 3px;
+}
+
+/* PANTALLAS PEQUEÑAS */
+
+@media (max-width: 576px) {
+  .controles-resumen {
+    justify-content: center !important;
+  }
+
+  .btn-tema {
+    min-height: 42px;
+    min-width: 42px;
+    padding: 8px;
+  }
+
+  .btn-tema span {
+    display: none;
+  }
+
+  #numeroExpediente {
+    font-size: 1.5rem;
+  }
+}
+</style>
+
+
+<script>
+  import { iniciarConexionGlobal } from '../../utils/conexion-global.js';
+
+  iniciarConexionGlobal();
+</script>
+</body>
+</html>

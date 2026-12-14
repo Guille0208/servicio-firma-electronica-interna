@@ -10,15 +10,15 @@ import hmac
 import json
 import os
 import socket
-from pathlib import Path
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import urlsplit
 
-# P6 actualizado: 10 MiB por documento y 15 MiB por solicitud JSON y línea TCP.
+# El firmad de esta entrega acepta líneas JSON de hasta 15 MiB.
 MAX_FILE = 10 * 1024 * 1024
 MAX_BODY = 15 * 1024 * 1024
-MAX_RESPONSE = 1024 * 1024
+MAX_RESPONSE = 64 * 1024
 
 
 @dataclass(frozen=True)
@@ -27,44 +27,31 @@ class Config:
     http_port: int
     tcp_host: str
     tcp_port: int
-    g2_token: str
     g10_token: str
-    edge_g2_key: str = ""
-    edge_g10_key: str = ""
-    require_edge_pair: bool = False
+    g10_edge_key: str
 
 
 def leer_configuracion():
-    g2, g10 = os.getenv("P6_G2_TOKEN", ""), os.getenv("P6_G10_TOKEN", "")
-    if len(g2) < 32 or len(g10) < 32 or hmac.compare_digest(g2, g10):
-        raise ValueError("Configure P6_G2_TOKEN y P6_G10_TOKEN distintos, con 32+ caracteres")
-    modo = os.getenv("P6_REQUIRE_EDGE_PAIR", "0")
-    if modo not in ("0", "1"):
-        raise ValueError("P6_REQUIRE_EDGE_PAIR debe ser 0 o 1")
-
-    edge_g2 = edge_g10 = ""
-    if modo == "1":
-        carpeta = Path.home() / ".config" / "p6_ngrok"
-        edge_g2 = (carpeta / "clave_g2.txt").read_text().strip()
-        edge_g10 = (carpeta / "clave_g10.txt").read_text().strip()
-
-        if (
-            len(edge_g2) < 32
-            or len(edge_g10) < 32
-            or hmac.compare_digest(edge_g2, edge_g10)
-        ):
-            raise ValueError("Claves externas G2/G10 invalidas")
-
+    token = os.getenv("P6_G10_TOKEN", "")
+    credentials_dir = os.getenv("CREDENTIALS_DIRECTORY")
+    if credentials_dir:
+        edge_key = (Path(credentials_dir) / "g10-edge").read_text(encoding="utf-8").strip()
+    else:
+        edge_key = os.getenv("P6_G10_EDGE_KEY", "")
+    if any(len(value) < 32 or not value.isascii() or value.startswith("CAMBIAR_")
+           for value in (token, edge_key)) or hmac.compare_digest(token, edge_key):
+        raise ValueError("Configure una pareja G10 de credenciales distintas, de 32+ caracteres ASCII")
+    host = os.getenv("P6_HTTP_HOST", "127.0.0.1")
+    tcp_host = os.getenv("P6_TCP_HOST", "127.0.0.1")
+    if host != "127.0.0.1" or tcp_host != "127.0.0.1":
+        raise ValueError("La API y el firmante P6 deben usar la interfaz local IPv4")
     return Config(
-        http_host=os.getenv("P6_HTTP_HOST", "127.0.0.1"),
+        http_host=host,
         http_port=int(os.getenv("P6_HTTP_PORT", "8056")),
-        tcp_host=os.getenv("P6_TCP_HOST", "127.0.0.1"),
+        tcp_host=tcp_host,
         tcp_port=int(os.getenv("P6_TCP_PORT", "5050")),
-        g2_token=g2,
-        g10_token=g10,
-        edge_g2_key=edge_g2,
-        edge_g10_key=edge_g10,
-        require_edge_pair=(modo == "1"),
+        g10_token=token,
+        g10_edge_key=edge_key,
     )
 
 
@@ -131,34 +118,17 @@ class P6Handler(BaseHTTPRequestHandler):
         self.close_connection = True
 
     def autorizado(self):
-        valores_bearer = self.headers.get_all("Authorization", [])
-        if len(valores_bearer) != 1:
-            return False
-
-        valor = valores_bearer[0]
+        valor = self.headers.get("Authorization", "")
         if not valor.startswith("Bearer "):
             return False
-
         token = valor[7:]
+        edge_key = self.headers.get("X-P6-Edge-Key", "")
         cfg = self.server.config
-
-        es_g2 = hmac.compare_digest(token, cfg.g2_token)
-        es_g10 = hmac.compare_digest(token, cfg.g10_token)
-
-        if not cfg.require_edge_pair:
-            return es_g2 or es_g10
-
-        valores_edge = self.headers.get_all("X-P6-Edge-Key", [])
-        if len(valores_edge) != 1:
+        if not token.isascii() or not edge_key.isascii():
             return False
-
-        clave = valores_edge[0]
-
-        return (
-            (es_g2 and hmac.compare_digest(clave, cfg.edge_g2_key))
-            or
-            (es_g10 and hmac.compare_digest(clave, cfg.edge_g10_key))
-        )
+        bearer_valido = hmac.compare_digest(token, cfg.g10_token)
+        edge_valida = hmac.compare_digest(edge_key, cfg.g10_edge_key)
+        return bearer_valido and edge_valida
 
     def comprobar_autorizacion(self):
         if self.autorizado():
@@ -221,7 +191,8 @@ class P6Handler(BaseHTTPRequestHandler):
                 permitidas.add("signature_b64")
             if set(solicitud) != permitidas:
                 raise ValueError("Campos obligatorios faltantes o desconocidos")
-            validar_base64(solicitud["data_b64"], MAX_FILE)
+            if not validar_base64(solicitud["data_b64"], MAX_FILE):
+                raise ValueError("El documento no puede estar vacío")
             if ruta == "/api/v1/verify":
                 if len(validar_base64(solicitud["signature_b64"])) != 64:
                     raise ValueError("La firma Ed25519 debe contener 64 bytes")

@@ -1,0 +1,111 @@
+TAP version 13
+# Subtest: validaci├│n de par├ímetros y nombre de adjunto impide traversal
+ok 1 - validaci├│n de par├ímetros y nombre de adjunto impide traversal
+  ---
+  duration_ms: 4.5189
+  type: 'test'
+  ...
+# Subtest: no reporta v├ílida una firma ausente
+ok 2 - no reporta v├ílida una firma ausente
+  ---
+  duration_ms: 19.2994
+  type: 'test'
+  ...
+# Subtest: firma repetida solo se reutiliza si la firma previa se verifica
+ok 3 - firma repetida solo se reutiliza si la firma previa se verifica
+  ---
+  duration_ms: 15.27
+  type: 'test'
+  ...
+# Subtest: validaci├│n final incluye hash persistido adem├ís de criptograf├¡a
+ok 4 - validaci├│n final incluye hash persistido adem├ís de criptograf├¡a
+  ---
+  duration_ms: 9.2381
+  type: 'test'
+  ...
+# Subtest: firmar registra firma separada sin modificar el PDF original
+ok 5 - firmar registra firma separada sin modificar el PDF original
+  ---
+  duration_ms: 36.5107
+  type: 'test'
+  ...
+# Subtest: verificar firma existente
+ok 6 - verificar firma existente
+  ---
+  duration_ms: 8.2679
+  type: 'test'
+  ...
+# Subtest: no firma si id del expediente es inv├ílido
+ok 7 - no firma si id del expediente es inv├ílido
+  ---
+  duration_ms: 0.7288
+  type: 'test'
+  ...
+# Subtest: estado indica si existe firma en BD
+ok 8 - estado indica si existe firma en BD
+  ---
+  duration_ms: 8.5687
+  type: 'test'
+  ...
+# Subtest: HTTP local con Ed25519 real de Node: PDF original, adulterado y autenticaci├│n
+not ok 9 - HTTP local con Ed25519 real de Node: PDF original, adulterado y autenticaci├│n
+  ---
+  duration_ms: 130.1055
+  type: 'test'
+  location: 'C:\\Users\\Dell\\.codex\\.chatgpt-projects\\g-p-6ac9240c234c8191927377ae7ca2f510\\p6_work\\repo\\copia_G10_integrada\\Paquete-Final-Integracion\\backend-node\\tests\\p6.http-local.test.js:44:1'
+  failureType: 'testCodeFailure'
+  error: 'fetch failed'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  ...
+# Subtest: rutas de firma y verificaci├│n est├ín detr├ís del middleware JWT y rol
+ok 10 - rutas de firma y verificaci├│n est├ín detr├ís del middleware JWT y rol
+  ---
+  duration_ms: 3.1468
+  type: 'test'
+  ...
+# Subtest: un usuario sin rol Director recibe HTTP 403
+ok 11 - un usuario sin rol Director recibe HTTP 403
+  ---
+  duration_ms: 1.0651
+  type: 'test'
+  ...
+# Subtest: rol DIRECTOR autoriza continuaci├│n
+ok 12 - rol DIRECTOR autoriza continuaci├│n
+  ---
+  duration_ms: 1.4393
+  type: 'test'
+  ...
+# Subtest: rechaza documento vac├¡o y tama├▒o excesivo
+ok 13 - rechaza documento vac├¡o y tama├▒o excesivo
+  ---
+  duration_ms: 3.5972
+  type: 'test'
+  ...
+# Subtest: exige HTTPS fuera de localhost
+ok 14 - exige HTTPS fuera de localhost
+  ---
+  duration_ms: 2.8244
+  type: 'test'
+  ...
+# Subtest: firma y verifica mediante contrato JSON
+ok 15 - firma y verifica mediante contrato JSON
+  ---
+  duration_ms: 4.931
+  type: 'test'
+  ...
+# Subtest: rechaza firma inv├ílida
+ok 16 - rechaza firma inv├ílida
+  ---
+  duration_ms: 0.4157
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 15
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 413.9944

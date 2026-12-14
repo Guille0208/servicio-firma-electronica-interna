@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: validación de parámetros y nombre de adjunto impide traversal
+ok 1 - validación de parámetros y nombre de adjunto impide traversal
+  ---
+  duration_ms: 3.519946
+  type: 'test'
+  ...
+# Subtest: no reporta válida una firma ausente
+ok 2 - no reporta válida una firma ausente
+  ---
+  duration_ms: 8.432334
+  type: 'test'
+  ...
+# Subtest: firma repetida solo se reutiliza si la firma previa se verifica
+ok 3 - firma repetida solo se reutiliza si la firma previa se verifica
+  ---
+  duration_ms: 6.640392
+  type: 'test'
+  ...
+# Subtest: validación final incluye hash persistido además de criptografía
+ok 4 - validación final incluye hash persistido además de criptografía
+  ---
+  duration_ms: 3.919919
+  type: 'test'
+  ...
+# Subtest: firmar registra firma separada sin modificar el PDF original
+ok 5 - firmar registra firma separada sin modificar el PDF original
+  ---
+  duration_ms: 13.374497
+  type: 'test'
+  ...
+# Subtest: verificar firma existente
+ok 6 - verificar firma existente
+  ---
+  duration_ms: 2.930477
+  type: 'test'
+  ...
+# Subtest: no firma si id del expediente es inválido
+ok 7 - no firma si id del expediente es inválido
+  ---
+  duration_ms: 0.644553
+  type: 'test'
+  ...
+# Subtest: estado indica si existe firma en BD
+ok 8 - estado indica si existe firma en BD
+  ---
+  duration_ms: 5.271334
+  type: 'test'
+  ...
+# Subtest: HTTP local con Ed25519 real de Node: PDF original, adulterado y autenticación
+ok 9 - HTTP local con Ed25519 real de Node: PDF original, adulterado y autenticación
+  ---
+  duration_ms: 155.964829
+  type: 'test'
+  ...
+# Subtest: rutas de firma y verificación están detrás del middleware JWT y rol
+ok 10 - rutas de firma y verificación están detrás del middleware JWT y rol
+  ---
+  duration_ms: 1.316127
+  type: 'test'
+  ...
+# Subtest: un usuario sin rol Director recibe HTTP 403
+ok 11 - un usuario sin rol Director recibe HTTP 403
+  ---
+  duration_ms: 0.463776
+  type: 'test'
+  ...
+# Subtest: rol DIRECTOR autoriza continuación
+ok 12 - rol DIRECTOR autoriza continuación
+  ---
+  duration_ms: 0.20736
+  type: 'test'
+  ...
+# Subtest: rechaza documento vacío y tamaño excesivo
+ok 13 - rechaza documento vacío y tamaño excesivo
+  ---
+  duration_ms: 5.998181
+  type: 'test'
+  ...
+# Subtest: exige HTTPS fuera de localhost
+ok 14 - exige HTTPS fuera de localhost
+  ---
+  duration_ms: 1.717338
+  type: 'test'
+  ...
+# Subtest: firma y verifica mediante contrato JSON
+ok 15 - firma y verifica mediante contrato JSON
+  ---
+  duration_ms: 3.496293
+  type: 'test'
+  ...
+# Subtest: rechaza firma inválida
+ok 16 - rechaza firma inválida
+  ---
+  duration_ms: 4.026125
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 357.423654

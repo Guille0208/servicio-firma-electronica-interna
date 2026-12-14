@@ -1,0 +1,10 @@
+test_acepta_pareja_g10 (integracion_p6.tests.test_autorizacion_g10.AutorizacionG10.test_acepta_pareja_g10) ... ok
+test_rechaza_bearer_de_otro_consumidor (integracion_p6.tests.test_autorizacion_g10.AutorizacionG10.test_rechaza_bearer_de_otro_consumidor) ... ok
+test_rechaza_configuracion_sin_clave_de_borde (integracion_p6.tests.test_autorizacion_g10.AutorizacionG10.test_rechaza_configuracion_sin_clave_de_borde) ... ok
+test_rechaza_escucha_fuera_de_loopback (integracion_p6.tests.test_autorizacion_g10.AutorizacionG10.test_rechaza_escucha_fuera_de_loopback) ... ok
+test_rechaza_solicitud_sin_clave_de_borde (integracion_p6.tests.test_autorizacion_g10.AutorizacionG10.test_rechaza_solicitud_sin_clave_de_borde) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.005s
+
+OK

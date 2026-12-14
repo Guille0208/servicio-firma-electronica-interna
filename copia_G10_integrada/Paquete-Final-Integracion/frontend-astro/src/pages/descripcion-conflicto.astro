@@ -1,0 +1,4352 @@
+---
+export const prerender = false;
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+ <meta charset="UTF-8" />
+
+<script is:inline>
+  try {
+    document.documentElement.dataset.tema =
+      localStorage.getItem("evTema") === "claro"
+        ? "claro"
+        : "oscuro";
+  } catch {
+    document.documentElement.dataset.tema = "oscuro";
+  }
+</script>
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+<title data-i18n="conflictoTituloPagina">
+  Descripción del Conflicto - Esperanza Viva
+</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+</head>
+
+<body>
+
+<div class="wireframe-container">
+
+  <header class="p-3 d-flex align-items-center">
+
+    
+<button
+  id="btnVolver"
+  class="btn-volver me-3"
+  type="button"
+>
+  <span>&#8617;</span>
+  <span data-i18n="volver">Volver</span>
+</button>
+
+
+    <div class="logo-text">
+<div class="m-0 text-warning fw-bold fs-5">
+  Esperanza Viva
+</div>
+
+<small
+  class="text-white d-block"
+  data-i18n="centro"
+>
+  Centro de Conciliación
+</small>
+    </div>
+
+<!-- SELECTOR DE IDIOMA -->
+<div class="ms-auto d-flex align-items-center gap-3">
+
+  <!-- TAREA 7: MODO CLARO Y OSCURO -->
+<button
+  id="btnAlternarTema"
+  type="button"
+  class="btn-tema"
+  aria-pressed="false"
+>
+  <i class="bi bi-sun-fill" aria-hidden="true"></i>
+  <span>Activar modo claro</span>
+</button>
+
+<!-- TAREA 9: CONTROL DE SONIDO ACCESIBLE -->
+<button
+  id="btnAlternarSonido"
+  type="button"
+  class="btn-sonido"
+  aria-label="Silenciar sonido"
+  aria-pressed="false"
+>
+  <i class="bi bi-volume-up-fill" aria-hidden="true"></i>
+  <span aria-hidden="true">Silenciar sonido</span>
+</button>
+
+  <select
+    id="selectorIdioma"
+  class="form-select form-select-sm bg-dark text-warning border-warning"
+  aria-label="Seleccionar idioma"
+  data-i18n-aria-label="conflictoSeleccionarIdioma"
+>
+    <option value="es">Español</option>
+    <option value="qu">Quechua Chanka</option>
+  </select>
+</div>
+
+  </header>
+
+  <main class="container mt-3" id="contenidoPrincipal">
+
+    <div class="d-flex justify-content-between step-labels">
+
+      
+<span class="completed-step">
+  <i class="bi bi-check-circle-fill"></i>
+  <span data-i18n="datosPartes">Datos de las partes</span>
+</span>
+
+
+      
+<span class="active-step">
+  <i class="bi bi-file-earmark-text-fill"></i>
+  <span data-i18n="descripcionConflicto">
+    Descripción del Conflicto
+  </span>
+</span>
+
+
+      
+<span class="inactive-step">
+  <i class="bi bi-upload"></i>
+  <span data-i18n="pasoDocumentos">Documentos</span>
+</span>
+
+
+    </div>
+
+
+    <div class="progress-bar-custom mt-2">
+      <div
+        class="progress-fill"
+        style="width:66%;"
+      ></div>
+    </div>
+
+
+    <div class="custom-card mt-5 p-4">
+
+      
+<h1 class="text-warning mb-1 fs-6" data-i18n="descripcionConflicto">
+  Descripción del Conflicto
+</h1>
+
+
+      
+<p class="text-secondary small mb-4" data-i18n="indicacionConflicto">
+  Describe qué ocurrió y qué solución esperas conseguir.
+</p>
+
+
+
+      <div class="row g-4">
+
+        <!-- ======================== -->
+        <!-- MATERIA -->
+        <!-- ======================== -->
+
+        <div class="col-md-12 position-relative materias-panel">
+
+          
+<span
+  id="etiquetaMateria"
+  class="label-yellow"
+  data-i18n="materiasConciliables"
+>
+  Materias Conciliables
+</span>
+
+
+          
+<button
+  id="selectorMateria"
+  type="button"
+  class="select-box-viva"
+  aria-expanded="false"
+  aria-controls="menuMateria"
+  aria-haspopup="true"
+aria-labelledby="etiquetaMateria textoMateria">
+  <span id="textoMateria" data-i18n="ejemploMateria">
+    EJ: Derecho de familia, Derecho civil, etc.
+  </span>
+
+  <i
+    class="bi bi-chevron-down text-warning"
+    aria-hidden="true"
+  ></i>
+</button>
+
+<!-- TAREA 2: FILTRO DE SUBMATERIAS -->
+<div id="contenedorBuscarSubmateria" class="mt-3" hidden>
+  <label
+    for="buscarSubmateria"
+    class="label-yellow"
+    data-i18n="buscarSubmateria"
+  >
+    Buscar submateria
+  </label>
+
+  <div class="input-group">
+    <span class="input-group-text" aria-hidden="true">
+      <i class="bi bi-search"></i>
+    </span>
+
+    <input
+      id="buscarSubmateria"
+      type="search"
+      class="input-dark"
+      placeholder="Ej: alimentos, contrato, visitas..."
+      data-i18n-placeholder="buscarSubmateriaEjemplo"
+      autocomplete="off"
+      aria-label="Filtrar las submaterias disponibles"
+      data-i18n-aria-label="buscarSubmateriaAria"
+    />
+  </div>
+
+  <small
+    id="resultadoSubmaterias"
+    class="text-secondary-custom"
+    role="status"
+    aria-live="polite"
+  ></small>
+</div>
+
+<div class="mt-2">
+  <button
+    id="btnVozMateria"
+    type="button"
+    class="btn-voz"
+    aria-label="Dictar materia conciliable"
+    data-i18n-aria-label="vozAriaMateria"
+  >
+    <i class="bi bi-mic-fill" aria-hidden="true"></i>
+    <span data-i18n="vozDictarMateria">Dictar materia</span>
+  </button>
+</div>
+
+<!-- MENU PRINCIPAL -->
+          <ul
+            id="menuMateria"
+            class="dropdown-viva"
+            style="display:none;"
+          >
+
+           
+<li
+  class="d-flex justify-content-between"
+  data-materia="FAMILIA"
+>
+  <span data-i18n="materiaFamilia">FAMILIA</span>
+  <i class="bi bi-chevron-right"></i>
+</li>
+
+
+            
+<li
+  class="d-flex justify-content-between"
+  data-materia="CIVIL"
+>
+  <span data-i18n="materiaCivil">CIVIL</span>
+  <i class="bi bi-chevron-right"></i>
+</li>
+
+
+            
+<li data-materia="CONTRATACIONES CON EL ESTADO">
+  <span data-i18n="materiaEstado">
+    CONTRATACIONES CON EL ESTADO
+  </span>
+</li>
+
+
+          </ul>
+
+
+          <!-- FAMILIA -->
+          <ul
+            id="submenuFamilia"
+            class="dropdown-viva sub-menu"
+            style="display:none;"
+          >
+
+           
+<li data-sub="Pensión de Alimentos">
+  <span data-i18n="subPensionAlimentos">
+    Pensión de Alimentos
+  </span>
+</li>
+
+<li data-sub="Pensión de alimentos a favor de conviviente">
+  <span data-i18n="subPensionConviviente">
+    Pensión de alimentos a favor de conviviente
+  </span>
+</li>
+
+<li data-sub="Reducción o Pensión de Alimentos">
+  <span data-i18n="subReduccionAlimentos">
+    Reducción o Pensión de Alimentos
+  </span>
+</li>
+
+<li data-sub="Exoneración de Alimentos">
+  <span data-i18n="subExoneracionAlimentos">
+    Exoneración de Alimentos
+  </span>
+</li>
+
+<li data-sub="Régimen de visitas">
+  <span data-i18n="subRegimenVisitas">
+    Régimen de visitas
+  </span>
+</li>
+
+<li data-sub="Variación de régimen de visitas">
+  <span data-i18n="subVariacionVisitas">
+    Variación de régimen de visitas
+  </span>
+</li>
+
+<li data-sub="tenencia">
+  <span data-i18n="subTenencia">
+    tenencia
+  </span>
+</li>
+
+<li data-sub="Gastos de embarazo, tenencia y alimentos">
+  <span data-i18n="subGastosEmbarazo">
+    Gastos de embarazo, tenencia y alimentos
+  </span>
+</li>
+
+<li data-sub="Liquidación de sociedad de gananciales">
+  <span data-i18n="subLiquidacionGananciales">
+    Liquidación de sociedad de gananciales
+  </span>
+</li>
+
+<li data-sub="Liquidación de sociedad de bienes durante la Unión de hecho">
+  <span data-i18n="subLiquidacionUnion">
+    Liquidación de sociedad de bienes durante la Unión de hecho
+  </span>
+</li>
+
+<li data-sub="Otros">
+  <span data-i18n="subOtros">
+    Otros
+  </span>
+</li>
+
+
+          </ul>
+
+
+          <!-- CIVIL -->
+         
+<ul
+  id="submenuCivil"
+  class="dropdown-viva sub-menu"
+  style="display:none;"
+>
+  <li data-sub="Resolución de contrato">
+    <span data-i18n="subResolucionContrato">Resolución de contrato</span>
+  </li>
+
+  <li data-sub="Incumplimiento de contrato">
+    <span data-i18n="subIncumplimientoContrato">Incumplimiento de contrato</span>
+  </li>
+
+  <li data-sub="Otorgamiento de escritura">
+    <span data-i18n="subOtorgamientoEscritura">Otorgamiento de escritura</span>
+  </li>
+
+  <li data-sub="Rectificación de áreas y linderos">
+    <span data-i18n="subRectificacionAreas">Rectificación de áreas y linderos</span>
+  </li>
+
+  <li data-sub="Ofrecimiento de pago">
+    <span data-i18n="subOfrecimientoPago">Ofrecimiento de pago</span>
+  </li>
+
+  <li data-sub="Desalojo">
+    <span data-i18n="subDesalojo">Desalojo</span>
+  </li>
+
+  <li data-sub="Reivindicación">
+    <span data-i18n="subReivindicacion">Reivindicación</span>
+  </li>
+
+  <li data-sub="División y partición">
+    <span data-i18n="subDivisionParticion">División y partición</span>
+  </li>
+
+  <li data-sub="Indemnización">
+    <span data-i18n="subIndemnizacion">Indemnización</span>
+  </li>
+
+  <li data-sub="Indemnización por separación unilateral de unión de hecho">
+    <span data-i18n="subIndemnizacionSeparacion">Indemnización por separación unilateral de unión de hecho</span>
+  </li>
+
+  <li data-sub="Retracto">
+    <span data-i18n="subRetracto">Retracto</span>
+  </li>
+
+  <li data-sub="Petición de herencia">
+    <span data-i18n="subPeticionHerencia">Petición de herencia</span>
+  </li>
+
+  <li data-sub="Interdicto de retener">
+    <span data-i18n="subInterdictoRetener">Interdicto de retener</span>
+  </li>
+
+  <li data-sub="Interdicto de recobrar">
+    <span data-i18n="subInterdictoRecobrar">Interdicto de recobrar</span>
+  </li>
+
+  <li data-sub="Obligación de dar suma de dinero">
+    <span data-i18n="subObligacionDinero">Obligación de dar suma de dinero</span>
+  </li>
+
+  <li data-sub="Obligación de dar">
+    <span data-i18n="subObligacionDar">Obligación de dar</span>
+  </li>
+
+  <li data-sub="Obligación de hacer">
+    <span data-i18n="subObligacionHacer">Obligación de hacer</span>
+  </li>
+
+  <li data-sub="Obligación de no hacer">
+    <span data-i18n="subObligacionNoHacer">Obligación de no hacer</span>
+  </li>
+
+  <li data-sub="Sentencia con condena de futuro">
+    <span data-i18n="subSentenciaFuturo">Sentencia con condena de futuro</span>
+  </li>
+
+  <li data-sub="Pago de mejoras">
+    <span data-i18n="subPagoMejoras">Pago de mejoras</span>
+  </li>
+
+  <li data-sub="Otras pretensiones">
+    <span data-i18n="subOtrasPretensiones">Otras pretensiones</span>
+  </li>
+</ul>
+
+
+
+          <!-- CONTRATACIONES -->
+         
+<ul
+  id="submenuEstado"
+  class="dropdown-viva sub-menu"
+  style="display:none;"
+>
+  <li data-sub="Resolución de contrato">
+    <span data-i18n="subResolucionContrato">Resolución de contrato</span>
+  </li>
+
+  <li data-sub="Ampliación del plazo contractual">
+    <span data-i18n="subAmpliacionPlazo">Ampliación del plazo contractual</span>
+  </li>
+
+  <li data-sub="Recepción y conformidad">
+    <span data-i18n="subRecepcionConformidad">Recepción y conformidad</span>
+  </li>
+
+  <li data-sub="Valorizaciones o Metrados">
+    <span data-i18n="subValorizacionesMetrados">Valorizaciones o Metrados</span>
+  </li>
+
+  <li data-sub="Liquidación de contrato">
+    <span data-i18n="subLiquidacionContrato">Liquidación de contrato</span>
+  </li>
+
+  <li data-sub="Obligaciones posteriores al pago">
+    <span data-i18n="subObligacionesPosteriores">Obligaciones posteriores al pago</span>
+  </li>
+
+  <li data-sub="Pagos">
+    <span data-i18n="subPagos">Pagos</span>
+  </li>
+
+  <li data-sub="Resarcimiento de daños y perjuicios">
+    <span data-i18n="subResarcimiento">Resarcimiento de daños y perjuicios</span>
+  </li>
+
+  <li data-sub="Vicios ocultos">
+    <span data-i18n="subViciosOcultos">Vicios ocultos</span>
+  </li>
+
+  <li data-sub="Otras pretensiones">
+    <span data-i18n="subOtrasPretensiones">Otras pretensiones</span>
+  </li>
+</ul>
+
+
+        </div>
+
+
+        <!-- ======================== -->
+        <!-- HECHOS -->
+        <!-- ======================== -->
+
+        <div class="col-md-12">
+
+          
+<label for="hechosTexto" class="label-yellow" data-i18n="hechosSolicitud">
+  Hechos que sustentan la solicitud *
+</label>
+
+
+          
+<textarea
+  id="hechosTexto"
+  class="input-dark"
+  rows="4"
+  maxlength="200"
+  placeholder="Describe de forma cronológica y detalla los hechos que originaron el conflicto..."
+  data-i18n-placeholder="indicacionHechos"
+></textarea>
+
+<button
+  id="btnVozHechos"
+  type="button"
+  class="btn-voz mt-2"
+  aria-label="Dictar hechos"
+  data-i18n-aria-label="vozAriaHechos"
+>
+  <i class="bi bi-mic-fill" aria-hidden="true"></i>
+  <span data-i18n="vozDictar">Dictar por voz</span>
+</button>
+
+
+
+          <div class="d-flex justify-content-between">
+
+            
+<small class="text-secondary-custom" data-i18n="minimo50">
+  Mínimo 50 caracteres
+</small>
+
+
+            <small
+              id="contadorHechos"
+              class="text-danger"
+            >
+              0 / 200 (Máximo)
+            </small>
+
+          </div>
+
+        </div>
+
+
+        <!-- ======================== -->
+        <!-- ALIMENTOS -->
+        <!-- ======================== -->
+
+        <div
+          id="campoAlimentos"
+          class="col-md-12"
+          style="display:none;"
+        >
+
+          
+<label
+  for="otrasPersonasAlimentario"
+  class="label-yellow"
+  data-i18n="otrasPersonasAlimentario"
+>
+  Otras personas con derecho alimentario
+</label>
+
+
+          
+<textarea
+  id="otrasPersonasAlimentario"
+  class="input-dark"
+  rows="3"
+  maxlength="200"
+  placeholder="Personas que merecen el derecho alimentario"
+  data-i18n-placeholder="indicacionAlimentario"
+></textarea>
+
+<button
+  id="btnVozAlimentos"
+  type="button"
+  class="btn-voz mt-2"
+  aria-label="Dictar información alimentaria"
+  data-i18n-aria-label="vozAriaAlimentos"
+>
+  <i class="bi bi-mic-fill" aria-hidden="true"></i>
+  <span data-i18n="vozDictar">Dictar por voz</span>
+</button>
+
+
+
+          <div class="d-flex justify-content-between">
+
+            
+<small
+  class="text-secondary-custom"
+  data-i18n="minimo50"
+>
+  Mínimo 50 caracteres
+</small>
+
+
+            <small
+              id="contadorAlimentos"
+              class="text-danger"
+            >
+              0 / 200 (Máximo)
+            </small>
+
+          </div>
+
+        </div>
+
+
+        <!-- ======================== -->
+        <!-- PRETENSIÓN -->
+        <!-- ======================== -->
+
+        <div class="col-md-12">
+
+          
+<label for="pretensionTexto" class="label-yellow" data-i18n="pretension">
+  ¿Qué solución espera obtener? *
+</label>
+
+
+         
+<textarea
+  id="pretensionTexto"
+  class="input-dark"
+  rows="4"
+  maxlength="150"
+  placeholder="Explica qué acuerdo te gustaría alcanzar con la otra persona..."
+  data-i18n-placeholder="indicacionPretension"
+></textarea>
+
+<button
+  id="btnVozPretension"
+  type="button"
+  class="btn-voz mt-2"
+  aria-label="Dictar pretensión"
+  data-i18n-aria-label="vozAriaPretension"
+>
+  <i class="bi bi-mic-fill" aria-hidden="true"></i>
+  <span data-i18n="vozDictar">Dictar por voz</span>
+</button>
+
+
+
+          <div class="d-flex justify-content-between">
+
+            
+<small class="text-secondary-custom" data-i18n="minimo20">
+  Mínimo 20 caracteres
+</small>
+
+
+            <small
+              id="contadorPretension"
+              class="text-danger"
+            >
+              0 / 150 (Máximo)
+            </small>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+<!-- TAREA 8: ESTADO DEL RECONOCIMIENTO DE VOZ -->
+<div
+  id="estadoVoz"
+  class="estado-voz mt-3"
+  role="status"
+  aria-live="polite"
+  aria-atomic="true"
+  tabindex="-1"
+  hidden
+></div>
+
+<!-- TAREA 8: RESOLUCIÓN DE CONFLICTOS -->
+<div id="modalConflictoVoz" class="voz-overlay" hidden>
+  <div
+    id="dialogoConflictoVoz"
+    class="voz-dialogo"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloConflictoVoz"
+    aria-describedby="descripcionConflictoVoz"
+    tabindex="-1"
+  >
+    <h2
+      id="tituloConflictoVoz"
+      class="text-warning fs-5"
+      data-i18n="vozTituloConflicto"
+    >
+      Selecciones diferentes
+    </h2>
+
+    <p
+      id="descripcionConflictoVoz"
+      data-i18n="vozDescripcionConflicto"
+    >
+      La opción dictada es diferente a la seleccionada.
+      ¿Cuál deseas utilizar?
+    </p>
+
+    <div class="d-grid gap-2">
+      <button
+        id="btnConservarMateria"
+        type="button"
+        class="btn btn-outline-light"
+      ></button>
+
+      <button
+        id="btnUsarMateriaVoz"
+        type="button"
+        class="btn btn-warning fw-bold"
+      ></button>
+    </div>
+  </div>
+</div>
+
+<!-- TAREA 10 - CONFIRMACIÓN ACCESIBLE -->
+<div
+  id="mensajeConfirmacion"
+  class="mensaje-confirmacion mt-3"
+  role="status"
+  aria-live="polite"
+  aria-atomic="true"
+  hidden
+></div>
+
+<!-- TAREA 10 - MENSAJE ACCESIBLE -->
+<div
+  id="mensajeValidacion"
+  class="mensaje-validacion"
+  role="alert"
+  aria-atomic="true"
+  hidden
+></div>
+
+    <!-- BOTONES -->
+    <div
+      class="d-flex justify-content-between mt-5 pb-5"
+    >
+
+      <button
+        id="btnAnterior"
+        class="btn-action"
+        type="button"
+      >
+        
+<span data-i18n="anterior">Anterior</span>
+
+      </button>
+
+<button
+  id="btnSiguiente"
+  class="btn-action yellow-border"
+  type="button"
+  aria-label="Validar datos y continuar a Documentos Adjuntos"
+  data-i18n-aria-label="confirmarAriaSiguiente"
+>
+  <i class="bi bi-arrow-right-circle" aria-hidden="true"></i>
+  <span data-i18n="siguiente">Siguiente</span>
+</button>
+
+    </div>
+
+  </main>
+
+</div>
+
+
+<script is:inline>
+// @ts-nocheck
+
+const STORAGE_KEY =
+  'datosSolicitud';
+
+ // ==========================================
+ // TAREA 9 - RETROALIMENTACIÓN MULTIMODAL
+ // ==========================================
+
+let audioContext = null;
+
+const CLAVE_SONIDO = "evSonidoHabilitado";
+let sonidoHabilitado =
+  localStorage.getItem(CLAVE_SONIDO) !== "false";
+function actualizarBotonSonido() {
+  const boton = document.getElementById("btnAlternarSonido");
+  if (!boton) return;
+
+  const clave = sonidoHabilitado
+    ? "sonidoSilenciar"
+    : "sonidoActivar";
+
+  const respaldo = sonidoHabilitado
+    ? "Silenciar sonido"
+    : "Activar sonido";
+
+  const traduccion = window.traducirEV?.(clave);
+
+  const texto = traduccion && traduccion !== clave
+    ? traduccion
+    : respaldo;
+
+  boton.replaceChildren();
+
+  const icono = document.createElement("i");
+  icono.className = sonidoHabilitado
+    ? "bi bi-volume-up-fill"
+    : "bi bi-volume-mute-fill";
+  icono.setAttribute("aria-hidden", "true");
+
+  const etiqueta = document.createElement("span");
+  etiqueta.textContent = texto;
+  etiqueta.setAttribute("aria-hidden", "true");
+
+  boton.append(icono, etiqueta);
+
+  // Nombre accesible incluso si solo aparece el ícono.
+  boton.setAttribute("aria-label", texto);
+
+  // Indicar si está activado el modo silencio.
+  boton.setAttribute(
+    "aria-pressed",
+    String(!sonidoHabilitado)
+  );
+}
+
+function configurarControlSonido() {
+  actualizarBotonSonido();
+
+  document.getElementById("btnAlternarSonido")
+    ?.addEventListener("click", () => {
+      sonidoHabilitado = !sonidoHabilitado;
+
+      localStorage.setItem(
+        CLAVE_SONIDO,
+        String(sonidoHabilitado)
+      );
+
+      actualizarBotonSonido();
+    });
+
+  document.addEventListener(
+    "idiomaEVActualizado",
+    actualizarBotonSonido
+  );
+}
+
+function crearTono(inicio, fin, duracion, volumen = 0.08, tipo = 'sine') {
+  if (!sonidoHabilitado) return;
+
+  try {
+    const AudioAPI = window.AudioContext || window.webkitAudioContext;
+    if (!AudioAPI) return;
+
+    if (!audioContext) {
+      audioContext = new AudioAPI();
+    }
+
+    if (audioContext.state === 'suspended') {
+      audioContext.resume().catch(() => {});
+    }
+
+    const oscilador = audioContext.createOscillator();
+    const ganancia = audioContext.createGain();
+    const tiempo = audioContext.currentTime;
+
+    oscilador.type = tipo;
+
+    oscilador.frequency.setValueAtTime(inicio, tiempo);
+    oscilador.frequency.exponentialRampToValueAtTime(
+      fin, tiempo + duracion
+    );
+
+    ganancia.gain.setValueAtTime(volumen, tiempo);
+    ganancia.gain.exponentialRampToValueAtTime(
+      0.001, tiempo + duracion
+    );
+
+    oscilador.connect(ganancia);
+    ganancia.connect(audioContext.destination);
+
+    oscilador.start(tiempo);
+    oscilador.stop(tiempo + duracion);
+  } catch (error) {
+    console.warn('Audio no disponible:', error);
+  }
+}
+
+function vibrar(patron) {
+  if ('vibrate' in navigator) {
+    navigator.vibrate(patron);
+  }
+}
+
+function feedbackError() {
+  crearTono(330, 220, 0.20, 0.14, 'square');
+
+  setTimeout(() => {
+    crearTono(260, 190, 0.20, 0.14, 'square');
+  }, 220);
+
+  vibrar([200, 100, 200]);
+}
+
+function feedbackCancelacion() {
+  crearTono(600, 350, 0.55, 0.08);
+  vibrar([50, 50, 50]);
+}
+
+function feedbackExito(duracionVibracion = 100) {
+  crearTono(523, 784, 0.28, 0.09, "sine");
+  vibrar([duracionVibracion]);
+}
+function feedbackProgreso() {
+  crearTono(440, 470, 0.07, 0.04);
+  vibrar(35);
+}
+
+let intervaloProgreso = null;
+
+function iniciarFeedbackProgreso() {
+  detenerFeedbackProgreso();
+
+  feedbackProgreso();
+
+  intervaloProgreso = setInterval(() => {
+    feedbackProgreso();
+  }, 180);
+}
+
+function detenerFeedbackProgreso() {
+  if (intervaloProgreso !== null) {
+    clearInterval(intervaloProgreso);
+    intervaloProgreso = null;
+  }
+}
+
+window.addEventListener("pagehide", detenerFeedbackProgreso);
+
+
+function mostrarErrorValidacion(mensaje, campoId = null) {
+  feedbackError();
+
+  const mensajeElemento =
+    document.getElementById('mensajeValidacion');
+
+  mensajeElemento.hidden = false;
+  mensajeElemento.textContent = mensaje;
+
+  // Limpiar errores anteriores
+  document.querySelectorAll(
+    '#selectorMateria, #hechosTexto, #otrasPersonasAlimentario, #pretensionTexto'
+  ).forEach(campo => {
+    campo.setAttribute('aria-invalid', 'false');
+    campo.removeAttribute('aria-describedby');
+  });
+
+  // Identificar el campo incorrecto
+  if (campoId) {
+    const campo = document.getElementById(campoId);
+
+    if (campo) {
+      campo.setAttribute('aria-invalid', 'true');
+      campo.setAttribute('aria-describedby', 'mensajeValidacion');
+      campo.focus();
+    }
+  }
+}
+
+
+
+let materiaSeleccionada =
+  '';
+
+
+let subMateriaSeleccionada =
+  '';
+
+
+let mostrarCampoAlimentos =
+  false;
+
+
+// ==========================================
+// INICIO
+// ==========================================
+
+document.addEventListener(
+  'DOMContentLoaded',
+  () => {
+
+   cargarDatosGuardados();
+
+configurarEventos();
+
+configurarTecladoMaterias();
+
+configurarEntradaVoz();
+
+configurarControlSonido();
+
+actualizarVistaMateria();
+
+    actualizarContadores();
+
+  }
+);
+
+
+// ==========================================
+// EVENTOS
+// ==========================================
+// ==========================================
+// TAREA 2: BUSCADOR DE SUBMATERIAS
+// ==========================================
+// TAREA 8 Y 11: MENSAJES TRADUCIDOS CON VARIABLES
+function mensajeSubmateria(clave, respaldo, variables = {}) {
+  let texto = window.traducirEV?.(clave);
+
+  if (!texto || texto === clave) {
+    texto = respaldo;
+  }
+
+  return texto.replace(
+    /\{(\w+)\}/g,
+    (coincidencia, nombre) =>
+      Object.prototype.hasOwnProperty.call(variables, nombre)
+        ? String(variables[nombre])
+        : coincidencia
+  );
+}
+function normalizarBusqueda(texto) {
+  return String(texto || "")
+    .toLocaleLowerCase("es-PE")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+function filtrarSubmaterias() {
+  const texto = normalizarBusqueda(
+    document.getElementById("buscarSubmateria").value
+  );
+
+  const resultado = document.getElementById("resultadoSubmaterias");
+
+  const materias = [
+    { nombre: "FAMILIA", id: "submenuFamilia" },
+    { nombre: "CIVIL", id: "submenuCivil" },
+    {
+      nombre: "CONTRATACIONES CON EL ESTADO",
+      id: "submenuEstado"
+    }
+  ];
+
+  const materiaActual = materias.find(
+    item => item.nombre === materiaSeleccionada
+  );
+
+  if (!materiaActual) {
+    resultado.textContent = "";
+    resultado.removeAttribute("data-estado");
+    return;
+  }
+
+  const submenuActivo = document.getElementById(
+    materiaActual.id
+  );
+
+  let coincidencias = 0;
+
+  submenuActivo.querySelectorAll("[data-sub]").forEach(opcion => {
+    const nombre = normalizarBusqueda(opcion.textContent);
+    const coincide = nombre.includes(texto);
+
+    opcion.hidden = !coincide;
+
+    if (coincide) coincidencias++;
+  });
+
+  // Si no escribió nada, mostrar todas las opciones.
+if (!texto) {
+resultado.textContent = mensajeSubmateria(
+  "submateriasDisponibles",
+  "Materia: {materia}. Selecciona una submateria para continuar. {cantidad} opciones disponibles.",
+  {
+    materia: materiaSeleccionada,
+    cantidad: coincidencias
+  }
+);
+
+  resultado.dataset.estado = "normal";
+  submenuActivo.style.visibility = "visible";
+  return;
+}
+
+  // Si existen coincidencias.
+  if (coincidencias > 0) {
+   resultado.textContent = mensajeSubmateria(
+  "submateriasEncontradas",
+  "✓ {cantidad} opciones encontradas.",
+  { cantidad: coincidencias }
+);
+    resultado.dataset.estado = "exito";
+    submenuActivo.style.visibility = "visible";
+    return;
+  }
+
+  // No hay coincidencias en la materia actual.
+  submenuActivo.style.visibility = "hidden";
+
+  // Buscar la submateria en otras materias.
+  let sugerencia = null;
+
+  for (const materia of materias) {
+    if (materia.nombre === materiaSeleccionada) continue;
+
+    const menu = document.getElementById(materia.id);
+
+    const coincidencia = Array.from(
+      menu.querySelectorAll("[data-sub]")
+    ).find(opcion =>
+      normalizarBusqueda(opcion.textContent).includes(texto)
+    );
+
+    if (coincidencia) {
+      sugerencia = {
+        materia: materia.nombre,
+        submateria: coincidencia.dataset.sub
+      };
+      break;
+    }
+  }
+
+  if (sugerencia) {
+    resultado.textContent = "⚠️ " + mensajeSubmateria(
+  "submateriaOtraMateria",
+  'La opción "{submateria}" no se encontró en {materiaActual}. Se encuentra en {materiaDestino}.',
+  {
+    submateria: sugerencia.submateria,
+    materiaActual: materiaSeleccionada,
+    materiaDestino: sugerencia.materia
+  }
+);
+    resultado.dataset.estado = "sugerencia";
+  } else {
+resultado.textContent = "⚠️ " + mensajeSubmateria(
+  "submateriaSinResultados",
+  'No se encontraron submaterias relacionadas con "{busqueda}". Prueba otra palabra.',
+  { busqueda: texto }
+);
+
+    resultado.dataset.estado = "error";
+  }
+}
+
+function mostrarBuscadorSubmaterias() {
+  const contenedor = document.getElementById(
+    "contenedorBuscarSubmateria"
+  );
+
+  const campo = document.getElementById("buscarSubmateria");
+
+  contenedor.hidden = false;
+  campo.value = "";
+
+document.querySelectorAll("[data-sub]").forEach(opcion => {
+  opcion.hidden = false;
+});
+
+document.querySelectorAll(".sub-menu").forEach(menu => {
+  menu.style.visibility = "visible";
+});
+
+  filtrarSubmaterias();
+}
+
+function ocultarBuscadorSubmaterias() {
+  document.getElementById(
+    "contenedorBuscarSubmateria"
+  ).hidden = true;
+
+  document.getElementById("resultadoSubmaterias").textContent = "";
+}
+function configurarEventos() {
+  document.getElementById("buscarSubmateria")
+  .addEventListener("input", filtrarSubmaterias);
+
+  // TAREA 10 - Limpiar error al corregir el campo
+  const camposAccesibles = [
+    'hechosTexto',
+    'otrasPersonasAlimentario',
+    'pretensionTexto'
+  ];
+
+  camposAccesibles.forEach(id => {
+    const campo = document.getElementById(id);
+
+    campo.setAttribute('aria-invalid', 'false');
+
+    campo.addEventListener('input', () => {
+      if (campo.getAttribute('aria-invalid') !== 'true') {
+        return;
+      }
+
+      campo.setAttribute('aria-invalid', 'false');
+      campo.removeAttribute('aria-describedby');
+
+      const mensaje =
+        document.getElementById('mensajeValidacion');
+
+      mensaje.hidden = true;
+      mensaje.textContent = '';
+    });
+  });
+
+
+  const selectorMateria =
+    document.getElementById(
+      'selectorMateria'
+    );
+
+
+  
+selectorMateria.addEventListener('click', () => {
+
+  const menu = document.getElementById('menuMateria');
+
+  const abrir = menu.style.display === 'none';
+
+  menu.style.display = abrir ? 'block' : 'none';
+
+  selectorMateria.setAttribute(
+    'aria-expanded',
+    String(abrir)
+  );
+
+  cerrarSubmenus();
+
+});
+
+
+
+  document
+    .querySelectorAll(
+      '[data-materia]'
+    )
+    .forEach(
+      item => {
+
+        item.addEventListener(
+          'click',
+          event => {
+
+            event.stopPropagation();
+
+            seleccionarMateria(
+              item.dataset.materia
+            );
+
+          }
+        );
+
+      }
+    );
+
+
+  document
+    .querySelectorAll(
+      '[data-sub]'
+    )
+    .forEach(
+      item => {
+
+        item.addEventListener(
+          'click',
+          event => {
+
+            event.stopPropagation();
+
+            seleccionarSubMateria(
+              item.dataset.sub
+            );
+
+          }
+        );
+
+      }
+    );
+
+
+  document
+    .getElementById(
+      'hechosTexto'
+    )
+    .addEventListener(
+      'input',
+      actualizarContadores
+    );
+
+
+  document
+    .getElementById(
+      'otrasPersonasAlimentario'
+    )
+    .addEventListener(
+      'input',
+      actualizarContadores
+    );
+
+
+  document
+    .getElementById(
+      'pretensionTexto'
+    )
+    .addEventListener(
+      'input',
+      actualizarContadores
+    );
+
+
+  document
+    .getElementById(
+      'btnVolver'
+    )
+    .addEventListener(
+      'click',
+      volverARegistro
+    );
+
+
+  document
+    .getElementById(
+      'btnAnterior'
+    )
+    .addEventListener(
+      'click',
+      volverARegistro
+    );
+
+
+document
+  .getElementById('btnSiguiente')
+  .addEventListener('click', event => {
+
+    // Evitar que el evento general cierre
+    // las submaterias recién abiertas.
+    event.stopPropagation();
+
+    irADocumentos();
+  });
+
+
+  document.addEventListener(
+    'click',
+    event => {
+
+      const contenedor =
+        document.querySelector(
+          '.position-relative'
+        );
+
+
+      if (
+        contenedor &&
+        !contenedor.contains(
+          event.target
+        )
+      ) {
+
+document.getElementById(
+  'menuMateria'
+).style.display = 'none';
+
+cerrarSubmenus();
+
+document.getElementById(
+  'selectorMateria'
+).setAttribute('aria-expanded', 'false');
+
+      }
+
+    }
+  );
+
+}
+
+
+/* ==========================================
+   ACTIVIDAD 18 - NAVEGACIÓN ACCESIBLE
+   Materias y submaterias
+   ========================================== */
+
+function configurarTecladoMaterias() {
+
+  const boton = document.getElementById('selectorMateria');
+
+  const menuPrincipal = document.getElementById('menuMateria');
+
+  const menus = [
+    menuPrincipal,
+    document.getElementById('submenuFamilia'),
+    document.getElementById('submenuCivil'),
+    document.getElementById('submenuEstado')
+  ];
+
+  // Identificar los menús para tecnologías de asistencia
+  menus.forEach(menu => {
+
+    menu.setAttribute('role', 'menu');
+
+    menu.querySelectorAll('li').forEach(opcion => {
+      opcion.setAttribute('role', 'menuitem');
+      opcion.setAttribute('tabindex', '-1');
+    });
+
+  });
+
+  function menuVisible() {
+    return menus.find(menu => menu.style.display === 'block');
+  }
+
+  function cerrarYVolver() {
+
+    menus.forEach(menu => {
+      menu.style.display = 'none';
+    });
+
+    boton.setAttribute('aria-expanded', 'false');
+    boton.focus();
+  }
+
+  // Abrir categorías con la flecha abajo o arriba
+  boton.addEventListener('keydown', event => {
+
+    if (
+      event.key === 'ArrowDown' ||
+      event.key === 'ArrowUp'
+    ) {
+
+      event.preventDefault();
+
+      menuPrincipal.style.display = 'block';
+
+      cerrarSubmenus();
+
+      boton.setAttribute('aria-expanded', 'true');
+
+      const opciones = Array.from(
+        menuPrincipal.querySelectorAll('li')
+      );
+
+      const indice = event.key === 'ArrowDown'
+        ? 0
+        : opciones.length - 1;
+
+      opciones[indice]?.focus();
+    }
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      cerrarYVolver();
+    }
+
+  });
+
+  // Navegar por categorías y submaterias
+  menus.forEach(menu => {
+
+    const opciones = Array.from(
+      menu.querySelectorAll('li')
+    );
+
+    opciones.forEach((opcion, indice) => {
+
+      opcion.addEventListener('keydown', event => {
+
+        if (
+          event.key === 'ArrowDown' ||
+          event.key === 'ArrowUp'
+        ) {
+
+          event.preventDefault();
+
+          const direccion =
+            event.key === 'ArrowDown' ? 1 : -1;
+
+const opcionesVisibles = opciones.filter(
+  item => !item.hidden
+);
+
+if (opcionesVisibles.length === 0) return;
+
+const indiceActual = opcionesVisibles.indexOf(opcion);
+
+const siguiente =
+  (indiceActual + direccion + opcionesVisibles.length)
+  % opcionesVisibles.length;
+
+opcionesVisibles[siguiente].focus();
+        }
+
+        if (
+          event.key === 'Enter' ||
+          event.key === ' '
+        ) {
+
+          event.preventDefault();
+
+          opcion.click();
+
+// El selector sigue expandido si se abrió un submenú.
+const hayMenuAbierto = menus.some(
+  menu => menu.style.display === 'block'
+);
+
+boton.setAttribute(
+  'aria-expanded',
+  String(hayMenuAbierto)
+);
+
+          // Si se eligió una categoría, abrir su submenú
+          if (opcion.hasAttribute('data-materia')) {
+
+            const submenu = menuVisible();
+
+            const primeraOpcion =
+              submenu?.querySelector('li');
+
+            if (primeraOpcion) {
+              primeraOpcion.focus();
+            } else {
+              boton.focus();
+            }
+
+          } else {
+
+            // La submateria quedó seleccionada
+            boton.focus();
+
+          }
+
+        }
+
+        if (event.key === 'Escape') {
+
+          event.preventDefault();
+
+          cerrarYVolver();
+
+        }
+
+        // Regresar desde submaterias al menú principal
+        if (
+          event.key === 'ArrowLeft' &&
+          menu !== menuPrincipal
+        ) {
+
+          event.preventDefault();
+
+          cerrarSubmenus();
+
+          menuPrincipal.style.display = 'block';
+
+          boton.setAttribute('aria-expanded', 'true');
+
+          menuPrincipal.querySelector('li')?.focus();
+
+        }
+
+      });
+
+    });
+
+  });
+
+}
+
+// ==========================================
+// MATERIA
+// ==========================================
+
+function seleccionarMateria(
+  materia
+) {
+
+  materiaSeleccionada =
+    materia;
+
+
+  subMateriaSeleccionada =
+    '';
+
+
+  mostrarCampoAlimentos =
+    false;
+
+
+  document.getElementById(
+    'menuMateria'
+  ).style.display =
+    'none';
+
+
+  cerrarSubmenus();
+document.getElementById(
+  'selectorMateria'
+).setAttribute(
+  'aria-expanded',
+  'false'
+);
+
+  if (
+    materia === 'FAMILIA'
+  ) {
+
+    document.getElementById(
+      'submenuFamilia'
+    ).style.display =
+      'block';
+
+  }
+
+
+  else if (
+    materia === 'CIVIL'
+  ) {
+
+    document.getElementById(
+      'submenuCivil'
+    ).style.display =
+      'block';
+
+  }
+
+
+  else if (
+    materia ===
+    'CONTRATACIONES CON EL ESTADO'
+  ) {
+
+    document.getElementById(
+      'submenuEstado'
+    ).style.display =
+      'block';
+
+  }
+
+
+  actualizarVistaMateria();
+
+  mostrarBuscadorSubmaterias();
+
+}
+
+function seleccionarSubMateria(
+  sub
+) {
+
+  subMateriaSeleccionada =
+    sub;
+
+
+// TAREA 10 - Limpiar solo el error del selector
+const selector =
+  document.getElementById('selectorMateria');
+
+if (selector.getAttribute('aria-invalid') === 'true') {
+
+  selector.setAttribute('aria-invalid', 'false');
+  selector.removeAttribute('aria-describedby');
+
+  const mensaje =
+    document.getElementById('mensajeValidacion');
+
+  mensaje.hidden = true;
+  mensaje.textContent = '';
+}
+
+    cerrarSubmenus();
+
+  ocultarBuscadorSubmaterias();
+
+
+  const materiasAlimentos =
+    [
+      'Pensión de Alimentos',
+      'Exoneración de Alimentos',
+      'Pensión de alimentos a favor de conviviente'
+    ];
+
+
+  mostrarCampoAlimentos =
+    materiasAlimentos.includes(
+      sub
+    );
+
+
+  actualizarVistaMateria();
+
+}
+
+
+function cerrarSubmenus() {
+
+  document.getElementById(
+    'submenuFamilia'
+  ).style.display =
+    'none';
+
+
+  document.getElementById(
+    'submenuCivil'
+  ).style.display =
+    'none';
+
+
+  document.getElementById(
+    'submenuEstado'
+  ).style.display =
+    'none';
+
+}
+
+
+function actualizarVistaMateria() {
+
+ 
+
+const nombresMaterias = {
+  'FAMILIA': 'materiaFamilia',
+  'CIVIL': 'materiaCivil',
+  'CONTRATACIONES CON EL ESTADO': 'materiaEstado'
+};
+
+const nombresSubmaterias = {
+  'Pensión de Alimentos': 'subPensionAlimentos',
+  'Pensión de alimentos a favor de conviviente': 'subPensionConviviente',
+  'Reducción o Pensión de Alimentos': 'subReduccionAlimentos',
+  'Exoneración de Alimentos': 'subExoneracionAlimentos',
+  'Régimen de visitas': 'subRegimenVisitas',
+  'Variación de régimen de visitas': 'subVariacionVisitas',
+  'tenencia': 'subTenencia',
+  'Gastos de embarazo, tenencia y alimentos': 'subGastosEmbarazo',
+  'Liquidación de sociedad de gananciales': 'subLiquidacionGananciales',
+  'Liquidación de sociedad de bienes durante la Unión de hecho': 'subLiquidacionUnion',
+  'Otros': 'subOtros'
+};
+
+let textoMateria = '';
+
+
+if (subMateriaSeleccionada) {
+
+  const opcion = Array.from(
+    document.querySelectorAll('[data-sub]')
+  ).find(
+    item => item.getAttribute('data-sub') === subMateriaSeleccionada
+  );
+
+  const clave = opcion
+    ?.querySelector('[data-i18n]')
+    ?.getAttribute('data-i18n');
+
+  textoMateria = clave
+    ? (window.traducirEV?.(clave) ?? subMateriaSeleccionada)
+    : subMateriaSeleccionada;
+
+
+
+} else if (materiaSeleccionada) {
+  const clave = nombresMaterias[materiaSeleccionada];
+
+  textoMateria = clave
+    ? (window.traducirEV?.(clave) ?? materiaSeleccionada)
+    : materiaSeleccionada;
+
+} else {
+  textoMateria =
+    window.traducirEV?.('ejemploMateria') ??
+    'EJ: Derecho de familia, Derecho civil, etc.';
+}
+
+document.getElementById('textoMateria').textContent =
+  textoMateria;
+
+
+
+
+  document.getElementById(
+    'campoAlimentos'
+  ).style.display =
+    mostrarCampoAlimentos
+      ?
+      'block'
+      :
+      'none';
+
+}
+
+document.addEventListener(
+  'idiomaEVActualizado',
+  actualizarVistaMateria
+);
+
+
+// ==========================================
+// CONTADORES
+// ==========================================
+
+function actualizarContadores() {
+
+  const hechos =
+    valor(
+      'hechosTexto'
+    );
+
+
+  const alimentos =
+    valor(
+      'otrasPersonasAlimentario'
+    );
+
+
+  const pretension =
+    valor(
+      'pretensionTexto'
+    );
+
+
+  pintarContador(
+    'contadorHechos',
+    hechos.length,
+    50,
+    200
+  );
+
+
+  pintarContador(
+    'contadorAlimentos',
+    alimentos.length,
+    50,
+    200
+  );
+
+
+  pintarContador(
+    'contadorPretension',
+    pretension.length,
+    20,
+    150
+  );
+
+}
+
+
+function pintarContador(
+  id,
+  cantidad,
+  minimo,
+  maximo
+) {
+
+  const elemento =
+    document.getElementById(
+      id
+    );
+
+
+  
+const textoMaximo =
+  window.traducirEV?.('maximo') ?? 'Máximo';
+
+elemento.textContent =
+  `${cantidad} / ${maximo} (${textoMaximo})`;
+
+
+
+  elemento.classList.remove(
+    'text-danger',
+    'text-success'
+  );
+
+
+  elemento.classList.add(
+    cantidad >= minimo
+      ?
+      'text-success'
+      :
+      'text-danger'
+  );
+
+}
+
+
+// ==========================================
+// SIGUIENTE
+// ==========================================
+
+function irADocumentos() {
+
+  const hechosTexto =
+    valor(
+      'hechosTexto'
+    );
+
+
+  const pretensionTexto =
+    valor(
+      'pretensionTexto'
+    );
+
+
+  const otrasPersonasAlimentario =
+    valor(
+      'otrasPersonasAlimentario'
+    );
+
+
+if (!subMateriaSeleccionada) {
+  const nombreMateria = materiaSeleccionada || "";
+
+ const mensaje = nombreMateria
+  ? mensajeSubmateria(
+      "submateriaFaltante",
+      "Ya seleccionaste {materia}, pero falta elegir una submateria. Selecciona una de las opciones disponibles.",
+      { materia: nombreMateria }
+    )
+  : mensajeSubmateria(
+      "materiaFaltante",
+      "Primero selecciona una materia conciliable y luego una submateria."
+    );
+
+  mostrarErrorValidacion(mensaje, "selectorMateria");
+
+  // Cerrar los menús anteriores.
+  document.getElementById("menuMateria").style.display = "none";
+  cerrarSubmenus();
+
+  // Si todavía no hay materia, abrir las categorías principales.
+  if (!nombreMateria) {
+    document.getElementById("menuMateria").style.display = "block";
+    document.getElementById("selectorMateria")
+      .setAttribute("aria-expanded", "true");
+
+    return;
+  }
+
+  // Identificar el submenú de la materia seleccionada.
+  const mapaSubmenus = {
+    FAMILIA: "submenuFamilia",
+    CIVIL: "submenuCivil",
+    "CONTRATACIONES CON EL ESTADO": "submenuEstado"
+  };
+
+  const submenu = document.getElementById(
+    mapaSubmenus[nombreMateria]
+  );
+
+  if (submenu) {
+    // Mostrar el buscador y restablecer todas las opciones.
+    mostrarBuscadorSubmaterias();
+
+    submenu.style.display = "block";
+    submenu.style.visibility = "visible";
+
+    submenu.querySelectorAll("[data-sub]").forEach(opcion => {
+      opcion.hidden = false;
+    });
+
+    // Informar cuántas submaterias puede elegir.
+    const total = submenu.querySelectorAll("[data-sub]").length;
+    const resultado = document.getElementById("resultadoSubmaterias");
+
+resultado.textContent = mensajeSubmateria(
+  "submateriaSeleccionar",
+  "Selecciona una submateria de {materia}. {cantidad} opciones disponibles.",
+  {
+    materia: nombreMateria,
+    cantidad: total
+  }
+);
+
+    resultado.dataset.estado = "normal";
+
+    // Llevar al usuario directamente a las opciones.
+    const primeraOpcion = submenu.querySelector("[data-sub]");
+
+    primeraOpcion?.focus();
+  }
+
+  return;
+}
+
+
+  // HECHOS
+  if (
+    !hechosTexto
+    ||
+    hechosTexto.length < 50
+  ) {
+
+mostrarErrorValidacion(
+  (
+    window.traducirEV?.('errorHechosCortos') ??
+    'La descripción de los hechos es muy corta ({cantidad}/50 min). Detalle más los hechos.'
+  ).replace('{cantidad}', hechosTexto.length),
+  'hechosTexto'
+);
+
+
+    return;
+
+  }
+
+
+  // ALIMENTOS
+  if (
+    mostrarCampoAlimentos
+  ) {
+
+    if (
+      !otrasPersonasAlimentario
+      ||
+      otrasPersonasAlimentario.length < 50
+    ) {
+
+      
+mostrarErrorValidacion(
+  (
+    window.traducirEV?.('errorAlimentosCortos') ??
+    'La descripción de otras personas es muy corta ({cantidad}/50 min).'
+  ).replace('{cantidad}', otrasPersonasAlimentario.length),
+  'otrasPersonasAlimentario'
+);
+
+
+      return;
+
+    }
+
+  }
+
+
+  // PRETENSIÓN
+  if (
+    !pretensionTexto
+    ||
+    pretensionTexto.length < 20
+  ) {
+
+   
+mostrarErrorValidacion(
+  (
+    window.traducirEV?.('errorPretensionCorta') ??
+    'Explica con más detalle qué solución esperas conseguir ({cantidad}/20 caracteres como mínimo).'
+  ).replace('{cantidad}', pretensionTexto.length),
+  'pretensionTexto'
+);
+
+
+    return;
+
+  }
+
+
+  // ========================================
+  // ACTUALIZAR DATOS TEMPORALES
+  // ========================================
+
+  let datosActuales =
+    {};
+
+
+  const guardados =
+    sessionStorage.getItem(
+      STORAGE_KEY
+    );
+
+
+  if (
+    guardados
+  ) {
+
+    try {
+
+      datosActuales =
+        JSON.parse(
+          guardados
+        );
+
+    }
+
+    catch (error) {
+
+      console.warn(
+        'No se pudieron recuperar los datos anteriores.',
+        error
+      );
+
+    }
+
+  }
+
+
+  const datosCompletos =
+    {
+
+      ...datosActuales,
+
+      materiaConciliable:
+        materiaSeleccionada,
+
+      subMateria:
+        subMateriaSeleccionada,
+
+      hechos:
+        hechosTexto,
+
+      pretension:
+        pretensionTexto,
+
+      otrasPersonasAlimentario:
+        otrasPersonasAlimentario
+
+    };
+
+
+  console.log(
+    'Datos listos para el Formato A:',
+    datosCompletos
+  );
+
+
+  sessionStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(
+      datosCompletos
+    )
+  );
+
+// TAREA 10: Confirmación sincronizada
+const boton = document.getElementById("btnSiguiente");
+const mensaje = document.getElementById("mensajeConfirmacion");
+
+if (boton.disabled) return;
+
+// Evitar pulsaciones repetidas durante la transición
+boton.disabled = true;
+
+const textoConfirmacion =
+  window.traducirEV?.("confirmarDatosCorrectos") ??
+  "¡Datos confirmados!";
+
+const textoMensaje =
+  window.traducirEV?.("confirmarPasoGuardado") ??
+  "Los datos se guardaron correctamente. Continuando a Documentos Adjuntos.";
+
+// Actualización visual
+boton.classList.add("confirmacion-exitosa");
+boton.replaceChildren();
+
+const icono = document.createElement("i");
+icono.className = "bi bi-check-circle-fill";
+icono.setAttribute("aria-hidden", "true");
+
+const etiqueta = document.createElement("span");
+etiqueta.textContent = textoConfirmacion;
+
+boton.append(icono, etiqueta);
+
+mensaje.hidden = false;
+mensaje.textContent = "✓ " + textoMensaje;
+
+// Sonido y vibración de éxito
+feedbackExito(80);
+
+// Continuar después de mostrar la confirmación
+setTimeout(() => {
+  window.location.href = "/documentos-adjuntos";
+}, 900);
+
+}
+
+
+// ==========================================
+// VOLVER
+// ==========================================
+
+function volverARegistro() {
+
+  /*
+    Guardamos también lo escrito hasta el momento
+    para que no se pierda si vuelve atrás.
+  */
+
+  guardarBorrador();
+
+  feedbackCancelacion();
+
+  setTimeout(() => {
+    window.location.href =
+      '/registro-conciliacion/registro-solicitud';
+  }, 550);
+
+}
+
+
+function guardarBorrador() {
+
+  let datosActuales =
+    {};
+
+
+  const guardados =
+    sessionStorage.getItem(
+      STORAGE_KEY
+    );
+
+
+  if (
+    guardados
+  ) {
+
+    try {
+
+      datosActuales =
+        JSON.parse(
+          guardados
+        );
+
+    }
+    catch (error) {}
+
+  }
+
+
+  sessionStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(
+      {
+
+        ...datosActuales,
+
+        materiaConciliable:
+          materiaSeleccionada,
+
+        subMateria:
+          subMateriaSeleccionada,
+
+        hechos:
+          valor(
+            'hechosTexto'
+          ),
+
+        pretension:
+          valor(
+            'pretensionTexto'
+          ),
+
+        otrasPersonasAlimentario:
+          valor(
+            'otrasPersonasAlimentario'
+          )
+
+      }
+    )
+  );
+
+}
+
+
+// ==========================================
+// RECUPERAR DATOS
+// ==========================================
+
+function cargarDatosGuardados() {
+
+  const guardados =
+    sessionStorage.getItem(
+      STORAGE_KEY
+    );
+
+
+  if (
+    !guardados
+  ) {
+
+    return;
+
+  }
+
+
+  try {
+
+    const datos =
+      JSON.parse(
+        guardados
+      );
+
+
+    materiaSeleccionada =
+      datos.materiaConciliable
+      ||
+      '';
+
+
+    subMateriaSeleccionada =
+      datos.subMateria
+      ||
+      '';
+
+
+    setValor(
+      'hechosTexto',
+      datos.hechos
+    );
+
+
+    setValor(
+      'pretensionTexto',
+      datos.pretension
+    );
+
+
+    setValor(
+      'otrasPersonasAlimentario',
+      datos.otrasPersonasAlimentario
+    );
+
+
+    const materiasAlimentos =
+      [
+        'Pensión de Alimentos',
+        'Exoneración de Alimentos',
+        'Pensión de alimentos a favor de conviviente'
+      ];
+
+
+    mostrarCampoAlimentos =
+      materiasAlimentos.includes(
+        subMateriaSeleccionada
+      );
+
+  }
+
+  catch (error) {
+
+    console.error(
+      'Error recuperando los datos:',
+      error
+    );
+
+  }
+
+}
+
+
+// ==========================================
+// TAREA 8 - VOZ, TECLADO Y CONFLICTOS
+// ==========================================
+
+let reconocimientoActivo = null;
+let botonVozActivo = null;
+let materiaDictadaPendiente = "";
+let focoAnteriorConflicto = null;
+
+function textoVoz(clave, respaldo) {
+  return window.traducirEV?.(clave) ?? respaldo;
+}
+
+function mostrarEstadoVoz(mensaje, tipo = "informacion") {
+  const estado = document.getElementById("estadoVoz");
+  estado.textContent = mensaje;
+  estado.dataset.tipo = tipo;
+  estado.hidden = false;
+}
+function confirmarEntradaVoz() {
+  feedbackExito();
+}
+
+function enfocarRespaldo(idCampo) {
+  const campo = document.getElementById(idCampo);
+  campo?.focus();
+}
+
+function normalizarVoz(texto) {
+  return texto
+    .toLocaleLowerCase("es-PE")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[.,;:!?]/g, "")
+    .trim();
+}
+
+function identificarMateriaVoz(texto) {
+  const frase = normalizarVoz(texto);
+
+  if (/\bfamilia(r)?\b/.test(frase)) {
+    return "FAMILIA";
+  }
+
+  if (/\bcivil\b/.test(frase)) {
+    return "CIVIL";
+  }
+
+  if (
+    frase.includes("contrataciones con el estado") ||
+    frase.includes("contratacion con el estado") ||
+    frase.includes("contrataciones del estado") ||
+    frase.includes("contratacion del estado")
+  ) {
+    return "CONTRATACIONES CON EL ESTADO";
+  }
+
+  return "";
+}
+
+function nombreMateriaVoz(materia) {
+  const claves = {
+    FAMILIA: "materiaFamilia",
+    CIVIL: "materiaCivil",
+    "CONTRATACIONES CON EL ESTADO": "materiaEstado"
+  };
+
+  return textoVoz(claves[materia], materia);
+}
+
+function cerrarConflictoVoz() {
+  document.getElementById("modalConflictoVoz").hidden = true;
+  materiaDictadaPendiente = "";
+
+  if (focoAnteriorConflicto?.isConnected) {
+    focoAnteriorConflicto.focus();
+  }
+
+  focoAnteriorConflicto = null;
+}
+
+function abrirConflictoVoz(nuevaMateria) {
+  materiaDictadaPendiente = nuevaMateria;
+  focoAnteriorConflicto = document.activeElement;
+
+  const modal = document.getElementById("modalConflictoVoz");
+
+  document.getElementById("btnConservarMateria").textContent =
+    textoVoz("vozConservar", "Conservar: ") +
+    nombreMateriaVoz(materiaSeleccionada);
+
+  document.getElementById("btnUsarMateriaVoz").textContent =
+    textoVoz("vozUsar", "Usar: ") +
+    nombreMateriaVoz(nuevaMateria);
+
+  modal.hidden = false;
+
+  mostrarEstadoVoz(
+    textoVoz(
+      "vozConflictoDetectado",
+      "Se detectaron dos materias diferentes."
+    ),
+    "advertencia"
+  );
+
+  feedbackError();
+
+  document.getElementById("btnConservarMateria").focus();
+}
+
+function procesarMateriaDictada(texto) {
+  const materia = identificarMateriaVoz(texto);
+
+  if (!materia) {
+    mostrarEstadoVoz(
+      textoVoz(
+        "vozMateriaNoReconocida",
+        "No se identificó la materia. Selecciónala manualmente."
+      ),
+      "error"
+    );
+
+    feedbackError();
+    enfocarRespaldo("selectorMateria");
+    return;
+  }
+
+  if (
+    materiaSeleccionada &&
+    materiaSeleccionada !== materia
+  ) {
+    abrirConflictoVoz(materia);
+    return;
+  }
+
+  if (materiaSeleccionada !== materia) {
+    seleccionarMateria(materia);
+  }
+
+  confirmarEntradaVoz();
+
+  mostrarEstadoVoz(
+    textoVoz("vozMateriaAceptada", "Materia reconocida: ") +
+    nombreMateriaVoz(materia),
+    "exito"
+  );
+
+  enfocarRespaldo("selectorMateria");
+}
+
+function agregarTextoDictado(idCampo, transcripcion) {
+  const campo = document.getElementById(idCampo);
+  if (!campo) return;
+
+  const anterior = campo.value;
+  const separador =
+    anterior && !/\s$/.test(anterior) ? " " : "";
+
+  const textoNuevo = anterior + separador + transcripcion.trim();
+  const limite = campo.maxLength;
+
+  if (limite > 0 && textoNuevo.length > limite) {
+    mostrarEstadoVoz(
+      textoVoz(
+        "vozLimite",
+        "El texto supera el límite del campo. Reduce su longitud."
+      ),
+      "error"
+    );
+
+    feedbackError();
+    campo.focus();
+    return;
+  }
+
+  campo.value = textoNuevo;
+  campo.dispatchEvent(new Event("input", { bubbles: true }));
+
+  confirmarEntradaVoz();
+
+
+
+  campo.focus();
+}
+
+function iniciarDictado(idCampo, tipo = "texto", boton = null) {
+  const SpeechAPI =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechAPI) {
+    mostrarEstadoVoz(
+      textoVoz(
+        "vozNoDisponible",
+        "Tu navegador no admite reconocimiento de voz. Continúa con el teclado."
+      ),
+      "error"
+    );
+
+    enfocarRespaldo(idCampo);
+    return;
+  }
+
+  // Si ya escucha, una nueva pulsación cancela el dictado.
+if (reconocimientoActivo) {
+  reconocimientoActivo.abort();
+
+  mostrarEstadoVoz(
+    textoVoz(
+      "vozError",
+      "Dictado detenido. Puedes continuar escribiendo."
+    ),
+    "informacion"
+  );
+
+  return;
+}
+
+  const reconocimiento = new SpeechAPI();
+
+  reconocimiento.lang =
+    document.getElementById("selectorIdioma")?.value === "qu"
+      ? "qu-PE"
+      : "es-PE";
+
+  reconocimiento.continuous = false;
+  reconocimiento.interimResults = false;
+  reconocimiento.maxAlternatives = 1;
+
+  // ACTIVIDAD 8: conservar el estado anterior de cada control.
+  const campos = [
+    "hechosTexto",
+    "otrasPersonasAlimentario",
+    "pretensionTexto"
+  ]
+    .map(id => document.getElementById(id))
+    .filter(Boolean);
+
+  const botonesVoz = Array.from(
+    document.querySelectorAll(".btn-voz")
+  );
+
+  const selectorMateria =
+    document.getElementById("selectorMateria");
+
+  const estadosCampos = campos.map(campo => ({
+    campo,
+    readOnly: campo.readOnly
+  }));
+
+  const estadosBotones = botonesVoz.map(elemento => ({
+    elemento,
+    disabled: elemento.disabled
+  }));
+
+  const selectorDeshabilitado =
+    selectorMateria?.disabled ?? false;
+
+  let controlesBloqueados = false;
+
+  function bloquearControles() {
+    if (controlesBloqueados) return;
+
+    controlesBloqueados = true;
+
+    // Evita escribir simultáneamente durante el dictado.
+    campos.forEach(campo => {
+      campo.readOnly = true;
+      campo.setAttribute("aria-readonly", "true");
+    });
+
+    // Evita seleccionar materias desde el teclado o ratón.
+    if (selectorMateria) {
+      selectorMateria.disabled = true;
+    }
+
+    // Solo queda disponible el micrófono activo para cancelar.
+    botonesVoz.forEach(elemento => {
+      if (elemento !== boton) {
+        elemento.disabled = true;
+      }
+    });
+  }
+
+  function liberarControles() {
+    if (!controlesBloqueados) return;
+
+    controlesBloqueados = false;
+
+    estadosCampos.forEach(({ campo, readOnly }) => {
+      campo.readOnly = readOnly;
+
+      if (readOnly) {
+        campo.setAttribute("aria-readonly", "true");
+      } else {
+        campo.removeAttribute("aria-readonly");
+      }
+    });
+
+    estadosBotones.forEach(({ elemento, disabled }) => {
+      elemento.disabled = disabled;
+    });
+
+    if (selectorMateria) {
+      selectorMateria.disabled = selectorDeshabilitado;
+    }
+  }
+
+  reconocimientoActivo = reconocimiento;
+  botonVozActivo = boton;
+
+  boton?.setAttribute("aria-pressed", "true");
+
+  reconocimiento.onresult = (evento) => {
+    const transcripcion =
+      evento.results?.[0]?.[0]?.transcript?.trim() || "";
+
+    if (!transcripcion) return;
+
+    if (tipo === "materia") {
+      procesarMateriaDictada(transcripcion);
+    } else {
+      agregarTextoDictado(idCampo, transcripcion);
+    }
+  };
+
+  reconocimiento.onerror = (evento) => {
+    if (evento.error === "aborted") return;
+
+    mostrarEstadoVoz(
+      textoVoz(
+        "vozError",
+        "No se pudo reconocer la voz. Continúa escribiendo sin perder tus datos."
+      ),
+      "error"
+    );
+
+    feedbackError();
+  };
+
+  reconocimiento.onend = () => {
+    liberarControles();
+
+    if (reconocimientoActivo === reconocimiento) {
+      reconocimientoActivo = null;
+    }
+
+    boton?.setAttribute("aria-pressed", "false");
+    botonVozActivo = null;
+
+    // Ocultar el aviso azul cuando termina el dictado.
+    // Conservar los mensajes de error.
+    const estadoVoz = document.getElementById("estadoVoz");
+
+    if (estadoVoz?.dataset.tipo === "escuchando") {
+      estadoVoz.hidden = true;
+      estadoVoz.textContent = "";
+    }
+  };
+
+  mostrarEstadoVoz(
+    textoVoz(
+      "vozEscuchando",
+      "Escuchando... Habla con claridad."
+    ),
+    "escuchando"
+  );
+
+  try {
+    bloquearControles();
+    reconocimiento.start();
+  } catch (error) {
+    liberarControles();
+
+    reconocimientoActivo = null;
+    boton?.setAttribute("aria-pressed", "false");
+    botonVozActivo = null;
+
+    mostrarEstadoVoz(
+      textoVoz(
+        "vozError",
+        "No se pudo reconocer la voz. Continúa escribiendo sin perder tus datos."
+      ),
+      "error"
+    );
+
+    enfocarRespaldo(idCampo);
+  }
+}
+
+function configurarEntradaVoz() {
+  const controles = [
+    ["btnVozMateria", "selectorMateria", "materia"],
+    ["btnVozHechos", "hechosTexto", "texto"],
+    ["btnVozAlimentos", "otrasPersonasAlimentario", "texto"],
+    ["btnVozPretension", "pretensionTexto", "texto"]
+  ];
+
+  controles.forEach(([idBoton, idCampo, tipo]) => {
+    const boton = document.getElementById(idBoton);
+
+    boton?.addEventListener("click", () => {
+      iniciarDictado(idCampo, tipo, boton);
+    });
+  });
+
+  document.getElementById("btnConservarMateria")
+    .addEventListener("click", () => {
+      cerrarConflictoVoz();
+
+      mostrarEstadoVoz(
+        textoVoz(
+          "vozSeleccionConservada",
+          "Se conservó la materia seleccionada manualmente."
+        ),
+        "exito"
+      );
+
+      confirmarEntradaVoz();
+    });
+
+  document.getElementById("btnUsarMateriaVoz")
+    .addEventListener("click", () => {
+      const nuevaMateria = materiaDictadaPendiente;
+
+      cerrarConflictoVoz();
+
+      if (nuevaMateria) {
+        seleccionarMateria(nuevaMateria);
+        confirmarEntradaVoz();
+
+        mostrarEstadoVoz(
+          textoVoz("vozMateriaAceptada", "Materia reconocida: ") +
+          nombreMateriaVoz(nuevaMateria),
+          "exito"
+        );
+      }
+    });
+
+  document.getElementById("modalConflictoVoz")
+    .addEventListener("keydown", (evento) => {
+      if (evento.key === "Escape") {
+        evento.preventDefault();
+        cerrarConflictoVoz();
+      }
+
+      if (evento.key === "Tab") {
+        const botones = [
+          document.getElementById("btnConservarMateria"),
+          document.getElementById("btnUsarMateriaVoz")
+        ];
+
+        const primero = botones[0];
+        const ultimo = botones[1];
+
+        if (evento.shiftKey && document.activeElement === primero) {
+          evento.preventDefault();
+          ultimo.focus();
+        } else if (
+          !evento.shiftKey &&
+          document.activeElement === ultimo
+        ) {
+          evento.preventDefault();
+          primero.focus();
+        }
+      }
+    });
+}
+
+// ==========================================
+// HELPERS
+// ==========================================
+
+function valor(
+  id
+) {
+
+  return document
+    .getElementById(
+      id
+    )
+    .value
+    .trim();
+
+}
+
+
+function setValor(
+  id,
+  contenido
+) {
+
+  const elemento =
+    document.getElementById(
+      id
+    );
+
+
+  if (
+    elemento
+  ) {
+
+    elemento.value =
+      contenido
+      ||
+      '';
+
+  }
+
+}
+
+</script>
+
+<script>
+  
+import {
+  aplicarTraducciones,
+  cambiarIdioma,
+  traducir
+} from '../i18n/index.js';
+
+import { configurarTema } from '../utils/tema.js';
+
+
+Object.assign(window, { traducirEV: traducir });
+
+
+document.addEventListener('DOMContentLoaded', () => {
+    aplicarTraducciones();
+    configurarTema();
+
+    const selector = document.getElementById('selectorIdioma');
+
+    if (selector instanceof HTMLSelectElement) {
+      
+selector.addEventListener('change', () => {
+  cambiarIdioma(selector.value);
+
+document.dispatchEvent(new Event('idiomaEVActualizado'));
+
+  document.getElementById('hechosTexto')
+    ?.dispatchEvent(new Event('input', { bubbles: true }));
+});
+
+    }
+  });
+</script>
+
+
+<style is:global>
+
+* {
+  box-sizing:border-box;
+}
+
+
+body {
+  margin:0;
+  background:#121212;
+}
+
+
+.wireframe-container {
+  background-color:#121212;
+  min-height:100vh;
+  color:white;
+  font-family:'Segoe UI',sans-serif;
+}
+
+
+header {
+  border-bottom:1px solid #333;
+}
+
+
+.btn-volver {
+  background:transparent;
+  border:1px solid #ffc107;
+  color:#ffc107;
+  border-radius:5px;
+  padding:5px 15px;
+}
+
+
+.btn-volver:hover {
+  background:#ffc107;
+  color:#000;
+}
+
+
+/* PROGRESO */
+
+.progress-bar-custom {
+  background-color:#333;
+  height:6px;
+  width:100%;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+
+.progress-fill {
+  background-color:#4dfd8c;
+  height:100%;
+  border-radius:10px;
+}
+
+
+.active-step {
+  color:#ffc107;
+  font-weight:bold;
+}
+
+
+.completed-step {
+  color:#4dfd8c;
+}
+
+
+.inactive-step {
+  color: #bfc3c9;
+}
+
+
+/* CARD */
+
+.custom-card {
+  background-color:#2e2e2e;
+  border-radius:15px;
+  border:1px solid #444;
+}
+
+
+/* LABEL */
+
+.label-yellow {
+  color:#ffc107;
+  font-size:.9rem;
+  margin-bottom:8px;
+  display:block;
+}
+
+
+/* INPUT */
+
+.input-dark {
+  background-color:#000;
+  border:1px solid #ffc107;
+  color:white;
+  width:100%;
+  padding:12px;
+  border-radius:8px;
+  outline:none;
+  resize:vertical;
+}
+
+
+.input-dark:focus {
+  border-color:#ffdc60;
+  box-shadow:0 0 0 3px rgba(255,193,7,.12);
+}
+
+
+.input-dark::placeholder {
+  color: #bfc3c9;
+  opacity: 1;
+}
+
+.text-secondary-custom {
+  color:#aaa;
+  font-size:.75rem;
+  display:block;
+  margin-top:5px;
+}
+
+
+/* SELECTOR */
+
+.select-box-viva {
+  background-color:#000;
+  border:1px solid #ffc107;
+  color:#fff;
+  padding:12px;
+  border-radius:8px;
+  cursor:pointer;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+/* Actividad 18: respuesta visual sin efectos decorativos */
+.select-box-viva:hover {
+  border-color: #ffe066;
+  background-color: #242424;
+}
+
+
+/* DROPDOWN */
+
+.dropdown-viva {
+  position:absolute;
+  top:100%;
+  left:0;
+  width:300px;
+  max-height:410px;
+  overflow-y:auto;
+  background-color:#1a1a1a;
+  border:1px solid #ffc107;
+  border-radius:8px;
+  list-style:none;
+  padding:0;
+  margin-top:5px;
+  z-index:1000;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+
+.dropdown-viva li {
+  padding:12px 20px;
+  color:white;
+  cursor:pointer;
+  border-bottom:1px solid #333;
+  transition:.2s;
+}
+
+
+.dropdown-viva li:last-child {
+  border-bottom:none;
+}
+
+
+.dropdown-viva li:hover {
+  background-color:#ffc107;
+  color:black;
+}
+
+
+/* SUBMENU */
+
+.sub-menu {
+  left:305px;
+  top:0;
+  margin-top:0;
+  width:320px;
+  background-color:#111;
+}
+
+/* TAREA 10 - VALIDACIONES ACCESIBLES */
+
+.mensaje-validacion {
+  margin-top: 24px;
+  padding: 14px 18px;
+  background-color: #351719;
+  border: 2px solid #ff6b6b;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.mensaje-validacion[hidden] {
+  display: none !important;
+}
+
+.input-dark[aria-invalid="true"],
+.select-box-viva[aria-invalid="true"] {
+  border: 2px solid #ff6b6b !important;
+  box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2);
+}
+
+
+/* BOTONES */
+
+.btn-action {
+  background:transparent;
+  color:white;
+  border:1px solid #666;
+  border-radius:8px;
+  padding:10px 30px;
+  font-weight:bold;
+}
+
+
+.btn-action:hover {
+  background:#222;
+}
+
+
+.yellow-border {
+  border-color:#ffc107;
+  color:#ffc107;
+}
+
+
+.yellow-border:hover {
+  background:#ffc107;
+  color:#000;
+}
+
+
+/* RESPONSIVE */
+
+@media (
+  max-width:768px
+) {
+
+  .dropdown-viva {
+    width:100%;
+  }
+
+
+  .sub-menu {
+    position:relative;
+    left:0;
+    top:auto;
+    width:100%;
+    margin-top:5px;
+  }
+
+
+  .step-labels {
+    gap:10px;
+  }
+
+
+  .step-labels span {
+    font-size:.72rem;
+  }
+
+}
+
+/* =========================================
+   ACTIVIDAD 18 - DISEÑO INCLUSIVO
+   ========================================= */
+
+/* Selector accesible */
+button.select-box-viva {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  appearance: none;
+}
+
+/* Foco visible mediante teclado */
+button.select-box-viva:focus-visible,
+.btn-action:focus-visible,
+.btn-volver:focus-visible,
+.input-dark:focus-visible,
+#selectorIdioma:focus-visible {
+  outline: 3px solid #ffffff !important;
+  outline-offset: 3px;
+}
+
+/* Mejor contraste de textos */
+.wireframe-container .text-secondary {
+  color: #d1d5db !important;
+}
+
+.text-secondary-custom {
+  color: #d1d5db;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* Minimalismo funcional */
+.dropdown-viva {
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* ACTIVIDAD 18: foco de categorías y submaterias */
+
+.dropdown-viva [role="menuitem"]:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: -3px;
+  background-color: #333333;
+  color: #ffc107;
+}
+
+/* Evitar movimientos decorativos al navegar */
+.dropdown-viva [role="menuitem"]:focus {
+  padding-left: 18px;
+}
+/* ACTIVIDAD 18 - CONTRASTE DE CONTADORES */
+
+#contadorHechos.text-danger,
+#contadorAlimentos.text-danger,
+#contadorPretension.text-danger {
+  color: #ff858d !important;
+}
+/* TAREA 8 - ENTRADA POR VOZ */
+/* ACTIVIDAD 8 - BLOQUEO TEMPORAL DE ENTRADA */
+
+.input-dark[readonly] {
+  border-color: #60a5fa !important;
+  background-color: #172536 !important;
+  cursor: not-allowed;
+}
+
+.btn-voz:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#selectorMateria:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-voz {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 9px 15px;
+  background: #161616;
+  color: #ffc107;
+  border: 2px solid #ffc107;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: normal;
+}
+
+.btn-voz:hover {
+  background: #333;
+}
+
+.btn-voz[aria-pressed="true"] {
+  background: #ffc107;
+  color: #000;
+}
+
+.btn-voz:focus-visible,
+.voz-dialogo button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.estado-voz {
+  padding: 14px 16px;
+  border: 2px solid #60a5fa;
+  border-radius: 8px;
+  background: #173047;
+  color: #fff;
+  font-weight: 600;
+}
+
+.estado-voz[data-tipo="exito"] {
+  background: #143b2b;
+  border-color: #4ade80;
+}
+
+.estado-voz[data-tipo="error"],
+.estado-voz[data-tipo="advertencia"] {
+  background: #351719;
+  border-color: #ff858d;
+}
+
+.estado-voz[hidden],
+.voz-overlay[hidden] {
+  display: none !important;
+}
+
+/* DIÁLOGO DE RESOLUCIÓN DE CONFLICTOS */
+
+.voz-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 11000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.voz-dialogo {
+  width: 100%;
+  max-width: 460px;
+  padding: 24px;
+  background: #242424;
+  color: #fff;
+  border: 2px solid #ffc107;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.voz-dialogo p {
+  line-height: 1.6;
+}
+
+@media (max-width: 576px) {
+  .voz-dialogo {
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-voz,
+  .voz-dialogo,
+  .estado-voz {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* TAREA 9 - CONTROL DE SONIDO */
+
+.btn-sonido {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+  background: #171717;
+  color: #ffc107;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-sonido:hover {
+  background: #333;
+}
+
+.btn-sonido:active {
+  transform: scale(0.97);
+}
+
+.btn-sonido:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .btn-sonido {
+    padding: 8px;
+  }
+
+  .btn-sonido span {
+    display: none;
+  }
+}
+/* TAREA 9 - ALINEACIÓN DEL ENCABEZADO */
+
+header {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#btnAlternarSonido {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+#selectorIdioma {
+  width: auto;
+  min-width: 145px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  header .ms-auto {
+    gap: 8px !important;
+  }
+
+  #btnAlternarSonido {
+    min-width: 42px;
+    min-height: 42px;
+  }
+}
+/* TAREA 10: CONFIRMACIÓN ACCESIBLE */
+
+#btnSiguiente {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+#btnSiguiente:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+#btnSiguiente.confirmacion-exitosa,
+#btnSiguiente.confirmacion-exitosa:disabled {
+  background: #166534;
+  border-color: #4ade80;
+  color: #fff;
+  opacity: 1;
+  cursor: default;
+}
+
+.mensaje-confirmacion {
+  background: #143b2b;
+  color: #fff;
+  border: 2px solid #4ade80;
+  border-radius: 8px;
+  padding: 14px 18px;
+  font-weight: 600;
+}
+
+.mensaje-confirmacion[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #btnSiguiente {
+    transition: none;
+  }
+}
+/* ==========================================
+   TAREA 7 - MODO CLARO Y OSCURO
+   ========================================== */
+
+:root {
+  --ev-fondo: #121212;
+  --ev-tarjeta: #2e2e2e;
+  --ev-campo: #000000;
+  --ev-texto: #ffffff;
+  --ev-secundario: #d1d5db;
+  --ev-acento: #ffc107;
+  --ev-borde: #444444;
+}
+
+html[data-tema="claro"] {
+  --ev-fondo: #f8fafc;
+  --ev-tarjeta: #ffffff;
+  --ev-campo: #ffffff;
+  --ev-texto: #171717;
+  --ev-secundario: #4b5563;
+  --ev-acento: #755400;
+  --ev-borde: #cbd5e1;
+}
+
+/* Botón para cambiar tema */
+
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 12px;
+  background: #171717;
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+  color: #ffc107;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-tema:hover {
+  background: #333333;
+}
+
+.btn-tema:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Apariencia general */
+
+html[data-tema="claro"] body,
+html[data-tema="claro"] .wireframe-container {
+  background: var(--ev-fondo);
+  color: var(--ev-texto);
+}
+
+html[data-tema="claro"] .custom-card {
+  background: var(--ev-tarjeta);
+  border-color: var(--ev-borde);
+  color: var(--ev-texto);
+}
+
+html[data-tema="claro"] header {
+  border-bottom-color: var(--ev-borde);
+}
+
+html[data-tema="claro"] .logo-text .text-white {
+  color: var(--ev-texto) !important;
+}
+
+html[data-tema="claro"] .wireframe-container .text-warning,
+html[data-tema="claro"] .label-yellow,
+html[data-tema="claro"] .active-step {
+  color: var(--ev-acento) !important;
+}
+
+html[data-tema="claro"] .wireframe-container .text-secondary,
+html[data-tema="claro"] .text-secondary-custom,
+html[data-tema="claro"] .inactive-step {
+  color: var(--ev-secundario) !important;
+}
+
+/* Campos y selector de materias */
+
+html[data-tema="claro"] .input-dark,
+html[data-tema="claro"] .select-box-viva {
+  background: var(--ev-campo);
+  color: var(--ev-texto);
+  border-color: var(--ev-acento);
+}
+
+html[data-tema="claro"] .input-dark::placeholder {
+  color: #596273;
+}
+
+html[data-tema="claro"] .input-dark:focus {
+  border-color: var(--ev-acento);
+  box-shadow: 0 0 0 3px rgba(117, 84, 0, 0.18);
+}
+
+html[data-tema="claro"] .select-box-viva:hover {
+  background: #f1f5f9;
+}
+
+html[data-tema="claro"] .dropdown-viva,
+html[data-tema="claro"] .sub-menu {
+  background: #ffffff;
+  border-color: var(--ev-acento);
+}
+
+html[data-tema="claro"] .dropdown-viva li {
+  color: var(--ev-texto);
+  border-bottom-color: #e2e8f0;
+}
+
+html[data-tema="claro"] .dropdown-viva li:hover {
+  background: #fff2bf;
+  color: #171717;
+}
+
+html[data-tema="claro"] .dropdown-viva [role="menuitem"]:focus-visible {
+  background: #fff2bf;
+  color: #171717;
+  outline-color: #755400;
+}
+
+/* Botones */
+
+html[data-tema="claro"] .btn-action {
+  color: #171717;
+  border-color: #64748b;
+}
+
+html[data-tema="claro"] .yellow-border,
+html[data-tema="claro"] .btn-volver {
+  color: var(--ev-acento);
+  border-color: var(--ev-acento);
+}
+
+html[data-tema="claro"] .yellow-border:hover,
+html[data-tema="claro"] .btn-volver:hover {
+  background: #ffc107;
+  color: #171717;
+}
+
+html[data-tema="claro"] .btn-voz,
+html[data-tema="claro"] .btn-sonido,
+html[data-tema="claro"] .btn-tema {
+  background: #ffffff;
+  color: var(--ev-acento);
+  border-color: var(--ev-acento);
+}
+
+html[data-tema="claro"] .btn-voz:hover,
+html[data-tema="claro"] .btn-sonido:hover,
+html[data-tema="claro"] .btn-tema:hover {
+  background: #fff2bf;
+}
+
+html[data-tema="claro"] .btn-voz[aria-pressed="true"] {
+  background: #ffc107;
+  color: #171717;
+}
+
+/* Selector de idioma y progreso */
+
+html[data-tema="claro"] #selectorIdioma {
+  background: #ffffff !important;
+  color: #755400 !important;
+  border-color: #755400 !important;
+}
+
+html[data-tema="claro"] .progress-bar-custom {
+  background: #cbd5e1;
+}
+
+/* Mensajes y ventana de voz */
+
+html[data-tema="claro"] .voz-dialogo {
+  background: #ffffff;
+  color: #171717;
+  border-color: #755400;
+}
+
+html[data-tema="claro"] .mensaje-validacion,
+html[data-tema="claro"] .estado-voz[data-tipo="error"],
+html[data-tema="claro"] .estado-voz[data-tipo="advertencia"] {
+  background: #fff1f2;
+  color: #881337;
+  border-color: #be123c;
+}
+
+html[data-tema="claro"] .estado-voz[data-tipo="exito"],
+html[data-tema="claro"] .mensaje-confirmacion {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #15803d;
+}
+
+html[data-tema="claro"] .estado-voz[data-tipo="escuchando"] {
+  background: #dbeafe;
+  color: #1e3a8a;
+  border-color: #2563eb;
+}
+
+/* Conservar verde la confirmación de Tarea 10 */
+
+html[data-tema="claro"] #btnSiguiente.confirmacion-exitosa {
+  background: #166534;
+  border-color: #166534;
+  color: #ffffff;
+}
+
+/* Adaptación a pantallas pequeñas */
+
+header .ms-auto {
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+@media (max-width: 800px) {
+  header .ms-auto {
+    width: 100%;
+    margin-left: 0 !important;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .btn-tema {
+    min-width: 42px;
+    min-height: 42px;
+    padding: 8px;
+  }
+
+  .btn-tema span {
+    display: none;
+  }
+}
+/* ==========================================
+   MODO CLARO SUAVE - ESPERANZA VIVA
+   ========================================== */
+
+html[data-tema="claro"] {
+  --ev-fondo: #edece7;
+  --ev-tarjeta: #faf9f5;
+  --ev-campo: #ffffff;
+  --ev-texto: #252525;
+  --ev-secundario: #525252;
+  --ev-acento: #765300;
+  --ev-borde: #d4cfc2;
+}
+
+/* Fondo general y separación de tarjetas */
+html[data-tema="claro"] header {
+  background: #f6f4ee;
+}
+
+html[data-tema="claro"] .custom-card {
+  box-shadow: 0 4px 14px rgba(55, 45, 20, 0.07);
+}
+
+/* Campos más definidos */
+html[data-tema="claro"] .input-dark,
+html[data-tema="claro"] .select-box-viva {
+  border-color: #aa842d;
+}
+
+html[data-tema="claro"] .input-dark:focus,
+html[data-tema="claro"] .select-box-viva:focus-visible {
+  border-color: #765300;
+  box-shadow: 0 0 0 3px rgba(168, 121, 0, 0.2);
+}
+
+/* Botón principal más llamativo */
+html[data-tema="claro"] .yellow-border {
+  background: #e9ab00;
+  color: #171717;
+  border: 2px solid #a87900;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] .yellow-border:hover {
+  background: #d99d00;
+  color: #171717;
+}
+
+/* Evitar que el estado de éxito pierda su color */
+html[data-tema="claro"] #btnSiguiente.confirmacion-exitosa,
+html[data-tema="claro"] #btnSiguiente.confirmacion-exitosa:disabled {
+  background: #166534;
+  color: #ffffff;
+  border-color: #166534;
+}
+
+/* Botones secundarios */
+html[data-tema="claro"] .btn-tema,
+html[data-tema="claro"] .btn-sonido,
+html[data-tema="claro"] .btn-voz {
+  background: #fff8e7;
+  color: #765300;
+  border-color: #a87900;
+}
+
+html[data-tema="claro"] .btn-tema:hover,
+html[data-tema="claro"] .btn-sonido:hover,
+html[data-tema="claro"] .btn-voz:hover {
+  background: #f6e8bc;
+}
+
+/* Mantener visible el estado activo del micrófono */
+html[data-tema="claro"] .btn-voz[aria-pressed="true"] {
+  background: #e9ab00;
+  color: #171717;
+}
+/* BOTONES DE VOZ Y MATERIA MÁS AMARILLOS EN MODO CLARO */
+html[data-tema="claro"] .btn-voz,
+html[data-tema="claro"] .btn-microfono,
+html[data-tema="claro"] .btn-dictado {
+  background: #e9ab00;
+  color: #171717;
+  border: 2px solid #a87900;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] .btn-voz:hover,
+html[data-tema="claro"] .btn-microfono:hover,
+html[data-tema="claro"] .btn-dictado:hover {
+  background: #d99d00;
+  color: #171717;
+  border-color: #8f6700;
+}
+
+html[data-tema="claro"] .btn-voz:focus-visible,
+html[data-tema="claro"] .btn-microfono:focus-visible,
+html[data-tema="claro"] .btn-dictado:focus-visible {
+  outline: 3px solid rgba(168, 121, 0, 0.25);
+  outline-offset: 3px;
+}
+/* BOTÓN ANTERIOR EN MODO CLARO */
+html[data-tema="claro"] .btn-anterior,
+html[data-tema="claro"] .btn-prev,
+html[data-tema="claro"] .btn-outline-secondary {
+  background: #fff8e7;
+  color: #765300;
+  border: 2px solid #a87900;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] .btn-anterior:hover,
+html[data-tema="claro"] .btn-prev:hover,
+html[data-tema="claro"] .btn-outline-secondary:hover {
+  background: #f6e8bc;
+  color: #5e4200;
+  border-color: #8f6700;
+}
+
+html[data-tema="claro"] .btn-anterior:active,
+html[data-tema="claro"] .btn-prev:active,
+html[data-tema="claro"] .btn-outline-secondary:active {
+  background: #e9d48a !important;
+  color: #4a3400 !important;
+  border-color: #8f6700 !important;
+  box-shadow: none !important;
+}
+
+html[data-tema="claro"] .btn-anterior:focus-visible,
+html[data-tema="claro"] .btn-prev:focus-visible,
+html[data-tema="claro"] .btn-outline-secondary:focus-visible {
+  outline: 3px solid rgba(168, 121, 0, 0.25);
+  outline-offset: 3px;
+}
+/* ==========================================
+   TAREA 7 - AJUSTE VISUAL DEL MODO CLARO
+   COLORES ESPERANZA VIVA
+   ========================================== */
+
+/* 1. Amarillo institucional más vivo */
+
+html[data-tema="claro"] .btn-voz,
+html[data-tema="claro"] .yellow-border {
+  background: #ffd600;
+  color: #171717;
+  border: 1px solid #c99e00;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] .btn-voz:hover,
+html[data-tema="claro"] .yellow-border:hover {
+  background: #f5c900;
+  color: #171717;
+  border-color: #a67f00;
+}
+
+html[data-tema="claro"] .btn-voz:active,
+html[data-tema="claro"] .yellow-border:active {
+  background: #e8bd00;
+  color: #171717;
+}
+
+/* 2. Datos de las partes: verde más oscuro */
+
+html[data-tema="claro"] .completed-step,
+html[data-tema="claro"] .completed-step i,
+html[data-tema="claro"] .completed-step span {
+  color: #187443 !important;
+  font-weight: 700;
+}
+
+/* 3. Paso actual: dorado más visible */
+
+html[data-tema="claro"] .active-step,
+html[data-tema="claro"] .active-step i,
+html[data-tema="claro"] .active-step span {
+  color: #785200 !important;
+  font-weight: 700;
+}
+
+/* 4. Barra de avance más equilibrada */
+
+html[data-tema="claro"] .progress-fill {
+  background: #23975a;
+}
+
+/* 5. Botón Anterior: crema dorado */
+
+html[data-tema="claro"] #btnAnterior {
+  background: #fff4cf;
+  color: #674900;
+  border: 1px solid #b78a18;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] #btnAnterior:hover,
+html[data-tema="claro"] #btnAnterior:active {
+  background: #f7e5aa;
+  color: #4d3700;
+  border-color: #98700c;
+}
+
+/* 6. Controles superiores ligeramente más destacados */
+
+html[data-tema="claro"] .btn-tema,
+html[data-tema="claro"] .btn-sonido {
+  background: #fff0bf;
+  color: #674900;
+  border: 1px solid #b78a18;
+}
+
+html[data-tema="claro"] .btn-tema:hover,
+html[data-tema="claro"] .btn-sonido:hover {
+  background: #ffe49a;
+}
+
+/* 7. Conservar el verde de confirmación de la Tarea 10 */
+
+html[data-tema="claro"] #btnSiguiente.confirmacion-exitosa,
+html[data-tema="claro"] #btnSiguiente.confirmacion-exitosa:disabled {
+  background: #166534;
+  color: #ffffff;
+  border-color: #166534;
+}
+/* ==========================================
+   TAREA 2 - BUSCADOR DE SUBMATERIAS
+   ========================================== */
+
+#contenedorBuscarSubmateria[hidden] {
+  display: none !important;
+}
+
+#contenedorBuscarSubmateria {
+  max-width: 520px;
+}
+
+#contenedorBuscarSubmateria .input-group {
+  flex-wrap: nowrap;
+}
+
+#contenedorBuscarSubmateria .input-group-text {
+  background: #242424;
+  color: #ffc107;
+  border: 1px solid #ffc107;
+}
+
+#buscarSubmateria {
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+}
+
+#resultadoSubmaterias {
+  display: block;
+  margin-top: 8px;
+}
+
+/* Evitar listas excesivamente largas */
+
+.dropdown-viva {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.dropdown-viva [hidden] {
+  display: none !important;
+}
+
+/* MODO CLARO */
+
+html[data-tema="claro"]
+#contenedorBuscarSubmateria .input-group-text {
+  background: #fff4cf;
+  color: #765300;
+  border-color: #aa842d;
+}
+
+html[data-tema="claro"] #buscarSubmateria {
+  background: #ffffff;
+  color: #252525;
+  border-color: #aa842d;
+}
+
+/* PANTALLAS PEQUEÑAS */
+
+@media (max-width: 768px) {
+  #contenedorBuscarSubmateria {
+    width: 100%;
+  }
+
+  .dropdown-viva {
+    max-height: 220px;
+  }
+}
+/* TAREA 2 - MENSAJES DEL BUSCADOR */
+
+#resultadoSubmaterias {
+  display: block;
+  margin-top: 8px;
+  min-height: 20px;
+  font-size: 0.85rem;
+}
+
+.dropdown-viva[hidden],
+.dropdown-viva [hidden] {
+  display: none !important;
+}
+/* ==========================================
+   TAREA 2 - AVISOS DEL BUSCADOR
+   ========================================== */
+
+#resultadoSubmaterias {
+  display: block;
+  margin-top: 10px;
+  min-height: 20px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* Coincidencias encontradas */
+
+#resultadoSubmaterias[data-estado="exito"] {
+  color: #4ade80 !important;
+  font-weight: 600;
+}
+
+/* No existe en ninguna materia */
+
+#resultadoSubmaterias[data-estado="error"] {
+  color: #ffb4b4 !important;
+  background: rgba(220, 38, 38, 0.14);
+  border: 1px solid #ef4444;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-weight: 600;
+  animation: aparecerAviso 0.3s ease;
+}
+
+/* Encontrado en otra materia */
+
+#resultadoSubmaterias[data-estado="sugerencia"] {
+  color: #ffe7a0 !important;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid #f59e0b;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-weight: 600;
+  animation: aparecerAviso 0.3s ease;
+}
+
+@keyframes aparecerAviso {
+  from {
+    opacity: 0.5;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* MODO CLARO */
+
+html[data-tema="claro"]
+#resultadoSubmaterias[data-estado="exito"] {
+  color: #166534 !important;
+}
+
+html[data-tema="claro"]
+#resultadoSubmaterias[data-estado="error"] {
+  color: #991b1b !important;
+  background: #fff1f2;
+  border-color: #dc2626;
+}
+
+html[data-tema="claro"]
+#resultadoSubmaterias[data-estado="sugerencia"] {
+  color: #765300 !important;
+  background: #fff4cf;
+  border-color: #b78a18;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #resultadoSubmaterias {
+    animation: none !important;
+  }
+}
+/* TAREA 8 - SUBMATERIAS VISIBLES DENTRO DEL FORMULARIO */
+
+#submenuFamilia,
+#submenuCivil,
+#submenuEstado {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: 240px;
+
+  overflow-y: auto;
+  margin: 10px 0 0;
+  padding: 0;
+
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+}
+
+#submenuFamilia li,
+#submenuCivil li,
+#submenuEstado li {
+  padding: 12px 16px;
+}
+
+/* Indicador visual de opción enfocada */
+
+#submenuFamilia li:focus,
+#submenuCivil li:focus,
+#submenuEstado li:focus {
+  outline: 2px solid #4ade80;
+  outline-offset: -2px;
+  background: #333333;
+  color: #ffffff;
+}
+
+/* Modo claro */
+
+html[data-tema="claro"] #submenuFamilia li:focus,
+html[data-tema="claro"] #submenuCivil li:focus,
+html[data-tema="claro"] #submenuEstado li:focus {
+  background: #fff4cf;
+  color: #252525;
+}
+/* ==========================================
+   TAREA 2 - ORGANIZACIÓN VISUAL DE MATERIAS
+   ESPERANZA VIVA
+   ========================================== */
+
+/* Distribución principal */
+.materias-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  row-gap: 12px;
+  align-items: end;
+}
+
+/* Etiqueta de materia */
+.materias-panel > #etiquetaMateria {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin-bottom: -6px;
+}
+
+/* Selector de materia */
+.materias-panel > #selectorMateria {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+}
+
+/* Evitar que nombres largos desborden */
+.materias-panel #textoMateria {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: block;
+  padding-right: 12px;
+}
+
+/* Botón Dictar materia al lado del selector */
+.materias-panel > div:has(> #btnVozMateria) {
+  grid-column: 2;
+  grid-row: 2;
+  margin: 0 !important;
+  align-self: stretch;
+}
+
+.materias-panel #btnVozMateria {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  height: 100%;
+  white-space: nowrap;
+  margin: 0;
+}
+
+/* Menú de las tres materias principales */
+.materias-panel > #menuMateria {
+  grid-column: 1 / -1;
+  grid-row: 3;
+
+  position: relative;
+  top: auto;
+  left: auto;
+
+  width: 100%;
+  max-width: 100%;
+
+  margin: 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+/* Buscador, inmediatamente antes de las submaterias */
+.materias-panel > #contenedorBuscarSubmateria {
+  grid-column: 1 / -1;
+  grid-row: 4;
+
+  width: 100%;
+  max-width: none;
+  margin: 8px 0 0 !important;
+}
+
+/* Lista de submaterias debajo del buscador */
+.materias-panel > #submenuFamilia,
+.materias-panel > #submenuCivil,
+.materias-panel > #submenuEstado {
+  grid-column: 1 / -1;
+  grid-row: 5;
+
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: 240px;
+
+  margin: 0 !important;
+  overflow-y: auto;
+}
+
+/* Bordes más suaves en las opciones */
+.materias-panel .dropdown-viva li {
+  border-bottom: 1px solid #393939;
+  padding: 12px 16px;
+}
+
+.materias-panel .dropdown-viva li:last-child {
+  border-bottom: none;
+}
+
+/* Diseño adaptable a celulares */
+@media (max-width: 768px) {
+
+  .materias-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .materias-panel > #etiquetaMateria {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .materias-panel > #selectorMateria {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .materias-panel > div:has(> #btnVozMateria) {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .materias-panel #btnVozMateria {
+    width: 100%;
+  }
+
+  .materias-panel > #menuMateria {
+    grid-column: 1;
+    grid-row: 4;
+  }
+
+  .materias-panel > #contenedorBuscarSubmateria {
+    grid-column: 1;
+    grid-row: 5;
+  }
+
+  .materias-panel > #submenuFamilia,
+  .materias-panel > #submenuCivil,
+  .materias-panel > #submenuEstado {
+    grid-column: 1;
+    grid-row: 6;
+    max-height: 220px;
+  }
+}
+
+/* Evitar efectos de movimiento innecesarios */
+@media (prefers-reduced-motion: reduce) {
+  .materias-panel * {
+    scroll-behavior: auto;
+  }
+}
+
+</style>
+
+
+<script>
+  import { iniciarConexionGlobal } from '../utils/conexion-global.js';
+
+  iniciarConexionGlobal();
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+RESUMEN DE VALIDACIÓN DE ENTREGA P6 + ESPERANZA VIVA G10
+Fecha del documento: 13/12/2026
+
+PRUEBAS NUEVAS EJECUTADAS EN ESTE ENTORNO AISLADO
+- node --test tests/*.test.js (parche final G10): 16/16 aprobadas.
+- Nodo de pruebas: Node.js v22.16.0; el usuario tiene Node.js 24.24.0 en Ubuntu.
+- El test HTTP de laboratorio genera claves Ed25519 efímeras y no utiliza el núcleo C de la VM.
+- `node --check` para JS modificado; `bash -n` para scripts: correctos.
+- PDF ficticio incluido para ejecutar tests del parche incluso fuera de Esperanza Viva.
+
+EVIDENCIA PREVIA APORTADA DESDE UBUNTU POR EL EQUIPO
+- API P6 y firmad: activos con systemd --user.
+- P6: 20/20 tests automatizados de API y aislamiento.
+- G10: 9/9 pruebas HTTPS sobre PDF, DOCX, XLSX (subconjunto G10 de pruebas anteriores).
+- G10: Node.js recuperó el PDF ficticio y completó firma, verificación original y rechazo alterado (3/3).
+- Astro/Express/MySQL de G10 ejecutados y expediente ficticio accesible.
+
+NO VERIFICADO POR ESTE ENTORNO
+- Instalación del nuevo parche y migración firmas_p6 en el Ubuntu real del usuario.
+- Botones del Director, persistencia MySQL real y prueba Express -> P6 después del parche.
+- Latencia, CPU/RAM y SIGKILL del despliegue final.
+- Publicación del último commit y el ZIP completo desde la VM.
+
+DOCUMENTACIÓN
+- Informe técnico de 8 páginas, exclusivamente G10.
+- Presentación ejecutiva de 11 diapositivas, exclusivamente G10.
+- Los placeholders de carátula y las métricas faltantes deben completarse con datos reales.
+
+NOTA: No hubo conexión remota a la VM del usuario durante estas pruebas.

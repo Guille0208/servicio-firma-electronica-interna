@@ -1,0 +1,4564 @@
+---
+export const prerender = false;
+import ModalSistema from '../components/ModalSistema.astro';
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+
+<script is:inline>
+  try {
+    document.documentElement.dataset.tema =
+      localStorage.getItem("evTema") === "claro"
+        ? "claro"
+        : "oscuro";
+  } catch {
+    document.documentElement.dataset.tema = "oscuro";
+  }
+</script>
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+<title data-i18n="documentosTituloPagina">
+  Documentos Adjuntos - Esperanza Viva
+</title>
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+</head>
+
+<body>
+
+<div class="wireframe-container">
+
+  <!-- HEADER -->
+  <header class="p-3 d-flex align-items-center">
+
+    <button
+      id="btnVolver"
+      class="btn-volver me-3"
+      type="button"
+    >
+      <span>&#8617;</span>
+      <span data-i18n="volver">Volver</span>
+    </button>
+
+    <div class="logo-text">
+
+<div class="m-0 text-warning fw-bold fs-5">
+  Esperanza Viva
+</div>
+
+<small
+  class="text-white d-block"
+  data-i18n="centro"
+>
+  Centro de Conciliación
+</small>
+
+    </div>
+
+<!-- TAREA 7: CONTROLES DE APARIENCIA E IDIOMA -->
+<div class="ms-auto d-flex align-items-center gap-3 controles-header">
+
+  <button
+    id="btnAlternarTema"
+    type="button"
+    class="btn-tema"
+    aria-pressed="false"
+  >
+    <i class="bi bi-sun-fill" aria-hidden="true"></i>
+    <span>Activar modo claro</span>
+  </button>
+
+  <!-- SELECTOR DE IDIOMA -->
+<select
+  id="selectorIdioma"
+  class="form-select form-select-sm bg-dark text-warning border-warning"
+  aria-label="Seleccionar idioma"
+  data-i18n-aria-label="documentosSeleccionarIdioma"
+>
+    <option value="es">Español</option>
+    <option value="qu">Quechua Chanka</option>
+  </select>
+</div>
+
+  </header>
+
+  <main class="container mt-3" id="contenidoPrincipal">
+
+    <!-- PASOS -->
+    <div
+      class="d-flex justify-content-between step-labels"
+    >
+
+      
+<span class="completed-step">
+  <i class="bi bi-check-circle-fill"></i>
+  <span data-i18n="pasoPartes">Partes</span>
+</span>
+
+
+      
+<span class="completed-step">
+  <i class="bi bi-check-circle-fill"></i>
+  <span data-i18n="pasoConflicto">Conflicto</span>
+</span>
+
+
+      
+<span class="active-step">
+  <i class="bi bi-upload"></i>
+  <span data-i18n="pasoDocumentos">Documentos</span>
+</span>
+
+
+    </div>
+
+
+    <div class="progress-bar-custom mt-2">
+
+      <div
+        class="progress-fill"
+        style="width:100%;"
+      ></div>
+
+    </div>
+
+
+    <!-- CARD -->
+    <div class="custom-card mt-5 p-4">
+
+      
+<h1 class="text-warning mb-1 fs-6" data-i18n="tituloDocumentos">
+  Documentos adjuntos
+</h1>
+
+
+     
+<p
+  class="text-secondary-custom small mb-4"
+  data-i18n="indicacionDocumentos"
+>
+  Carga los documentos requeridos para tu solicitud
+</p>
+
+
+      
+
+
+      <!-- =================================== -->
+      <!-- DNI -->
+      <!-- =================================== -->
+
+      <div class="mb-4">
+
+        
+<label for="archivoDni" class="label-yellow" data-i18n="dniObligatorio">
+  DNI del Solicitante (obligatorio)
+</label>
+
+
+        
+<div class="archivo-traducible">
+<input
+  id="archivoDni"
+  type="file"
+  class="input-file-dark archivo-original"
+  accept=".pdf,.jpg,.jpeg,.png"
+ aria-label="Adjuntar DNI del solicitante"
+data-i18n-aria-label="documentosAriaDni"
+  aria-invalid="false"
+/>
+
+  <div class="archivo-visual" aria-hidden="true">
+    <span class="archivo-boton" data-i18n="seleccionarArchivo">
+      Seleccionar archivo
+    </span>
+
+    <span
+      id="nombreArchivoDni"
+      class="archivo-nombre"
+      data-i18n="ningunArchivo"
+    >
+      Ningún archivo seleccionado
+    </span>
+  </div>
+</div>
+
+
+
+<div
+  id="errorDni"
+  class="error-campo"
+  role="alert"
+  aria-atomic="true"
+  style="display:none;"
+>
+  <i class="bi bi-exclamation-circle-fill"></i>
+  <span data-i18n="errorDniAdjunto">
+    Debe adjuntar el DNI del solicitante.
+  </span>
+</div>
+
+
+      </div>
+
+
+      <!-- =================================== -->
+      <!-- PRUEBAS -->
+      <!-- =================================== -->
+
+      <div class="mb-4">
+
+        
+<label for="archivoPruebas" class="label-yellow" data-i18n="pruebasOpcionales">
+  Pruebas Sustentatorias (opcional)
+</label>
+
+
+        
+<div class="archivo-traducible">
+  <input
+    id="archivoPruebas"
+    type="file"
+    class="input-file-dark archivo-original"
+    accept=".pdf,.jpg,.jpeg,.png"
+    aria-label="Adjuntar pruebas sustentatorias"
+data-i18n-aria-label="documentosAriaPruebas"
+  />
+
+  <div class="archivo-visual" aria-hidden="true">
+    <span class="archivo-boton" data-i18n="seleccionarArchivo">
+      Seleccionar archivo
+    </span>
+
+    <span
+      id="nombreArchivoPruebas"
+      class="archivo-nombre"
+      data-i18n="ningunArchivo"
+    >
+      Ningún archivo seleccionado
+    </span>
+  </div>
+</div>
+
+
+      </div>
+
+
+      <!-- =================================== -->
+      <!-- MODALIDAD -->
+      <!-- =================================== -->
+
+      <div class="mb-4 position-relative">
+
+        
+<span
+  id="etiquetaModalidad"
+  class="label-yellow"
+  data-i18n="elegirModalidad"
+>
+  Elija modalidad:
+</span>
+
+
+
+      
+<button
+  id="selectorModalidad"
+  type="button"
+  class="select-box-viva"
+  aria-haspopup="listbox"
+  aria-expanded="false"
+  aria-controls="menuModalidad"
+  aria-labelledby="etiquetaModalidad textoModalidad"
+>
+  <span id="textoModalidad">
+    Presencial
+  </span>
+
+  <i
+    class="bi bi-chevron-down text-warning"
+    aria-hidden="true"
+  ></i>
+</button>
+
+
+
+<ul
+  id="menuModalidad"
+  class="dropdown-viva"
+  role="listbox"
+  aria-label="Modalidad de atención"
+  data-i18n-aria-label="documentosAriaModalidad"
+  style="display:none;"
+>
+
+          
+
+<li
+  data-modalidad="Presencial"
+  role="option"
+  tabindex="-1"
+  aria-selected="true"
+>
+  <i class="bi bi-person-workspace me-2" aria-hidden="true"></i>
+  <span data-i18n="modalidadPresencial">
+    Presencial
+  </span>
+</li>
+
+<li
+  data-modalidad="Virtual"
+  role="option"
+  tabindex="-1"
+  aria-selected="false"
+>
+  <i class="bi bi-laptop me-2" aria-hidden="true"></i>
+  <span data-i18n="modalidadVirtual">
+    Virtual
+  </span>
+</li>
+
+
+
+        </ul>
+
+      </div>
+
+
+      <hr class="border-secondary my-4">
+
+
+      <!-- =================================== -->
+      <!-- SOLICITUD FIRMADA -->
+      <!-- =================================== -->
+
+      <div class="mb-4">
+
+        
+<label for="archivoFirma" class="label-yellow" data-i18n="solicitudFirmada">
+  Solicitud Firmada (obligatorio)
+</label>
+
+
+
+        <div
+          class="instruction-box p-3 mb-2"
+        >
+
+         
+
+<p class="small m-0">
+  <strong
+    class="d-block mb-2"
+    data-i18n="instruccionesFirma"
+  >
+    Instrucciones:
+  </strong>
+
+  <span class="d-block mb-2" data-i18n="pasoFirma1">
+    1. Haz clic en el botón amarillo para descargar tu solicitud con tus datos ya llenos.
+  </span>
+
+  <span class="d-block mb-2" data-i18n="pasoFirma2">
+    2. Fírmala físicamente o digitalmente.
+  </span>
+
+  <span class="d-block" data-i18n="pasoFirma3">
+    3. Escanéala y súbela en el recuadro de abajo.
+  </span>
+</p>
+
+
+
+        </div>
+
+
+        <div class="row">
+
+          <div class="col-md-6 mb-2">
+
+            <button
+              id="btnPdf"
+              class="btn btn-warning w-100 fw-bold py-2"
+              type="button"
+            >
+
+              <i
+                class="bi bi-file-earmark-pdf-fill"
+              ></i>
+
+             
+<span data-i18n="descargarPdf">DESCARGAR PDF</span>
+
+
+            </button>
+
+          </div>
+
+
+          <div class="col-md-6 mb-2">
+
+            <button
+              id="btnWord"
+              class="btn btn-outline-warning w-100 fw-bold py-2"
+              type="button"
+            >
+
+              <i
+                class="bi bi-file-earmark-word-fill"
+              ></i>
+
+              
+<span data-i18n="descargarWord">DESCARGAR WORD</span>
+
+
+            </button>
+
+          </div>
+
+        </div>
+
+
+        
+<div class="archivo-traducible">
+<input
+  id="archivoFirma"
+  type="file"
+  class="input-file-dark archivo-original"
+  accept=".pdf,.jpg,.jpeg,.png"
+  aria-label="Adjuntar solicitud firmada"
+data-i18n-aria-label="documentosAriaFirma"
+  aria-invalid="false"
+/>
+  <div class="archivo-visual" aria-hidden="true">
+    <span class="archivo-boton" data-i18n="seleccionarArchivo">
+      Seleccionar archivo
+    </span>
+
+    <span
+      id="nombreArchivoFirma"
+      class="archivo-nombre"
+      data-i18n="ningunArchivo"
+    >
+      Ningún archivo seleccionado
+    </span>
+  </div>
+</div>
+
+
+
+<div
+  id="errorFirma"
+  class="error-campo"
+  role="alert"
+  aria-atomic="true"
+  style="display:none;"
+>
+  <i class="bi bi-exclamation-circle-fill"></i>
+  <span data-i18n="errorSolicitudFirmada">
+    Debe adjuntar la solicitud firmada.
+  </span>
+</div>
+
+
+
+       
+<small
+  class="text-secondary-custom"
+  data-i18n="indicacionArchivoFirmado"
+>
+  Sube aquí el PDF o imagen de tu solicitud ya firmada.
+</small>
+
+
+      </div>
+
+<!-- TAREA 10 - ESTADOS ACCESIBLES DEL REGISTRO -->
+<div
+  id="estadoEnvio"
+  class="estado-envio"
+  role="status"
+  aria-live="polite"
+  aria-atomic="true"
+  hidden
+></div>
+
+<div
+  id="errorEnvio"
+  class="error-envio"
+  role="alert"
+  aria-atomic="true"
+  hidden
+></div>
+
+
+      <!-- =================================== -->
+      <!-- BOTONES -->
+      <!-- =================================== -->
+
+      <div
+        class="d-flex justify-content-between mt-5 pb-5"
+      >
+
+        <button
+          id="btnAnterior"
+          class="btn-action"
+          type="button"
+        >
+          
+<span data-i18n="anterior">Anterior</span>
+
+        </button>
+
+
+        <button
+          id="btnEnviar"
+          class="btn-enviar-final"
+          type="button"
+        >
+
+          <i class="bi bi-check-lg"></i>
+          
+<span data-i18n="enviarSolicitud">Enviar solicitud</span>
+
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
+
+<script>
+// @ts-nocheck
+
+import jsPDF from 'jspdf';
+import { obtenerApiUrl } from '../utils/api.js';
+
+const API = obtenerApiUrl();
+
+const STORAGE_KEY =
+  'datosSolicitud';
+// ==========================================
+// ACTIVIDAD 24: CONTROL DE CONEXIÓN
+// ==========================================
+
+const BORRADOR_KEY = "evBorradorRegistroSolicitud";
+
+let envioEnCurso = false;
+
+// ACTIVIDAD 25: identificar cada intento de registro.
+const CLAVE_ENVIO_KEY = 'evClaveIdempotenciaSolicitud';
+
+function obtenerClaveEnvio() {
+  let clave = sessionStorage.getItem(CLAVE_ENVIO_KEY);
+
+  if (!clave) {
+    clave = crypto.randomUUID();
+    sessionStorage.setItem(CLAVE_ENVIO_KEY, clave);
+  }
+
+  return clave;
+}
+
+// ACTIVIDAD 24: ESTADOS DE CONEXIÓN
+
+let conexionServidorDisponible = false;
+let verificacionConexionId = 0;
+let temporizadorAvisoConexion = null;
+
+function mostrarAvisoConexion(tipo, mensaje) {
+  const aviso = document.getElementById("avisoSinConexion");
+  const icono = document.getElementById("iconoEstadoConexion");
+  const texto = document.getElementById("textoEstadoConexion");
+
+  if (!aviso || !icono || !texto) return;
+
+  clearTimeout(temporizadorAvisoConexion);
+
+  aviso.hidden = false;
+  aviso.dataset.conexion = tipo;
+  texto.textContent = mensaje;
+
+  icono.className =
+    tipo === "restablecida"
+      ? "bi bi-wifi"
+      : tipo === "reconectando"
+        ? "bi bi-arrow-repeat"
+        : "bi bi-wifi-off";
+
+  if (tipo === "restablecida") {
+    temporizadorAvisoConexion = setTimeout(() => {
+      aviso.hidden = true;
+    }, 4000);
+  }
+}
+
+function actualizarBotonEnvioConexion() {
+  const boton = document.getElementById("btnEnviar");
+
+  if (boton && !envioEnCurso) {
+    boton.disabled =
+      !navigator.onLine || !conexionServidorDisponible;
+  }
+}
+
+async function actualizarConexionDocumentos() {
+  const verificacionActual = ++verificacionConexionId;
+
+  clearTimeout(temporizadorAvisoConexion);
+
+  if (!navigator.onLine) {
+    conexionServidorDisponible = false;
+
+    mostrarAvisoConexion(
+      "sin-conexion",
+      "Sin conexión a internet. Tus datos siguen conservados."
+    );
+
+    actualizarBotonEnvioConexion();
+    return;
+  }
+
+  conexionServidorDisponible = false;
+  actualizarBotonEnvioConexion();
+
+  mostrarAvisoConexion(
+    "reconectando",
+    "Reconectando... Verificando el servidor de Esperanza Viva."
+  );
+
+  const controlador = new AbortController();
+  const limite = setTimeout(() => controlador.abort(), 10000);
+
+  try {
+    const respuesta = await fetch(`${API}/health`, {
+      method: "GET",
+      cache: "no-store",
+      signal: controlador.signal
+    });
+
+    if (!respuesta.ok) {
+      throw new Error("Servidor no disponible");
+    }
+
+    if (verificacionActual !== verificacionConexionId) {
+      return;
+    }
+
+    conexionServidorDisponible = true;
+
+    mostrarAvisoConexion(
+      "restablecida",
+      "Conexión restablecida. Ya puedes continuar."
+    );
+
+  } catch (error) {
+    if (verificacionActual !== verificacionConexionId) {
+      return;
+    }
+
+    conexionServidorDisponible = false;
+
+    mostrarAvisoConexion(
+      "sin-conexion",
+      navigator.onLine
+        ? "No se pudo conectar con el servidor. Vuelve a intentarlo cuando se restablezca el servicio."
+        : "Sin conexión a internet. Tus datos siguen conservados."
+    );
+
+  } finally {
+    clearTimeout(limite);
+
+    if (verificacionActual === verificacionConexionId) {
+      actualizarBotonEnvioConexion();
+    }
+  }
+}
+
+function configurarConexionDocumentos() {
+  window.addEventListener(
+    "offline",
+    actualizarConexionDocumentos
+  );
+
+  window.addEventListener(
+    "online",
+    actualizarConexionDocumentos
+  );
+
+  actualizarConexionDocumentos();
+}
+
+let modalidadSeleccionada =
+  'Presencial';
+
+// ==========================================
+// RETROALIMENTACIÓN MULTIMODAL
+// ==========================================
+
+let audioContext =
+  null;
+
+let sonidoActivado =
+  localStorage.getItem("evSonidoHabilitado") !== "false";
+
+let intervaloProgreso =
+  null;
+
+
+function obtenerAudioContext() {
+
+  if (!audioContext) {
+
+    audioContext =
+      new (
+        window.AudioContext ||
+        window.webkitAudioContext
+      )();
+
+  }
+
+  return audioContext;
+
+}
+
+
+function vibrar(
+  patron
+) {
+
+  if (
+    'vibrate' in navigator
+  ) {
+
+    navigator.vibrate(
+      patron
+    );
+
+  }
+
+}
+
+
+function crearTono(
+  frecuenciaInicio,
+  frecuenciaFin,
+  duracion,
+  volumen = 0.12,
+  tipo = 'sine'
+) {
+
+  if (
+    !sonidoActivado
+  ) {
+
+    return;
+
+  }
+
+
+  const ctx =
+    obtenerAudioContext();
+
+
+  const oscillator =
+    ctx.createOscillator();
+
+
+  const gain =
+    ctx.createGain();
+
+
+  oscillator.type =
+    tipo;
+
+
+  oscillator.frequency.setValueAtTime(
+    frecuenciaInicio,
+    ctx.currentTime
+  );
+
+
+  oscillator.frequency.exponentialRampToValueAtTime(
+    frecuenciaFin,
+    ctx.currentTime + duracion
+  );
+
+
+  gain.gain.setValueAtTime(
+    volumen,
+    ctx.currentTime
+  );
+
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    ctx.currentTime + duracion
+  );
+
+
+  oscillator.connect(
+    gain
+  );
+
+
+  gain.connect(
+    ctx.destination
+  );
+
+
+  oscillator.start();
+
+
+  oscillator.stop(
+    ctx.currentTime + duracion
+  );
+
+}
+
+// ==========================================
+// ÉXITO
+// tono ascendente
+// ==========================================
+
+function feedbackExito() {
+
+  detenerProgreso();
+
+  crearTono(
+    523,
+    523,
+    0.18,
+    0.11,
+    'sine'
+  );
+
+
+  setTimeout(
+    () => {
+
+      crearTono(
+        784,
+        784,
+        0.28,
+        0.13,
+        'sine'
+      );
+
+    },
+    170
+  );
+
+
+  vibrar(
+    100
+  );
+
+}
+
+// ==========================================
+// ERROR
+// grave / alerta
+// ==========================================
+
+function feedbackError() {
+
+  detenerProgreso();
+
+
+  crearTono(
+    330,
+    220,
+    0.20,
+    0.16,
+    'square'
+  );
+
+
+  setTimeout(
+    () => {
+
+      crearTono(
+        260,
+        190,
+        0.20,
+        0.16,
+        'square'
+      );
+
+    },
+    220
+  );
+
+
+  setTimeout(
+    () => {
+
+      crearTono(
+        210,
+        150,
+        0.30,
+        0.16,
+        'square'
+      );
+
+    },
+    440
+  );
+
+
+  vibrar(
+    [
+      180,
+      80,
+      180,
+      80,
+      250
+    ]
+  );
+
+}
+
+
+// ==========================================
+// CANCELACIÓN
+// descendente suave
+// ==========================================
+
+function feedbackCancelacion() {
+
+  detenerProgreso();
+
+
+  crearTono(
+    600,
+    350,
+    0.60,
+    0.08,
+    'sine'
+  );
+
+
+  vibrar(
+    [
+      80,
+      120,
+      80
+    ]
+  );
+
+}
+// ==========================================
+// PROGRESO
+// ticks repetitivos
+// ==========================================
+
+function iniciarProgreso() {
+
+  detenerProgreso();
+
+
+  tickProgreso();
+
+
+  intervaloProgreso =
+    setInterval(
+      tickProgreso,
+      700
+    );
+
+}
+
+
+function tickProgreso() {
+
+  crearTono(
+    440,
+    460,
+    0.06,
+    0.035,
+    'sine'
+  );
+
+
+  vibrar(
+    35
+  );
+
+}
+
+function detenerProgreso() {
+
+  if (
+    intervaloProgreso
+  ) {
+
+    clearInterval(
+      intervaloProgreso
+    );
+
+
+    intervaloProgreso =
+      null;
+
+  }
+
+}
+
+
+// ==========================================
+// INICIO
+// ==========================================
+
+document.addEventListener(
+  'DOMContentLoaded',
+  () => {
+
+    configurarEventos();
+
+    cargarModalidadGuardada();
+
+    configurarConexionDocumentos();
+
+  }
+);
+
+
+// ==========================================
+// EVENTOS
+// ==========================================
+
+function configurarEventos() {
+  // ==========================================
+  // QUITAR ERROR AL SELECCIONAR DNI
+  // ==========================================
+
+  document
+    .getElementById(
+      'archivoDni'
+    )
+    .addEventListener(
+      'change',
+      event => {
+
+        const input =
+          event.target;
+
+
+        const error =
+          document.getElementById(
+            'errorDni'
+          );
+
+
+        if (
+          input.files &&
+          input.files.length > 0
+        ) {
+
+          error.style.display =
+            'none';
+
+
+         input.classList.remove('input-error');
+
+input.setAttribute('aria-invalid', 'false');
+input.removeAttribute('aria-describedby');
+
+        }
+
+      }
+    );
+
+
+  // ==========================================
+  // QUITAR ERROR AL SELECCIONAR FIRMA
+  // ==========================================
+
+  document
+    .getElementById(
+      'archivoFirma'
+    )
+    .addEventListener(
+      'change',
+      event => {
+
+        const input =
+          event.target;
+
+
+        const error =
+          document.getElementById(
+            'errorFirma'
+          );
+
+
+        if (
+          input.files &&
+          input.files.length > 0
+        ) {
+
+          error.style.display =
+            'none';
+
+
+         input.classList.remove('input-error');
+input.setAttribute('aria-invalid', 'false');
+input.removeAttribute('aria-describedby');
+        }
+
+      }
+    );
+
+
+
+const botonModalidad =
+  document.getElementById('selectorModalidad');
+
+const menuModalidad =
+  document.getElementById('menuModalidad');
+
+botonModalidad.addEventListener('click', () => {
+  const abrir = menuModalidad.style.display === 'none';
+
+  menuModalidad.style.display = abrir ? 'block' : 'none';
+
+  botonModalidad.setAttribute(
+    'aria-expanded',
+    String(abrir)
+  );
+});
+
+
+
+  document
+    .querySelectorAll(
+      '[data-modalidad]'
+    )
+    .forEach(
+      item => {
+
+        item.addEventListener(
+          'click',
+          () => {
+
+            seleccionarModalidad(
+              item.dataset.modalidad
+            );
+
+          }
+        );
+
+      }
+    );
+
+
+// ACTIVIDAD 18: navegación accesible por teclado
+
+const opcionesModalidad = Array.from(
+  document.querySelectorAll('[data-modalidad]')
+);
+
+const selectorModalidad = document.getElementById(
+  'selectorModalidad'
+);
+
+const listaModalidad = document.getElementById(
+  'menuModalidad'
+);
+
+function cerrarModalidadAccesible() {
+  listaModalidad.style.display = 'none';
+  selectorModalidad.setAttribute('aria-expanded', 'false');
+  selectorModalidad.focus();
+}
+
+// Flechas desde el botón principal
+selectorModalidad.addEventListener('keydown', (event) => {
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+
+    listaModalidad.style.display = 'block';
+    selectorModalidad.setAttribute('aria-expanded', 'true');
+
+    const indice = event.key === 'ArrowDown'
+      ? 0
+      : opcionesModalidad.length - 1;
+
+    opcionesModalidad[indice].focus();
+  }
+
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    cerrarModalidadAccesible();
+  }
+});
+
+// Teclado dentro de las opciones
+opcionesModalidad.forEach((opcion, indice) => {
+  opcion.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+
+      const direccion = event.key === 'ArrowDown' ? 1 : -1;
+
+      const siguienteIndice =
+        (indice + direccion + opcionesModalidad.length)
+        % opcionesModalidad.length;
+
+      opcionesModalidad[siguienteIndice].focus();
+    }
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+
+      opcion.click();
+      cerrarModalidadAccesible();
+    }
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      cerrarModalidadAccesible();
+    }
+  });
+});
+
+  document
+    .getElementById(
+      'btnPdf'
+    )
+    .addEventListener(
+      'click',
+      descargarFormatoA
+    );
+
+
+  document
+    .getElementById(
+      'btnWord'
+    )
+    .addEventListener(
+      'click',
+      descargarFormatoAWord
+    );
+
+
+  document
+    .getElementById(
+      'btnEnviar'
+    )
+    .addEventListener(
+      'click',
+      finalizarRegistro
+    );
+
+
+  document
+    .getElementById(
+      'btnVolver'
+    )
+    .addEventListener(
+      'click',
+      volverDescripcion
+    );
+
+
+  document
+    .getElementById(
+      'btnAnterior'
+    )
+    .addEventListener(
+      'click',
+      volverDescripcion
+    );
+
+
+ 
+document.addEventListener('click', event => {
+
+  const contenedor = document.getElementById(
+    'selectorModalidad'
+  ).closest('.position-relative');
+
+  if (contenedor && !contenedor.contains(event.target)) {
+
+    document.getElementById(
+      'menuModalidad'
+    ).style.display = 'none';
+
+    document.getElementById(
+      'selectorModalidad'
+    ).setAttribute('aria-expanded', 'false');
+
+  }
+
+});
+
+
+}
+
+
+// ==========================================
+// MODALIDAD
+// ==========================================
+
+function mostrarModalidadTraducida() {
+  const clave =
+    modalidadSeleccionada === 'Virtual'
+      ? 'modalidadVirtual'
+      : 'modalidadPresencial';
+
+  document.getElementById('textoModalidad').textContent =
+    window.traducirEV?.(clave) ?? modalidadSeleccionada;
+}
+
+document.addEventListener(
+  'idiomaEVActualizado',
+  mostrarModalidadTraducida
+);
+
+
+function seleccionarModalidad(
+  opcion
+) {
+
+  modalidadSeleccionada =
+    opcion;
+
+document.querySelectorAll('[data-modalidad]').forEach(item => {
+  item.setAttribute(
+    'aria-selected',
+    String(item.dataset.modalidad === modalidadSeleccionada)
+  );
+});
+
+document.getElementById('selectorModalidad').setAttribute(
+  'aria-expanded',
+  'false'
+);
+
+
+  mostrarModalidadTraducida();
+
+
+  document.getElementById(
+    'menuModalidad'
+  ).style.display =
+    'none';
+
+
+  guardarModalidad();
+
+}
+
+
+function guardarModalidad() {
+
+  const datos =
+    obtenerDatos();
+
+
+  datos.modalidad =
+    modalidadSeleccionada;
+
+
+  sessionStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(
+      datos
+    )
+  );
+
+}
+
+
+function cargarModalidadGuardada() {
+
+  const datos =
+    obtenerDatos();
+
+
+ 
+modalidadSeleccionada =
+  datos.modalidad || 'Presencial';
+
+mostrarModalidadTraducida();
+
+// Sincronizar la modalidad con tecnologías de asistencia
+document.querySelectorAll('[data-modalidad]').forEach(item => {
+
+  item.setAttribute(
+    'aria-selected',
+    String(item.dataset.modalidad === modalidadSeleccionada)
+  );
+
+});
+
+document.getElementById('selectorModalidad').setAttribute(
+  'aria-expanded',
+  'false'
+);
+
+
+
+}
+
+
+// ==========================================
+// OBTENER DATOS
+// ==========================================
+
+function obtenerDatos() {
+
+  const guardados =
+    sessionStorage.getItem(
+      STORAGE_KEY
+    );
+
+
+  if (!guardados) {
+
+    return {};
+
+  }
+
+
+  try {
+
+    return JSON.parse(
+      guardados
+    );
+
+  }
+
+  catch (error) {
+
+    console.error(
+      'Error leyendo datos:',
+      error
+    );
+
+    return {};
+
+  }
+
+}
+
+
+// ==========================================
+// PDF FORMATO A
+// ==========================================
+
+function descargarFormatoA() {
+
+  const datos =
+    obtenerDatos();
+
+
+  const s =
+    datos.solicitante
+    ||
+    {};
+
+
+  const i =
+    datos.invitado
+    ||
+    {};
+
+
+  const a =
+    datos.apoderado
+    ||
+    {};
+
+
+  const doc =
+    new jsPDF();
+
+
+  // ========================================
+  // TÍTULO
+  // ========================================
+
+  doc.setFont(
+    'helvetica',
+    'bold'
+  );
+
+
+  doc.setFontSize(
+    10
+  );
+
+
+  doc.text(
+    'FORMATO A',
+    180,
+    55
+  );
+
+
+  doc.setFontSize(
+    11
+  );
+
+
+  doc.text(
+    'FORMATO TIPO DE SOLICITUD DE CONCILIACIÓN',
+    105,
+    65,
+    {
+      align:
+        'center'
+    }
+  );
+
+
+  doc.line(
+    65,
+    66,
+    145,
+    66
+  );
+
+
+  // ========================================
+  // CENTRO
+  // ========================================
+
+  doc.setFontSize(
+    9
+  );
+
+
+  doc.text(
+    'CENTRO DE CONCILIACIÓN EXTRAJUDICIAL "ESPERANZA VIVA"',
+    105,
+    70,
+    {
+      align:
+        'center'
+    }
+  );
+
+
+  doc.text(
+    'Autorizado por el Ministerio de Justicia R. D. N° 1476-2018-JUS/DGPAJ-DCMA',
+    105,
+    80,
+    {
+      align:
+        'center'
+    }
+  );
+
+
+  doc.text(
+    `Dirección y teléfono: Av. Prado Bajo N° 131, 1ra cuadra - Abancay-Apurimac - Cel: 923017144`,
+    105,
+    85,
+    {
+      align:
+        'center'
+    }
+  );
+
+
+  doc.setFontSize(
+    12
+  );
+
+
+  doc.setFont(
+    'helvetica',
+    'bold'
+  );
+
+
+  doc.text(
+    'SOLICITUD PARA CONCILIAR',
+    105,
+    95,
+    {
+      align:
+        'center'
+    }
+  );
+
+
+  doc.line(
+    75,
+    96,
+    135,
+    96
+  );
+
+
+  // ========================================
+  // DATOS GENERALES
+  // ========================================
+
+  let y =
+    110;
+
+
+  const lineHeight =
+    7;
+
+
+  doc.setFontSize(
+    10
+  );
+
+
+  doc.setFont(
+    'helvetica',
+    'bold'
+  );
+
+
+  doc.text(
+    'I.   DATOS GENERALES:',
+    20,
+    y
+  );
+
+
+  y +=
+    8;
+
+
+  doc.setFont(
+    'helvetica',
+    'normal'
+  );
+
+
+  doc.text(
+    `1.   Fecha: ${new Date().toLocaleDateString('es-PE')}`,
+    20,
+    y
+  );
+
+  y +=
+    lineHeight;
+
+
+  doc.text(
+    `2.   Nombre o razón social del (los) solicitante(s): ${s.nombres || '---'} ${s.apellidos || ''}`,
+    20,
+    y
+  );
+
+  y +=
+    lineHeight;
+
+
+  doc.text(
+    `3.   Documento de identidad o RUC del (los) solicitante(s): ${s.dni || '---'}`,
+    20,
+    y
+  );
+
+  y +=
+    lineHeight;
+
+
+  doc.text(
+    `4.   Domicilio del (los) solicitante(s): ${s.domicilio || '---'}`,
+    20,
+    y
+  );
+
+  y +=
+    lineHeight;
+
+
+  doc.text(
+    `5.   Nombre del apoderado o representante: ${
+      a.nombres
+        ? `${a.nombres} ${a.apellidos || ''}`
+        : '----------------'
+    }`,
+    20,
+    y
+  );
+
+  y +=
+    lineHeight;
+
+
+  doc.text(
+    `6.   Domicilio del apoderado o representante: ${a.domicilio || '----------------'}`,
+    20,
+    y
+  );
+
+  y +=
+    lineHeight;
+
+
+  doc.text(
+    `7.   Nombre o razón social del (los) invitado(s): ${i.nombres || '---'} ${i.apellidos || ''}`,
+    20,
+    y
+  );
+
+  y +=
+    lineHeight;
+
+
+  doc.text(
+    `8.   Domicilio del (los) invitado(s): ${i.domicilio || '---'}`,
+    20,
+    y
+  );
+
+
+  // ========================================
+  // HECHOS
+  // ========================================
+
+  y +=
+    10;
+
+
+  doc.setFont(
+    'helvetica',
+    'bold'
+  );
+
+
+  doc.text(
+    'II.  HECHOS QUE DIERON LUGAR AL CONFLICTO:',
+    20,
+    y
+  );
+
+
+  y +=
+    8;
+
+
+  doc.setFont(
+    'helvetica',
+    'normal'
+  );
+
+
+  const hechos =
+    doc.splitTextToSize(
+      datos.hechos
+      ||
+      'Sin hechos descritos.',
+      170
+    );
+
+
+  doc.text(
+    hechos,
+    20,
+    y
+  );
+
+
+  y +=
+    hechos.length * 5
+    +
+    5;
+
+
+  // ========================================
+  // ALIMENTOS
+  // ========================================
+
+  doc.setFont(
+    'helvetica',
+    'bold'
+  );
+
+
+  doc.text(
+    'III. OTRAS PERSONAS CON DERECHO ALIMENTARIO:',
+    20,
+    y
+  );
+
+
+  y +=
+    8;
+
+
+  doc.setFont(
+    'helvetica',
+    'normal'
+  );
+
+
+  const alimentos =
+    doc.splitTextToSize(
+      datos.otrasPersonasAlimentario
+      ||
+      '----------------',
+      170
+    );
+
+
+  doc.text(
+    alimentos,
+    20,
+    y
+  );
+
+
+  y +=
+    alimentos.length * 5
+    +
+    5;
+
+
+  // ========================================
+  // PRETENSIÓN
+  // ========================================
+
+  doc.setFont(
+    'helvetica',
+    'bold'
+  );
+
+
+  doc.text(
+    'IV.  PRETENSIÓN:',
+    20,
+    y
+  );
+
+
+  y +=
+    8;
+
+
+  doc.setFont(
+    'helvetica',
+    'normal'
+  );
+
+
+  const pretension =
+    doc.splitTextToSize(
+      datos.pretension
+      ||
+      '----------------',
+      170
+    );
+
+
+  doc.text(
+    pretension,
+    20,
+    y
+  );
+
+
+  y +=
+    pretension.length * 5
+    +
+    15;
+
+
+  // ========================================
+  // FIRMA
+  // ========================================
+
+  if (
+    y > 250
+  ) {
+
+    doc.addPage();
+
+    y =
+      20;
+
+  }
+
+
+  doc.setFont(
+    'helvetica',
+    'bold'
+  );
+
+
+  doc.text(
+    'V.   FIRMA DEL SOLICITANTE o HUELLA DIGITAL SEGÚN EL CASO',
+    20,
+    y
+  );
+
+
+  y +=
+    25;
+
+
+  doc.line(
+    20,
+    y,
+    90,
+    y
+  );
+
+
+  y +=
+    5;
+
+
+  doc.setFont(
+    'helvetica',
+    'normal'
+  );
+
+
+  doc.text(
+    'Nombre y documento de Identidad',
+    20,
+    y
+  );
+
+
+  // ========================================
+  // DOCUMENTOS
+  // ========================================
+
+  y +=
+    15;
+
+
+  doc.setFont(
+    'helvetica',
+    'bold'
+  );
+
+
+  doc.text(
+    'VI.  DOCUMENTOS QUE ADJUNTO:',
+    20,
+    y
+  );
+
+
+  y +=
+    8;
+
+
+  doc.setFont(
+    'helvetica',
+    'normal'
+  );
+
+
+  doc.text(
+    '1.       Copia de D.N.I.',
+    20,
+    y
+  );
+
+  y +=
+    6;
+
+
+  doc.text(
+    '2.       __________________________________________________',
+    20,
+    y
+  );
+
+  y +=
+    6;
+
+
+  doc.text(
+    '3.       __________________________________________________',
+    20,
+    y
+  );
+
+
+  doc.save(
+    `Formato_A_${s.dni || 'solicitud'}.pdf`
+  );
+
+}
+
+
+// ==========================================
+// WORD FORMATO A
+// ==========================================
+
+function descargarFormatoAWord() {
+
+  const datos =
+    obtenerDatos();
+
+
+  const s =
+    datos.solicitante
+    ||
+    {};
+
+
+  const i =
+    datos.invitado
+    ||
+    {};
+
+
+  const a =
+    datos.apoderado
+    ||
+    {};
+
+
+  const htmlContent =
+    `
+    <html
+      xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40"
+    >
+
+    <head>
+
+      <meta charset="utf-8">
+
+      <title>
+        Formato A
+      </title>
+
+      <style>
+
+        body {
+          font-family:
+            'Times New Roman',
+            serif;
+          font-size:
+            11pt;
+        }
+
+        .center {
+          text-align:center;
+        }
+
+        .strong {
+          font-weight:bold;
+        }
+
+        .section-title {
+          font-weight:bold;
+          margin-top:15px;
+          margin-bottom:5px;
+        }
+
+        ul {
+          list-style-type:none;
+          padding:0;
+        }
+
+        li {
+          margin-bottom:5px;
+        }
+
+      </style>
+
+    </head>
+
+    <body>
+
+      <div
+        style="
+          text-align:right;
+          font-weight:bold;
+          font-family:Arial,sans-serif;
+          font-size:10pt;
+        "
+      >
+        FORMATO A
+      </div>
+
+
+      <div
+        class="center strong"
+        style="
+          font-family:Arial,sans-serif;
+          font-size:11pt;
+          text-decoration:underline;
+        "
+      >
+        FORMATO TIPO DE SOLICITUD DE CONCILIACIÓN
+      </div>
+
+
+      <div
+        class="center"
+        style="
+          font-size:10pt;
+          margin-top:10px;
+        "
+      >
+        CENTRO DE CONCILIACIÓN EXTRAJUDICIAL "ESPERANZA VIVA"
+        <br>
+
+        Autorizado Ministerio de Justicia
+        R. D. N° 1476-2018-JUS/DGPAJ-DCMA
+        <br>
+
+        Dirección y teléfono:
+        Av. Prado Bajo N° 131,
+        1ra cuadra -
+        Abancay-Apurimac -
+        Cel: 923017144
+      </div>
+
+
+      <div
+        class="center strong"
+        style="
+          font-size:12pt;
+          margin-top:15px;
+        "
+      >
+        SOLICITUD PARA CONCILIAR
+      </div>
+
+
+      <div class="center">
+        ______________________________
+      </div>
+
+
+      <div class="section-title">
+        I. DATOS GENERALES:
+      </div>
+
+
+      <ul>
+
+        <li>
+          1. Fecha:
+          ${new Date().toLocaleDateString('es-PE')}
+        </li>
+
+        <li>
+          2. Nombre o razón social del (los) solicitante(s):
+          ${s.nombres || '---'}
+          ${s.apellidos || ''}
+        </li>
+
+        <li>
+          3. Documento de identidad o RUC del (los) solicitante(s):
+          ${s.dni || '---'}
+        </li>
+
+        <li>
+          4. Domicilio del (los) solicitante(s):
+          ${s.domicilio || '---'}
+        </li>
+
+        <li>
+          5. Nombre del apoderado o representante:
+          ${
+            a.nombres
+              ? `${a.nombres} ${a.apellidos || ''}`
+              : '----------------'
+          }
+        </li>
+
+        <li>
+          6. Domicilio del apoderado o representante:
+          ${a.domicilio || '----------------'}
+        </li>
+
+        <li>
+          7. Nombre o razón social del (los) invitado(s):
+          ${i.nombres || '---'}
+          ${i.apellidos || ''}
+        </li>
+
+        <li>
+          8. Domicilio del (los) invitado(s):
+          ${i.domicilio || '---'}
+        </li>
+
+      </ul>
+
+
+      <div class="section-title">
+        II. HECHOS QUE DIERON LUGAR AL CONFLICTO:
+      </div>
+
+      <p>
+        ${datos.hechos || 'Sin hechos descritos.'}
+      </p>
+
+
+      <div class="section-title">
+        III. OTRAS PERSONAS CON DERECHO ALIMENTARIO:
+      </div>
+
+      <p>
+        ${datos.otrasPersonasAlimentario || '----------------'}
+      </p>
+
+
+      <div class="section-title">
+        IV. PRETENSIÓN:
+      </div>
+
+      <p>
+        ${datos.pretension || '----------------'}
+      </p>
+
+
+      <br><br><br>
+
+
+      <div class="section-title">
+        V. FIRMA DEL SOLICITANTE o HUELLA DIGITAL SEGÚN EL CASO
+      </div>
+
+
+      <br><br>
+
+
+      <div class="center">
+        _________________________________________________
+      </div>
+
+      <div class="center">
+        Nombre:
+        ${s.nombres || '---'}
+        ${s.apellidos || ''}
+      </div>
+
+      <div class="center">
+        DNI:
+        ${s.dni || '---'}
+      </div>
+
+
+      <div class="section-title">
+        VI. DOCUMENTOS QUE ADJUNTO:
+      </div>
+
+      <ol>
+        <li>
+          Copia de D.N.I.
+        </li>
+
+        <li>
+          _________________________________________________
+        </li>
+
+        <li>
+          _________________________________________________
+        </li>
+      </ol>
+
+    </body>
+
+    </html>
+    `;
+
+
+  const blob =
+    new Blob(
+      [
+        '\ufeff',
+        htmlContent
+      ],
+      {
+        type:
+          'application/msword'
+      }
+    );
+
+
+  const url =
+    URL.createObjectURL(
+      blob
+    );
+
+
+  const link =
+    document.createElement(
+      'a'
+    );
+
+
+  link.href =
+    url;
+
+
+  link.download =
+    `Formato_A_${s.dni || 'solicitud'}.doc`;
+
+
+  document.body.appendChild(
+    link
+  );
+
+
+  link.click();
+
+
+  document.body.removeChild(
+    link
+  );
+
+
+  URL.revokeObjectURL(
+    url
+  );
+
+}
+
+
+// ==========================================
+// TAREA 10 - ESTADOS ACCESIBLES DEL ENVÍO
+// ==========================================
+
+function mostrarEstadoSolicitud(mensaje, tipo = 'progreso') {
+  const estado = document.getElementById('estadoEnvio');
+  const error = document.getElementById('errorEnvio');
+
+  estado.hidden = true;
+  error.hidden = true;
+
+  estado.textContent = '';
+  error.textContent = '';
+
+  if (tipo === 'error') {
+    error.textContent = mensaje;
+    error.hidden = false;
+  } else {
+    estado.textContent = mensaje;
+    estado.dataset.tipo = tipo;
+    estado.hidden = false;
+  }
+}
+
+// ==========================================
+// ENVIAR SOLICITUD
+// ==========================================
+
+async function finalizarRegistro() {
+  // ACTIVIDAD 24: evitar envíos simultáneos.
+  if (envioEnCurso) {
+    return;
+  }
+
+  // Bloquear el envío cuando no hay conexión.
+  if (!navigator.onLine || !conexionServidorDisponible) {
+    actualizarConexionDocumentos();
+
+    feedbackError();
+
+    mostrarEstadoSolicitud(
+      "No podemos enviar tu solicitud porque estás sin conexión. " +
+      "Tus datos siguen guardados. Recupera la conexión " +
+      "y vuelve a intentarlo.",
+      "error"
+    );
+
+    return;
+  }
+  const inputDni =
+    document.getElementById(
+      'archivoDni'
+    );
+
+
+  const inputPruebas =
+    document.getElementById(
+      'archivoPruebas'
+    );
+
+
+  const inputFirma =
+    document.getElementById(
+      'archivoFirma'
+    );
+
+
+  const fileDni =
+    inputDni.files?.[0]
+    ||
+    null;
+
+
+  const filePruebas =
+    inputPruebas.files?.[0]
+    ||
+    null;
+
+
+  const fileFirma =
+    inputFirma.files?.[0]
+    ||
+    null;
+
+
+  // DNI obligatorio
+ // ==========================================
+// VALIDAR ARCHIVOS OBLIGATORIOS
+// ==========================================
+
+const errorDni =
+  document.getElementById(
+    'errorDni'
+  );
+
+
+const errorFirma =
+  document.getElementById(
+    'errorFirma'
+  );
+
+
+
+  // TAREA 10 - Limpiar validaciones anteriores
+  errorDni.style.display = 'none';
+  errorFirma.style.display = 'none';
+
+  inputDni.classList.remove('input-error');
+  inputFirma.classList.remove('input-error');
+
+  inputDni.setAttribute('aria-invalid', 'false');
+  inputFirma.setAttribute('aria-invalid', 'false');
+
+  inputDni.removeAttribute('aria-describedby');
+  inputFirma.removeAttribute('aria-describedby');
+
+
+
+let hayError =
+  false;
+
+
+
+// DNI
+if (!fileDni) {
+
+  errorDni.style.display = 'flex';
+
+  inputDni.classList.add('input-error');
+
+  inputDni.setAttribute('aria-invalid', 'true');
+  inputDni.setAttribute('aria-describedby', 'errorDni');
+
+  hayError = true;
+}
+
+
+
+
+// SOLICITUD FIRMADA
+if (!fileFirma) {
+
+  errorFirma.style.display = 'flex';
+
+  inputFirma.classList.add('input-error');
+
+  inputFirma.setAttribute('aria-invalid', 'true');
+  inputFirma.setAttribute('aria-describedby', 'errorFirma');
+
+  hayError = true;
+}
+
+
+
+if (hayError) {
+
+  feedbackError();
+
+  if (!fileDni) {
+    inputDni.focus();
+  } else if (!fileFirma) {
+    inputFirma.focus();
+  }
+
+  return;
+}
+
+  const solicitudDatos =
+    obtenerDatos();
+
+
+ if (
+  !solicitudDatos.solicitante
+  ||
+  !solicitudDatos.invitado
+  ||
+  !solicitudDatos.materiaConciliable
+) {
+
+feedbackError();
+
+mostrarEstadoSolicitud(
+  window.traducirEV?.('errorDatosSolicitudIncompletos') ??
+  'No se encontraron todos los datos de la solicitud. Vuelva al primer paso.',
+  'error'
+);
+
+
+  return;
+
+}
+
+
+  solicitudDatos.modalidad =
+    modalidadSeleccionada;
+
+
+const formData =
+  new FormData();
+
+// ACTIVIDAD 25: conservar la misma clave en los reintentos.
+formData.append(
+  'claveIdempotencia',
+  obtenerClaveEnvio()
+);
+
+
+  formData.append(
+    'solicitud',
+    JSON.stringify(
+      solicitudDatos
+    )
+  );
+
+
+  formData.append(
+    'dniArchivo',
+    fileDni
+  );
+
+
+  if (
+    filePruebas
+  ) {
+
+    formData.append(
+      'pruebasArchivo',
+      filePruebas
+    );
+
+  }
+
+
+  formData.append(
+    'firmaArchivo',
+    fileFirma
+  );
+
+
+  const boton =
+    document.getElementById(
+      'btnEnviar'
+    );
+
+
+  const textoOriginal =
+    boton.innerHTML;
+
+  envioEnCurso = true;
+  boton.disabled = true;
+
+
+const textoEnviando =
+  window.traducirEV?.('botonEnviando') ??
+  'Enviando...';
+
+boton.innerHTML = `
+  <span
+    class="spinner-border spinner-border-sm me-2"
+    aria-hidden="true"
+  ></span>
+  ${textoEnviando}
+`;
+
+mostrarEstadoSolicitud(
+  window.traducirEV?.('estadoEnviandoSolicitud') ??
+  'Estamos enviando y registrando su solicitud.',
+  'progreso'
+);
+
+iniciarProgreso();
+  try {
+
+    const respuesta =
+      await fetch(
+        `${API}/solicitudes`,
+        {
+          method:
+            'POST',
+
+          body:
+            formData
+        }
+      );
+
+
+    const resultado =
+      await respuesta.json();
+
+
+    if (
+      !respuesta.ok
+    ) {
+
+throw new Error(
+  resultado.mensaje
+  ||
+  resultado.detalle
+  ||
+  (
+    window.traducirEV?.('documentosErrorRegistro') ??
+    'No se pudo registrar la solicitud.'
+  )
+);
+
+    }
+
+
+    console.log(
+  'Solicitud registrada:',
+  resultado
+);
+
+
+const numeroExpediente =
+  resultado.numeroExpediente;
+
+
+if (
+  !numeroExpediente
+) {
+
+throw new Error(
+  window.traducirEV?.('documentosErrorSinExpediente') ??
+  'El servidor registró la solicitud pero no devolvió el número de expediente.'
+);
+
+}
+// ACTIVIDAD 25: el servidor confirmó el registro.
+// La clave ya no debe reutilizarse en otra solicitud.
+sessionStorage.removeItem(CLAVE_ENVIO_KEY);
+// ACTIVIDAD 24: limpiar el borrador confirmado.
+try {
+  localStorage.removeItem(BORRADOR_KEY);
+} catch (error) {
+  console.warn(
+    "No se pudo limpiar el borrador local.",
+    error
+  );
+}
+feedbackExito();
+
+mostrarEstadoSolicitud(
+  window.traducirEV?.('estadoSolicitudExitosa') ??
+  'Su solicitud fue registrada correctamente.',
+  'exito'
+);
+
+
+    // Guardamos temporalmente el expediente
+    // para la pantalla de resumen.
+
+    sessionStorage.setItem(
+      'numeroExpedienteRegistrado',
+      numeroExpediente
+    );
+
+
+    setTimeout(
+  () => {
+
+    window.location.href =
+      `/resumen-registro/${encodeURIComponent(
+        numeroExpediente
+      )}`;
+
+  },
+  800
+);
+
+  }
+
+  catch (error) {
+
+    console.error(
+      "Error registrando solicitud:",
+      error
+    );
+
+    feedbackError();
+
+    const mensaje = !navigator.onLine
+      ? "Se perdió la conexión durante el envío. " +
+        "No sabemos si el servidor recibió la solicitud. " +
+        "Antes de volver a enviarla, verifica si se registró."
+      : error instanceof TypeError
+        ? "No pudimos comunicarnos con el servidor. " +
+          "Es posible que la solicitud haya sido recibida. " +
+          "Comprueba su registro antes de intentar otro envío."
+        : "No pudimos confirmar el registro de tu solicitud. " +
+          "Conservamos tus datos. Si el problema continúa, " +
+          "comunícate con el administrador.";
+
+    mostrarEstadoSolicitud(
+      mensaje,
+      "error"
+    );
+
+    envioEnCurso = false;
+
+    boton.disabled = !navigator.onLine;
+    boton.innerHTML = textoOriginal;
+
+    actualizarConexionDocumentos();
+
+  }
+
+}
+
+
+// ==========================================
+// VOLVER
+// ==========================================
+
+async function volverDescripcion() {
+
+  const archivosSeleccionados = [
+    'archivoDni',
+    'archivoPruebas',
+    'archivoFirma'
+  ].some(id => {
+    const input = document.getElementById(id);
+    return input?.files?.length > 0;
+  });
+
+  if (archivosSeleccionados) {
+const mensajePredeterminado =
+  'Has seleccionado documentos adjuntos. ' +
+  'Si regresas al paso anterior, tendrás que ' +
+  'seleccionarlos nuevamente. ¿Deseas continuar?';
+
+const traduccion =
+  window.traducirEV?.('avisoPerdidaAdjuntos');
+
+const mensaje =
+  traduccion &&
+  traduccion !== 'avisoPerdidaAdjuntos'
+    ? traduccion
+    : mensajePredeterminado;
+
+    const confirmado = await window.mostrarModalSistema({ titulo: "Volver al paso anterior", mensaje, tipo: "confirmar", confirmar: true, textoAceptar: "Sí, continuar", textoCancelar: "Cancelar" });
+
+    if (!confirmado) {
+      return;
+    }
+  }
+
+  // Conserva la modalidad elegida.
+  guardarModalidad();
+
+  feedbackCancelacion();
+
+  setTimeout(() => {
+    window.location.href = '/descripcion-conflicto';
+  }, 500);
+
+}
+
+</script>
+
+<script>
+import {
+  aplicarTraducciones,
+  cambiarIdioma,
+  obtenerIdioma,
+  traducir
+} from '../i18n/index.js';
+
+import { configurarTema } from '../utils/tema.js';
+
+Object.assign(window, { traducirEV: traducir });
+
+
+// ==========================================
+// ACTIVIDADES 4 Y 5 - GESTIÓN DE DOCUMENTOS
+// ==========================================
+
+function configurarNombreArchivo(idInput: string, idNombre: string) {
+
+const input = document.getElementById(idInput) as HTMLInputElement;
+const nombre = document.getElementById(idNombre) as HTMLElement;
+
+  if (!(input instanceof HTMLInputElement) || !nombre) {
+    return;
+  }
+
+  const contenedor = input.closest('.archivo-traducible') as HTMLElement;
+
+  if (!contenedor) return;
+
+
+let archivoAnterior = input.files?.[0] || null;
+let urlVistaPrevia: string | null = null;
+
+function verDocumento() {
+  const archivo = input.files?.[0];
+
+  if (!archivo) return;
+
+  if (urlVistaPrevia) {
+    URL.revokeObjectURL(urlVistaPrevia);
+  }
+
+  urlVistaPrevia = URL.createObjectURL(archivo);
+
+  window.open(urlVistaPrevia, '_blank', 'noopener,noreferrer');
+}
+
+window.addEventListener('pagehide', () => {
+  if (urlVistaPrevia) {
+    URL.revokeObjectURL(urlVistaPrevia);
+    urlVistaPrevia = null;
+  }
+});
+
+nombre.setAttribute('role', 'button');
+nombre.setAttribute('tabindex', '-1');
+nombre.setAttribute('aria-label', 'Ver documento seleccionado');
+
+nombre.addEventListener('click', verDocumento);
+
+nombre.addEventListener('keydown', (event: KeyboardEvent) => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    verDocumento();
+  }
+});
+
+
+// ACTIVIDAD 4 - Textos bilingües de archivos
+function idiomaArchivos() {
+  return {
+    reemplazar: traducir('archivoReemplazar'),
+    eliminar: traducir('archivoEliminar'),
+    seleccionado: traducir('archivoSeleccionadoExito'),
+    reemplazo1: traducir('archivoReemplazoAnterior'),
+    reemplazo2: traducir('archivoReemplazoPregunta'),
+    eliminarPregunta: traducir('archivoEliminarPregunta')
+  };
+}
+
+function mismoArchivo(a: File, b: File) {
+  return a.name === b.name &&
+    a.size === b.size &&
+    a.lastModified === b.lastModified &&
+    a.type === b.type;
+}
+
+  // Contenedor de confirmación y acciones.
+  const panel = document.createElement('div');
+  panel.className = 'archivo-panel-acciones';
+  panel.hidden = true;
+
+  const confirmacion = document.createElement('div');
+  confirmacion.className = 'archivo-confirmacion';
+  confirmacion.setAttribute('role', 'status');
+  confirmacion.setAttribute('aria-live', 'polite');
+
+  const acciones = document.createElement('div');
+  acciones.className = 'archivo-acciones';
+
+  const btnReemplazar = document.createElement('button');
+  btnReemplazar.type = 'button';
+  btnReemplazar.className = 'archivo-btn-reemplazar';
+  btnReemplazar.innerHTML =
+  '<i class="bi bi-arrow-repeat" aria-hidden="true"></i>';
+
+  const btnEliminar = document.createElement('button');
+  btnEliminar.type = 'button';
+  btnEliminar.className = 'archivo-btn-eliminar';
+  btnEliminar.innerHTML =
+  '<i class="bi bi-trash3" aria-hidden="true"></i>';
+acciones.append(btnReemplazar, btnEliminar);
+acciones.hidden = true;
+panel.append(confirmacion);
+
+function actualizarTextosArchivos() {
+  const t = idiomaArchivos();
+
+  btnReemplazar.innerHTML =
+    '<i class="bi bi-arrow-repeat" aria-hidden="true"></i> ' +
+    t.reemplazar;
+
+  btnEliminar.innerHTML =
+    '<i class="bi bi-trash3" aria-hidden="true"></i> ' +
+    t.eliminar;
+
+  btnReemplazar.setAttribute('aria-label', t.reemplazar);
+  btnEliminar.setAttribute('aria-label', t.eliminar);
+
+  const archivo = input.files?.[0];
+
+  if (archivo) {
+confirmacion.textContent =
+  `✓ ${t.seleccionado}`;
+  }
+}
+
+document.addEventListener(
+  'idiomaEVActualizado',
+  actualizarTextosArchivos
+);
+
+actualizarTextosArchivos();
+
+  // Fila independiente: documento a la izquierda,
+  // botones a la derecha y confirmacion debajo.
+  const filaArchivo = document.createElement('div');
+  filaArchivo.className = 'archivo-fila-superior';
+
+  contenedor.insertAdjacentElement('beforebegin', filaArchivo);
+  filaArchivo.append(contenedor, acciones);
+  filaArchivo.insertAdjacentElement('afterend', panel);
+
+  function actualizar() {
+
+    const archivo = input.files?.[0] || null;
+
+    if (archivo) {
+
+      nombre.textContent = archivo.name;
+      nombre.title = archivo.name;
+      nombre.removeAttribute('data-i18n');
+
+      nombre.classList.add('archivo-seleccionado');
+      contenedor.classList.add('archivo-listo');
+nombre.setAttribute('tabindex', '0');
+input.tabIndex = -1;
+confirmacion.textContent =
+  `✓ ${idiomaArchivos().seleccionado}`;
+      panel.hidden = false;
+      acciones.hidden = false;
+
+    } else {
+
+      nombre.setAttribute('data-i18n', 'ningunArchivo');
+      nombre.textContent = traducir('ningunArchivo');
+      nombre.removeAttribute('title');
+
+      nombre.classList.remove('archivo-seleccionado');
+      contenedor.classList.remove('archivo-listo');
+nombre.setAttribute('tabindex', '-1');
+input.tabIndex = 0;
+      confirmacion.textContent = '';
+      panel.hidden = true;
+      acciones.hidden = true;
+    }
+  }
+
+  // Detectar nueva selección.
+  input.addEventListener('change', async () => {
+
+    const archivoNuevo = input.files?.[0] || null;
+
+    if (!archivoNuevo) {
+      actualizar();
+      return;
+    }
+
+// Si es el mismo archivo, no pedir confirmación.
+if (
+  archivoAnterior &&
+  mismoArchivo(archivoAnterior, archivoNuevo)
+) {
+  archivoAnterior = archivoNuevo;
+  actualizar();
+  return;
+}
+
+// Confirmar solamente al seleccionar otro archivo.
+if (archivoAnterior) {
+
+  const t = idiomaArchivos();
+
+  const aceptar = await window.mostrarModalSistema({ titulo: "Reemplazar documento", mensaje: `${t.reemplazo1} "${archivoAnterior.name}".\n\n` +
+    `${t.reemplazo2} "${archivoNuevo.name}"?`, tipo: "confirmar", confirmar: true, textoAceptar: "Reemplazar", textoCancelar: "Cancelar" });
+
+      if (!aceptar) {
+
+        // Recuperar el documento anterior.
+        try {
+          const transferencia = new DataTransfer();
+          transferencia.items.add(archivoAnterior);
+          input.files = transferencia.files;
+        } catch (error) {
+          console.warn(
+            'No se pudo restaurar el archivo anterior.',
+            error
+          );
+
+          // No conservar accidentalmente el archivo rechazado.
+          input.value = '';
+          archivoAnterior = null;
+        }
+
+        actualizar();
+        return;
+      }
+    }
+
+    archivoAnterior = archivoNuevo;
+    actualizar();
+  });
+
+  // Reemplazar mediante el selector existente.
+  btnReemplazar.addEventListener('click', () => {
+    input.click();
+  });
+
+  // Eliminar solamente el archivo seleccionado.
+  btnEliminar.addEventListener('click', async () => {
+
+    const archivoActual = input.files?.[0];
+
+    if (!archivoActual) return;
+
+const t = idiomaArchivos();
+
+const aceptar = await window.mostrarModalSistema({ titulo: "Eliminar documento", mensaje: `${t.eliminarPregunta} "${archivoActual.name}"?`, tipo: "confirmar", confirmar: true, textoAceptar: "Eliminar", textoCancelar: "Cancelar" });
+    if (!aceptar) return;
+
+    input.value = '';
+    archivoAnterior = null;
+
+    actualizar();
+  });
+
+  actualizar();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    aplicarTraducciones();
+    configurarTema();
+
+configurarNombreArchivo('archivoDni', 'nombreArchivoDni');
+configurarNombreArchivo('archivoPruebas', 'nombreArchivoPruebas');
+configurarNombreArchivo('archivoFirma', 'nombreArchivoFirma');
+
+const selector = document.getElementById('selectorIdioma');
+
+if (selector instanceof HTMLSelectElement) {
+  selector.value = obtenerIdioma();
+      
+selector.addEventListener('change', () => {
+  cambiarIdioma(selector.value);
+
+  document.dispatchEvent(
+    new Event('idiomaEVActualizado')
+  );
+});
+
+    }
+  });
+</script>
+
+
+<style is:global>
+
+* {
+  box-sizing:
+    border-box;
+}
+
+
+body {
+  margin:
+    0;
+
+  background-color:
+    #121212;
+}
+
+
+.wireframe-container {
+  background-color:
+    #121212;
+
+  min-height:
+    100vh;
+
+  color:
+    white;
+
+  font-family:
+    'Segoe UI',
+    sans-serif;
+}
+
+/* ==========================================
+   ACTIVIDAD 24: ESTADO SIN CONEXIÓN
+   ========================================== */
+
+.aviso-sin-conexion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 1100px;
+  margin: 16px auto;
+  padding: 16px 20px;
+
+  background: #3b2410;
+  color: #fff2d0;
+  border: 2px solid #ffc107;
+  border-radius: 10px;
+
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.aviso-sin-conexion i {
+  color: #ffc107;
+  font-size: 1.5rem;
+}
+
+.aviso-sin-conexion[hidden] {
+  display: none !important;
+}
+
+html[data-tema="claro"] .aviso-sin-conexion {
+  background: #fff3cf;
+  color: #674900;
+  border-color: #a87900;
+}
+
+#btnEnviar:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .aviso-sin-conexion {
+    margin: 12px 16px;
+    align-items: flex-start;
+    font-size: 0.9rem;
+  }
+}
+/* HEADER */
+
+header {
+  border-bottom:
+    1px solid #333;
+}
+
+
+.btn-volver {
+  background:
+    transparent;
+
+  border:
+    1px solid #ffc107;
+
+  color:
+    #ffc107;
+
+  border-radius:
+    5px;
+
+  padding:
+    5px 15px;
+}
+
+
+.btn-volver:hover {
+  background:
+    #ffc107;
+
+  color:
+    #000;
+}
+
+
+/* PROGRESS */
+
+.progress-bar-custom {
+  background-color:
+    #333;
+
+  height:
+    6px;
+
+  width:
+    100%;
+
+  border-radius:
+    10px;
+
+  overflow:
+    hidden;
+}
+
+
+.progress-fill {
+  background-color:
+    #4dfd8c;
+
+  height:
+    100%;
+
+  border-radius:
+    10px;
+}
+
+
+.active-step {
+  color:
+    #ffc107;
+
+  font-weight:
+    bold;
+}
+
+
+.completed-step {
+  color:
+    #4dfd8c;
+}
+
+
+/* CARD */
+
+.custom-card {
+  background-color:
+    #2e2e2e;
+
+  border-radius:
+    15px;
+
+  border:
+    1px solid #444;
+}
+
+
+/* LABELS */
+
+.label-yellow {
+  color:
+    #ffc107;
+
+  font-size:
+    .9rem;
+
+  margin-bottom:
+    8px;
+
+  display:
+    block;
+}
+
+
+
+.text-secondary-custom {
+  color: #d1d5db;
+  font-size: 0.9rem;
+  display: block;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+
+
+/* FILE INPUT */
+
+.input-file-dark {
+  background-color:
+    #000;
+
+  border:
+    1px solid #ffc107;
+
+  color:
+    #aaa;
+
+  width:
+    100%;
+
+  padding:
+    10px;
+
+  border-radius:
+    8px;
+}
+
+
+.input-file-dark::file-selector-button {
+  background:
+    #ffc107;
+
+  color:
+    #000;
+
+  border:
+    none;
+
+  border-radius:
+    5px;
+
+  padding:
+    7px 12px;
+
+  margin-right:
+    12px;
+
+  font-weight:
+    600;
+
+  cursor:
+    pointer;
+}
+
+
+/* INSTRUCCIONES */
+
+.instruction-box {
+  background-color:
+    #1a1a1a;
+
+  border:
+    1px solid #444;
+
+  border-radius:
+    8px;
+
+  color:
+    #ccc;
+}
+
+
+/* SELECT MODALIDAD */
+
+/* Actividad 18: selector accesible */
+
+button.select-box-viva {
+  font: inherit;
+  text-align: left;
+  appearance: none;
+}
+
+button.select-box-viva:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+.select-box-viva {
+
+  background-color: #1a1a1a;
+
+  border:
+    1px solid #ffc107;
+
+  border-radius:
+    8px;
+
+  padding:
+    12px 18px;
+
+  cursor:
+    pointer;
+
+  width:
+    100%;
+
+  color:
+    white;
+
+  display:
+    flex;
+
+  justify-content:
+    space-between;
+
+  align-items:
+    center;
+
+  user-select:
+    none;
+
+  transition:
+    all .3s ease;
+
+  font-weight:
+    500;
+
+  box-shadow:
+    inset 0 0 5px rgba(0,0,0,.5);
+}
+
+
+.select-box-viva:hover {
+  border-color: #ffe066;
+  background-color: #242424;
+}
+
+
+
+/* DROPDOWN */
+
+.dropdown-viva {
+  background-color:
+    #1f1f1f;
+
+  border:
+    1px solid #ffc107;
+
+  border-radius:
+    8px;
+
+  list-style:
+    none;
+
+  padding:
+    0;
+
+  margin-top:
+    8px;
+
+  position:
+    absolute;
+
+  width:
+    100%;
+
+  z-index:
+    1000;
+
+  box-shadow: 0 4px 10px rgba(0,0,0,.25);
+
+  overflow:
+    hidden;
+}
+
+
+.dropdown-viva li {
+  padding:
+    12px 18px;
+
+  border-bottom:
+    1px solid #333;
+
+  cursor:
+    pointer;
+
+  transition:
+    .2s;
+
+  color:
+    #e0e0e0;
+}
+
+
+.dropdown-viva li:last-child {
+  border-bottom:
+    none;
+}
+
+
+.dropdown-viva li:hover {
+  background-color:
+    #333;
+
+  color:
+    #ffc107;
+
+  padding-left:
+    24px;
+}
+
+/* TAREA 10 - ESTADOS DEL ENVÍO */
+
+.estado-envio,
+.error-envio {
+  margin-top: 20px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.estado-envio {
+  background: #173047;
+  border: 2px solid #60a5fa;
+}
+
+.estado-envio[data-tipo="exito"] {
+  background: #143b2b;
+  border-color: #4ade80;
+}
+
+.error-envio {
+  background: #351719;
+  border: 2px solid #ff6b6b;
+}
+
+.estado-envio[hidden],
+.error-envio[hidden] {
+  display: none !important;
+}
+
+
+/* BOTONES */
+
+.btn-action {
+  background:
+    transparent;
+
+  color:
+    white;
+
+  border:
+    1px solid #666;
+
+  border-radius:
+    8px;
+
+  padding:
+    10px 30px;
+}
+
+
+.btn-action:hover {
+  background:
+    #222;
+}
+
+
+.btn-enviar-final {
+  background-color:
+    #ffc107;
+
+  color:
+    #000;
+
+  border:
+    none;
+
+  border-radius:
+    8px;
+
+  padding:
+    10px 40px;
+
+  font-weight:
+    bold;
+
+  transition:
+    .2s;
+}
+
+
+.btn-enviar-final:hover:not(:disabled) {
+  background-color:
+    #ffca2c;
+}
+
+
+.btn-enviar-final:disabled {
+  opacity:
+    .65;
+
+  cursor:
+    not-allowed;
+}
+
+
+/* RESPONSIVE */
+
+@media (
+  max-width:768px
+) {
+
+  .step-labels {
+    gap:
+      10px;
+  }
+
+
+  .step-labels span {
+    font-size:
+      .75rem;
+  }
+
+
+  .btn-enviar-final,
+  .btn-action {
+    padding:
+      10px 18px;
+  }
+
+}
+
+/* =========================================
+   RETROALIMENTACIÓN MULTIMODAL
+   ========================================= */
+
+
+/* =========================================
+   ERRORES DE VALIDACIÓN
+   ========================================= */
+
+.error-campo {
+  margin-top: 8px;
+  padding: 9px 12px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: #ff6b78;
+
+  background:
+    rgba(220, 53, 69, .10);
+
+  border-left:
+    3px solid #dc3545;
+
+  border-radius:
+    5px;
+
+  font-size:
+    .85rem;
+
+  font-weight:
+    500;
+}
+
+
+.input-error {
+  border-color:
+    #dc3545 !important;
+
+  box-shadow:
+    0 0 0 2px
+    rgba(220, 53, 69, .12);
+}
+
+/* Selector de archivos traducible */
+.archivo-traducible {
+  position: relative;
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #ffc107;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.archivo-original {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.archivo-visual {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px;
+  min-height: 48px;
+  pointer-events: none;
+}
+
+.archivo-boton {
+  background: #ffc107;
+  color: #000;
+  font-weight: bold;
+  padding: 8px 12px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   ACTIVIDADES 4 Y 5 - GESTALT / FEEDBACK
+   ========================================== */
+
+.archivo-nombre {
+  color: #d1d5db;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.archivo-nombre.archivo-seleccionado {
+  color: #4dfd8c;
+  font-weight: 600;
+}
+
+.archivo-traducible.archivo-listo {
+  border-color: #4dfd8c;
+  border-width: 2px;
+}
+
+.archivo-panel-acciones {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid #387c57;
+  background: #182820;
+  border-radius: 10px;
+}
+
+.archivo-panel-acciones[hidden] {
+  display: none !important;
+}
+
+.archivo-confirmacion {
+  color: #7cf5a6;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+}
+
+.archivo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.archivo-btn-reemplazar,
+.archivo-btn-eliminar {
+  padding: 9px 14px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.archivo-btn-reemplazar {
+  background: #ffc107;
+  border: 1px solid #ffc107;
+  color: #171717;
+}
+
+.archivo-btn-eliminar {
+  background: transparent;
+  border: 1px solid #ff858d;
+  color: #ff858d;
+}
+
+.archivo-btn-reemplazar:hover {
+  background: #e8ae00;
+}
+
+.archivo-btn-eliminar:hover {
+  background: #9f1239;
+  color: #ffffff;
+}
+
+.archivo-btn-reemplazar:focus-visible,
+.archivo-btn-eliminar:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Modo claro */
+html[data-tema="claro"] .archivo-panel-acciones {
+  background: #effaf1;
+  border-color: #23975a;
+}
+
+html[data-tema="claro"] .archivo-confirmacion,
+html[data-tema="claro"] .archivo-nombre.archivo-seleccionado {
+  color: #187443;
+}
+
+html[data-tema="claro"] .archivo-btn-eliminar {
+  color: #9f1239;
+  border-color: #be123c;
+}
+
+html[data-tema="claro"] .archivo-btn-eliminar:hover {
+  color: #ffffff;
+}
+
+html[data-tema="claro"] .archivo-btn-reemplazar:focus-visible,
+html[data-tema="claro"] .archivo-btn-eliminar:focus-visible {
+  outline-color: #252525;
+}
+
+@media (max-width: 576px) {
+  .archivo-visual {
+    flex-wrap: wrap;
+  }
+
+  .archivo-nombre {
+    width: 100%;
+  }
+
+  .archivo-acciones button {
+    flex: 1;
+  }
+}
+
+/* ==========================================
+   DOCUMENTOS ADJUNTOS - TARJETA COMPACTA
+   ========================================== */
+
+/* Cuando ya existe un archivo, ocultar
+   el boton repetido "Seleccionar archivo" */
+.archivo-traducible.archivo-listo .archivo-boton {
+  display: none !important;
+}
+
+/* Parte superior: nombre del documento */
+.archivo-traducible.archivo-listo {
+  border-radius: 10px 10px 0 0;
+  border-bottom: 0;
+  border-width: 1px;
+}
+
+.archivo-traducible.archivo-listo .archivo-visual {
+  padding: 12px 14px;
+  min-height: 48px;
+}
+
+.archivo-traducible.archivo-listo .archivo-nombre {
+  width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Parte inferior: confirmacion y acciones */
+.archivo-traducible.archivo-listo + .archivo-panel-acciones {
+  margin-top: 0;
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  padding: 10px 14px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Confirmacion compacta */
+.archivo-traducible.archivo-listo + .archivo-panel-acciones
+.archivo-confirmacion {
+  flex: 1 1 150px;
+  margin-bottom: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Botones mas pequenos */
+.archivo-traducible.archivo-listo + .archivo-panel-acciones
+.archivo-acciones {
+  gap: 8px;
+}
+
+.archivo-traducible.archivo-listo + .archivo-panel-acciones
+.archivo-acciones button {
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+/* Adaptacion para celulares */
+@media (max-width: 576px) {
+  .archivo-traducible.archivo-listo + .archivo-panel-acciones {
+    align-items: stretch;
+  }
+
+  .archivo-traducible.archivo-listo + .archivo-panel-acciones
+  .archivo-confirmacion {
+    flex-basis: 100%;
+  }
+
+  .archivo-traducible.archivo-listo + .archivo-panel-acciones
+  .archivo-acciones {
+    display: flex;
+    width: 100%;
+  }
+
+  .archivo-traducible.archivo-listo + .archivo-panel-acciones
+  .archivo-acciones button {
+    flex: 1;
+  }
+}
+
+
+/* DOCUMENTOS: ABRIR VISTA PREVIA AL PULSAR EL NOMBRE */
+
+/* Con documento adjunto, el input invisible deja
+   de interceptar los clics sobre el nombre */
+.archivo-traducible.archivo-listo .archivo-original {
+  pointer-events: none !important;
+}
+
+.archivo-traducible.archivo-listo .archivo-visual {
+  pointer-events: auto !important;
+}
+
+.archivo-traducible.archivo-listo .archivo-nombre {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 4px;
+}
+
+.archivo-traducible.archivo-listo .archivo-nombre:hover {
+  color: #ffffff;
+}
+
+.archivo-traducible.archivo-listo .archivo-nombre:focus-visible {
+  outline: 2px solid #ffc107;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+html[data-tema="claro"]
+.archivo-traducible.archivo-listo .archivo-nombre:hover {
+  color: #17603b;
+}
+
+/* Actividad 18: foco accesible en archivos */
+.archivo-traducible:focus-within {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Foco visible en botones y selector de idioma */
+.btn-volver:focus-visible,
+.btn-action:focus-visible,
+.btn-enviar-final:focus-visible,
+#btnPdf:focus-visible,
+#btnWord:focus-visible,
+#selectorIdioma:focus-visible {
+  outline: 3px solid #ffffff !important;
+  outline-offset: 3px;
+}
+
+
+.archivo-traducible:has(.input-error) {
+  border-color: #dc3545;
+}
+
+@media (max-width: 480px) {
+  .archivo-visual {
+    flex-wrap: wrap;
+  }
+}
+
+/* Actividad 18: opciones accesibles por teclado */
+
+.dropdown-viva [role="option"]:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: -3px;
+  background-color: #333333;
+  color: #ffc107;
+}
+
+.dropdown-viva [role="option"][aria-selected="true"] {
+  font-weight: 700;
+}
+/* ==========================================
+   TAREA 7 - MODO CLARO ESPERANZA VIVA
+   DOCUMENTOS ADJUNTOS
+   ========================================== */
+
+html[data-tema="claro"] {
+  --ev-fondo: #edece7;
+  --ev-tarjeta: #faf9f5;
+  --ev-campo: #ffffff;
+  --ev-texto: #252525;
+  --ev-secundario: #525252;
+  --ev-acento: #765300;
+  --ev-borde: #d4cfc2;
+}
+
+/* ENCABEZADO ADAPTABLE */
+
+header {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+header .controles-header {
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+#selectorIdioma {
+  width: auto;
+  min-width: 145px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+/* BOTÓN DE CAMBIO DE TEMA */
+
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 12px;
+  background: #171717;
+  color: #ffc107;
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-tema:hover {
+  background: #333333;
+}
+
+/* FONDOS Y TARJETAS */
+
+html[data-tema="claro"] body,
+html[data-tema="claro"] .wireframe-container {
+  background: var(--ev-fondo);
+  color: var(--ev-texto);
+}
+
+html[data-tema="claro"] header {
+  background: #f6f4ee;
+  border-bottom: 1px solid var(--ev-borde);
+}
+
+html[data-tema="claro"] .custom-card {
+  background: var(--ev-tarjeta);
+  color: var(--ev-texto);
+  border-color: var(--ev-borde);
+  box-shadow: 0 4px 14px rgba(55, 45, 20, 0.07);
+}
+
+/* TEXTOS */
+
+html[data-tema="claro"] .text-white {
+  color: #252525 !important;
+}
+
+html[data-tema="claro"] .wireframe-container .text-warning,
+html[data-tema="claro"] .label-yellow {
+  color: #765300 !important;
+}
+
+html[data-tema="claro"] .text-secondary-custom,
+html[data-tema="claro"] .wireframe-container .text-secondary {
+  color: #525252 !important;
+}
+
+/* PASOS DEL REGISTRO */
+
+html[data-tema="claro"] .completed-step,
+html[data-tema="claro"] .completed-step i,
+html[data-tema="claro"] .completed-step span {
+  color: #187443 !important;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] .active-step,
+html[data-tema="claro"] .active-step i,
+html[data-tema="claro"] .active-step span {
+  color: #785200 !important;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] .progress-bar-custom {
+  background: #cbd5e1;
+}
+
+html[data-tema="claro"] .progress-fill {
+  background: #23975a;
+}
+
+/* SELECCIÓN DE ARCHIVOS */
+
+html[data-tema="claro"] .archivo-traducible {
+  background: #ffffff;
+  border-color: #aa842d;
+}
+
+html[data-tema="claro"] .archivo-visual {
+  background: #ffffff;
+}
+
+html[data-tema="claro"] .archivo-boton {
+  background: #ffd600;
+  color: #171717;
+  border: 1px solid #c99e00;
+}
+
+html[data-tema="claro"] .archivo-nombre {
+  color: #454545;
+}
+
+html[data-tema="claro"] .archivo-traducible:focus-within {
+  outline: 3px solid #252525;
+  outline-offset: 3px;
+}
+
+/* SELECTOR DE MODALIDAD */
+
+html[data-tema="claro"] .select-box-viva {
+  background: #ffffff;
+  color: #252525;
+  border-color: #aa842d;
+  box-shadow: none;
+}
+
+html[data-tema="claro"] .select-box-viva:hover {
+  background: #fff8e7;
+  border-color: #765300;
+}
+
+html[data-tema="claro"] .dropdown-viva {
+  background: #faf9f5;
+  border-color: #aa842d;
+}
+
+html[data-tema="claro"] .dropdown-viva li {
+  color: #252525;
+  border-bottom-color: #ded8cb;
+}
+
+html[data-tema="claro"] .dropdown-viva li:hover,
+html[data-tema="claro"] .dropdown-viva [role="option"]:focus-visible {
+  background: #fff0bf;
+  color: #674900;
+}
+
+/* INSTRUCCIONES PARA LA SOLICITUD FIRMADA */
+
+html[data-tema="claro"] .instruction-box {
+  background: #fff4d9;
+  color: #443514;
+  border-color: #dec88c;
+}
+
+html[data-tema="claro"] hr {
+  border-color: #b5a88e !important;
+  opacity: 0.7;
+}
+
+/* BOTONES PDF Y WORD */
+
+html[data-tema="claro"] #btnPdf {
+  background: #ffd600;
+  color: #171717;
+  border: 1px solid #c99e00;
+}
+
+html[data-tema="claro"] #btnPdf:hover {
+  background: #f5c900;
+  color: #171717;
+}
+
+html[data-tema="claro"] #btnWord {
+  background: #fff0bf;
+  color: #674900;
+  border: 1px solid #b78a18;
+}
+
+html[data-tema="claro"] #btnWord:hover {
+  background: #ffe49a;
+  color: #4d3700;
+}
+
+/* ENVIAR SOLICITUD: BOTÓN PRINCIPAL */
+
+html[data-tema="claro"] .btn-enviar-final {
+  background: #ffd600;
+  color: #171717;
+  border: 1px solid #c99e00;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] .btn-enviar-final:hover:not(:disabled) {
+  background: #f5c900;
+  color: #171717;
+}
+
+html[data-tema="claro"] .btn-enviar-final:active {
+  background: #e8bd00;
+  color: #171717;
+}
+
+/* BOTONES ANTERIOR Y VOLVER */
+
+html[data-tema="claro"] #btnAnterior,
+html[data-tema="claro"] .btn-volver {
+  background: #fff4cf;
+  color: #674900;
+  border: 1px solid #b78a18;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] #btnAnterior:hover,
+html[data-tema="claro"] #btnAnterior:active,
+html[data-tema="claro"] .btn-volver:hover,
+html[data-tema="claro"] .btn-volver:active {
+  background: #f7e5aa;
+  color: #4d3700;
+  border-color: #98700c;
+}
+
+/* CONTROLES SUPERIORES */
+
+html[data-tema="claro"] .btn-tema {
+  background: #fff0bf;
+  color: #674900;
+  border-color: #b78a18;
+}
+
+html[data-tema="claro"] .btn-tema:hover {
+  background: #ffe49a;
+}
+
+html[data-tema="claro"] #selectorIdioma {
+  background: #fff8e7 !important;
+  color: #674900 !important;
+  border-color: #b78a18 !important;
+}
+
+/* ERRORES DE ARCHIVOS */
+
+html[data-tema="claro"] .error-campo {
+  color: #881337;
+  background: #fff1f2;
+  border-left-color: #be123c;
+}
+
+html[data-tema="claro"] .archivo-traducible:has(.input-error) {
+  border-color: #be123c;
+}
+
+/* PROGRESO, ÉXITO Y ERROR DEL ENVÍO */
+
+html[data-tema="claro"] .estado-envio {
+  background: #dbeafe;
+  color: #1e3a8a;
+  border-color: #2563eb;
+}
+
+html[data-tema="claro"] .estado-envio[data-tipo="exito"] {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #15803d;
+}
+
+html[data-tema="claro"] .error-envio {
+  background: #fff1f2;
+  color: #881337;
+  border-color: #be123c;
+}
+
+/* FOCO ACCESIBLE */
+
+html[data-tema="claro"] .btn-tema:focus-visible,
+html[data-tema="claro"] .btn-volver:focus-visible,
+html[data-tema="claro"] .btn-action:focus-visible,
+html[data-tema="claro"] .btn-enviar-final:focus-visible,
+html[data-tema="claro"] #btnPdf:focus-visible,
+html[data-tema="claro"] #btnWord:focus-visible,
+html[data-tema="claro"] #selectorIdioma:focus-visible,
+html[data-tema="claro"] .select-box-viva:focus-visible {
+  outline: 3px solid #252525 !important;
+  outline-offset: 3px;
+}
+
+/* DISEÑO PARA PANTALLAS PEQUEÑAS */
+
+@media (max-width: 800px) {
+  header .controles-header {
+    width: 100%;
+    margin-left: 0 !important;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .btn-tema {
+    min-height: 42px;
+    min-width: 42px;
+    padding: 8px;
+  }
+
+  .btn-tema span {
+    display: none;
+  }
+
+  .archivo-visual {
+    flex-wrap: wrap;
+  }
+}
+/* ==========================================
+   TAREA 5 - RESPUESTA INMEDIATA
+   ========================================== */
+
+.btn-enviar-final,
+.btn-action,
+#btnPdf,
+#btnWord {
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    filter 0.12s ease;
+}
+
+.btn-enviar-final:active:not(:disabled),
+.btn-action:active:not(:disabled),
+#btnPdf:active:not(:disabled),
+#btnWord:active:not(:disabled) {
+  transform: scale(0.97);
+  filter: brightness(0.92);
+}
+
+.btn-enviar-final:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-enviar-final,
+  .btn-action,
+  #btnPdf,
+  #btnWord {
+    transition: none;
+  }
+}
+
+/* PASO 587: DOCUMENTO Y ACCIONES EN UNA FILA */
+
+.archivo-fila-superior {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.archivo-fila-superior .archivo-traducible {
+  min-width: 0;
+  width: 100%;
+}
+
+.archivo-fila-superior .archivo-traducible.archivo-listo {
+  border-radius: 10px;
+  border-bottom: 1px solid #4dfd8c;
+}
+
+.archivo-fila-superior .archivo-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 8px;
+}
+
+.archivo-fila-superior .archivo-acciones[hidden] {
+  display: none !important;
+}
+
+.archivo-fila-superior .archivo-acciones button {
+  min-height: 42px;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+
+.archivo-fila-superior + .archivo-panel-acciones {
+  display: block;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 9px;
+}
+
+.archivo-fila-superior + .archivo-panel-acciones[hidden] {
+  display: none !important;
+}
+
+.archivo-fila-superior + .archivo-panel-acciones
+.archivo-confirmacion {
+  margin-bottom: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+@media (max-width: 576px) {
+  .archivo-fila-superior {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .archivo-fila-superior .archivo-acciones {
+    width: 100%;
+    padding: 0 8px;
+  }
+
+  .archivo-fila-superior .archivo-acciones button {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: normal;
+  }
+}
+
+
+/* PASO 589 - DOCUMENTOS ESTILO LIMPIO */
+
+/* Documento seleccionado: borde gris */
+.archivo-fila-superior
+.archivo-traducible.archivo-listo {
+  border: 1px solid #666b73;
+  background: #292929;
+}
+
+/* Nombre del PDF en blanco */
+.archivo-fila-superior
+.archivo-nombre.archivo-seleccionado {
+  color: #f5f5f5;
+  font-weight: 600;
+}
+
+/* Confirmacion sin recuadro verde */
+.archivo-fila-superior + .archivo-panel-acciones {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  margin-top: 5px;
+  padding: 3px 8px 8px;
+  border-radius: 0;
+}
+
+/* Conservar solo el texto verde */
+.archivo-fila-superior + .archivo-panel-acciones
+.archivo-confirmacion {
+  color: #7cf5a6;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0;
+}
+
+/* Modo claro */
+html[data-tema="claro"]
+.archivo-fila-superior
+.archivo-traducible.archivo-listo {
+  background: #ffffff;
+  border-color: #9ca3af;
+}
+
+html[data-tema="claro"]
+.archivo-fila-superior
+.archivo-nombre.archivo-seleccionado {
+  color: #252525;
+}
+
+html[data-tema="claro"]
+.archivo-fila-superior + .archivo-panel-acciones {
+  background: transparent;
+  border: none;
+}
+
+html[data-tema="claro"]
+.archivo-fila-superior + .archivo-panel-acciones
+.archivo-confirmacion {
+  color: #187443;
+}
+
+
+/* PASO 591 - RESTAURAR CONFIRMACION VERDE */
+
+/* Recuperar recuadro verde debajo del PDF */
+.archivo-fila-superior + .archivo-panel-acciones {
+  background: #182820;
+  border: 1px solid #387c57;
+  border-radius: 9px;
+  margin-top: 8px;
+  padding: 9px 12px;
+  box-shadow: none;
+}
+
+.archivo-fila-superior + .archivo-panel-acciones
+.archivo-confirmacion {
+  color: #7cf5a6;
+  font-weight: 600;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Version en modo claro */
+html[data-tema="claro"]
+.archivo-fila-superior + .archivo-panel-acciones {
+  background: #effaf1;
+  border: 1px solid #23975a;
+}
+
+html[data-tema="claro"]
+.archivo-fila-superior + .archivo-panel-acciones
+.archivo-confirmacion {
+  color: #187443;
+}
+
+</style>
+<script>
+  import { iniciarConexionGlobal } from '../utils/conexion-global.js';
+
+  iniciarConexionGlobal();
+</script>
+
+<ModalSistema />
+
+<script>
+  import { mostrarModalSistema } from '../utils/modal-sistema.js';
+  Object.assign(window, { mostrarModalSistema });
+</script>
+</body>
+</html>

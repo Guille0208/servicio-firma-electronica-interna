@@ -1,0 +1,2729 @@
+---
+export const prerender = false;
+
+import EstadoUI from "../../components/EstadoUI.astro";
+import "../../styles/estados-ui.css";
+
+const { expediente } = Astro.params;
+
+const numeroExpediente =
+  expediente || '';
+import ModalSistema from '../../components/ModalSistema.astro';
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+ <meta charset="UTF-8" />
+
+<script is:inline>
+  try {
+    document.documentElement.dataset.tema =
+      localStorage.getItem("evTema") === "claro"
+        ? "claro"
+        : "oscuro";
+  } catch {
+    document.documentElement.dataset.tema = "oscuro";
+  }
+</script>
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+<title data-i18n="seguimientoTituloPagina">
+  Seguimiento de Expediente - Esperanza Viva
+</title>
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+</head>
+
+<body>
+
+<!-- ESTADOS UI DEL SEGUIMIENTO -->
+<EstadoUI
+  id="estadoSeguimientoExpediente"
+  estadoInicial="carga"
+  mensajeVacio="No se encontró el expediente consultado."
+  mensajeError="No se pudo consultar el expediente. Comprueba la conexión e inténtalo nuevamente."
+>
+
+<!-- DASHBOARD -->
+<div
+  id="dashboard"
+  class="dashboard-container"
+>
+
+  <!-- HEADER -->
+
+  <header
+    class="d-flex justify-content-between align-items-center"
+  >
+
+    <div
+      class="logo-text d-flex align-items-center"
+    >
+
+<div class="m-0 text-warning fw-bold fs-5">
+  Esperanza Viva
+</div>
+
+<small
+  class="text-white ms-2"
+  style="
+    font-size:.8rem;
+    margin-top:4px;
+  "
+  data-i18n="centro"
+>
+  Centro de Conciliación
+</small>
+
+    </div>
+<div class="d-flex align-items-center gap-2 controles-seguimiento flex-wrap">
+
+  <button
+    id="btnAlternarTema"
+    type="button"
+    class="btn-tema"
+    aria-pressed="false"
+  >
+    <i class="bi bi-sun-fill" aria-hidden="true"></i>
+    <span>Activar modo claro</span>
+  </button>
+
+  <label
+    for="selectorIdioma"
+    class="text-warning fw-bold mb-0"
+  >
+    <i class="bi bi-translate" aria-hidden="true"></i>
+    <span
+  class="visually-hidden"
+  data-i18n="seguimientoIdioma"
+>
+  Idioma
+</span>
+  </label>
+
+  <select
+    id="selectorIdioma"
+    class="form-select form-select-sm bg-dark text-white border-warning"
+    aria-label="Seleccionar idioma"
+data-i18n-aria-label="seguimientoSeleccionarIdioma"
+    style="width:auto;"
+  >
+    <option value="es">Español</option>
+    <option value="qu">Quechua Chanka</option>
+  </select>
+</div>
+
+<button
+  id="btnVolver"
+  class="btn-volver"
+  type="button"
+>
+  <i class="bi bi-arrow-left" aria-hidden="true"></i>
+
+  <span data-i18n="seguimientoVolverInicio">
+    Volver al inicio
+  </span>
+</button>
+  </header>
+
+  <main class="container mt-4" id="contenidoPrincipal">
+
+    <div class="row">
+
+      <!-- =========================== -->
+      <!-- IZQUIERDA -->
+      <!-- =========================== -->
+
+      <div class="col-lg-8 mb-4">
+
+        <!-- DATOS -->
+
+        <div
+          class="custom-card p-4 mb-4"
+        >
+
+<h1
+  id="tituloExpediente"
+  class="card-title text-warning"
+>
+  Expediente
+</h1>
+
+
+          <p
+            id="fechaPresentacion"
+            class="section-value text-muted"
+          >
+          </p>
+
+
+          <div class="row mt-4">
+
+
+            <!-- SOLICITANTE -->
+
+            <div class="col-md-6 mb-3">
+
+<span
+  class="section-label"
+  data-i18n="seguimientoSolicitante"
+>
+  Solicitante
+</span>
+
+              <div
+                id="solicitanteNombre"
+                class="section-value"
+              >
+              </div>
+
+            </div>
+
+
+            <!-- INVITADO -->
+
+            <div class="col-md-6 mb-3">
+
+<span
+  class="section-label"
+  data-i18n="seguimientoInvitado"
+>
+  Invitado
+</span>
+
+              <div
+                id="invitadoNombre"
+                class="section-value"
+              >
+              </div>
+
+            </div>
+
+
+            <!-- MATERIA -->
+
+            <div
+              class="col-md-6 mb-3 border-top border-secondary pt-3"
+            >
+
+<span
+  class="section-label"
+  data-i18n="seguimientoMateria"
+>
+  Materia
+</span>
+
+              <div
+                id="materia"
+                class="section-value"
+              >
+              </div>
+
+            </div>
+
+
+            <!-- MODALIDAD -->
+
+            <div
+              class="col-md-6 mb-3 border-top border-secondary pt-3"
+            >
+
+<span
+  class="section-label"
+  data-i18n="seguimientoModalidad"
+>
+  Modalidad
+</span>
+
+              <div
+                id="modalidad"
+                class="section-value"
+              >
+              </div>
+
+            </div>
+
+
+            <!-- CONCILIADOR -->
+
+            <div class="col-md-6 mb-3">
+
+<span
+  class="section-label d-block mb-1"
+  data-i18n="seguimientoConciliador"
+>
+  Conciliador Asignado
+</span>
+
+              <div
+                id="conciliadorInfo"
+                class="section-value"
+              >
+              </div>
+
+            </div>
+
+
+            <!-- AUDIENCIA -->
+
+            <div class="col-md-6 mb-3">
+
+<span
+  class="section-label"
+  data-i18n="seguimientoAudiencia"
+>
+  Próxima Audiencia
+</span>
+
+              <div
+                id="audienciaInfo"
+                class="section-value"
+              >
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- =========================== -->
+        <!-- TIMELINE -->
+        <!-- =========================== -->
+
+        <div class="custom-card p-4">
+
+<h2
+  class="card-title text-warning mb-4"
+  data-i18n="seguimientoEstadoProceso"
+>
+  Estado del Proceso
+</h2>
+
+
+<p
+  class="text-muted small mb-4"
+  data-i18n="seguimientoDescripcionProceso"
+>
+  Seguimiento del proceso de conciliación
+</p>
+
+
+          <div class="timeline">
+
+
+            <!-- 1 -->
+
+            <div
+              id="stepRevision"
+              class="timeline-item active"
+            >
+
+              <div
+                class="timeline-icon text-green"
+              >
+                <i
+                  class="bi bi-file-earmark-text"
+                ></i>
+              </div>
+
+<h3
+  class="text-green fw-bold fs-6"
+  data-i18n="seguimientoEnRevision"
+>
+  En Revisión
+</h3>
+
+              <small
+                id="fechaTimeline"
+                class="text-muted"
+              >
+              </small>
+
+            </div>
+
+
+            <!-- 2 -->
+
+            <div
+              id="stepAprobada"
+              class="timeline-item"
+            >
+
+              <div
+                id="iconAprobada"
+                class="timeline-icon text-muted"
+              >
+                <i
+                  class="bi bi-check-circle"
+                ></i>
+              </div>
+
+<h3
+  id="tituloAprobada"
+  class="fs-6"
+  data-i18n="seguimientoAprobada"
+>
+  Aprobada
+</h3>
+
+<small
+  class="text-muted"
+  data-i18n="seguimientoValidadaDirector"
+>
+  Solicitud validada por el director
+</small>
+
+            </div>
+
+
+            <!-- 3 -->
+
+            <div
+              id="stepAudiencia"
+              class="timeline-item"
+            >
+
+              <div
+                id="iconAudiencia"
+                class="timeline-icon text-muted"
+              >
+                <i
+                  class="bi bi-clock"
+                ></i>
+              </div>
+
+<h3
+  id="tituloAudiencia"
+  class="fs-6"
+  data-i18n="seguimientoEnAudiencia"
+>
+  En Audiencia
+</h3>
+
+<small
+  class="text-muted"
+  data-i18n="seguimientoProcesoCurso"
+>
+  Proceso de conciliación en curso
+</small>
+
+            </div>
+
+
+            <!-- 4 -->
+
+            <div
+              id="stepFinalizada"
+              class="timeline-item"
+            >
+
+              <div
+                id="iconFinalizada"
+                class="timeline-icon text-muted"
+              >
+                <i
+                  class="bi bi-flag"
+                ></i>
+              </div>
+
+<h3
+  id="tituloFinalizada"
+  class="fs-6"
+  data-i18n="seguimientoFinalizada"
+>
+  Finalizada
+</h3>
+
+<small
+  class="text-muted"
+  data-i18n="seguimientoProcesoConcluido"
+>
+  Proceso concluido
+</small>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- =========================== -->
+      <!-- DERECHA -->
+      <!-- =========================== -->
+
+      <div class="col-lg-4">
+
+
+        <!-- NOTIFICACIONES -->
+
+        <div
+          class="custom-card p-4 mb-4"
+        >
+
+<h2
+  class="card-title text-warning"
+  data-i18n="seguimientoNotificaciones"
+>
+  Notificaciones
+</h2>
+
+
+<p
+  class="text-muted small mb-3"
+  data-i18n="seguimientoDescripcionNotificaciones"
+>
+  Comunicaciones del centro de conciliación
+</p>
+
+
+          <div
+            id="notificacionAudiencia"
+            class="notif-card"
+            style="display:none;"
+          >
+
+<div
+  class="notif-title text-warning"
+  data-i18n="seguimientoAudienciaProgramada"
+>
+  Audiencia Programada
+</div>
+
+            <div
+              id="textoNotifAudiencia"
+              class="notif-body"
+            >
+            </div>
+
+            <span
+              id="fechaNotifAudiencia"
+              class="notif-date"
+            >
+            </span>
+
+          </div>
+
+
+          <div
+            id="notificacionAprobada"
+            class="notif-card"
+            style="display:none;"
+          >
+
+<div
+  class="notif-title text-warning"
+  data-i18n="seguimientoSolicitudAprobada"
+>
+  Solicitud Aprobada
+</div>
+
+<div
+  class="notif-body"
+  data-i18n="seguimientoMensajeAprobada"
+>
+  Su solicitud ha sido aprobada por el Director del Centro de Conciliación.
+</div>
+
+          </div>
+
+
+          <div class="notif-card">
+
+  <div
+  class="notif-title text-warning"
+  data-i18n="seguimientoObservacionDirector"
+>
+  Observación del Director
+</div>
+
+            <div
+              id="observacion"
+              class="notif-body"
+            >
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- ACCIONES -->
+
+        <div class="custom-card p-4">
+
+<h2
+  class="card-title text-warning mb-3"
+  data-i18n="seguimientoAcciones"
+>
+  Acciones
+</h2>
+
+
+<button
+  id="btnActualizar"
+  class="btn-action-primary"
+  type="button"
+>
+  <span data-i18n="seguimientoActualizar">
+    Actualizar Estado
+  </span>
+</button>
+
+<button
+  id="btnDescargar"
+  class="btn-action-primary"
+  type="button"
+>
+  <span data-i18n="seguimientoDescargar">
+    Descargar solicitud
+  </span>
+</button>
+
+
+<button
+  id="btnDesistir"
+  class="btn-action-danger"
+  type="button"
+>
+  <span data-i18n="seguimientoDesistir">
+    Desistir de la solicitud
+  </span>
+</button>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
+
+</EstadoUI>
+
+<script>
+// @ts-nocheck
+
+import jsPDF from 'jspdf';
+
+import {
+  obtenerIdioma,
+  cambiarIdioma,
+  aplicarTraducciones,
+  traducir
+} from '../../i18n/index.js';
+
+import { configurarTema } from '../../utils/tema.js';
+import { obtenerApiUrl } from '../../utils/api.js';
+
+const API = obtenerApiUrl();
+
+
+const numeroExpediente =
+  decodeURIComponent(
+    window.location.pathname
+      .split('/')
+      .pop()
+      ||
+      ''
+  );
+
+
+let expediente =
+  null;
+
+
+let intervalId = null;
+
+// Evita peticiones simultáneas al servidor.
+let cargaEnCurso = false;
+
+// Controla qué estado se muestra al usuario.
+function mostrarEstadoSeguimiento(estado) {
+  const componente = document.getElementById(
+    'estadoSeguimientoExpediente'
+  );
+
+  if (!componente) return;
+
+  componente.dataset.estado = estado;
+
+  componente.setAttribute(
+    'aria-busy',
+    estado === 'carga' ? 'true' : 'false'
+  );
+}
+
+
+// ==========================================
+// INICIO
+// ==========================================
+
+document.addEventListener(
+  'DOMContentLoaded',
+  () => {
+
+configurarEventos();
+
+const selectorIdioma = document.getElementById('selectorIdioma');
+
+if (selectorIdioma) {
+  selectorIdioma.value = obtenerIdioma();
+
+selectorIdioma.addEventListener('change', (evento) => {
+  cambiarIdioma(evento.target.value);
+
+  if (expediente) {
+    renderizarExpediente(expediente);
+  }
+});
+}
+
+aplicarTraducciones();
+
+configurarTema();
+
+cargarDatos();
+
+
+    // Igual que Angular:
+    // actualizar cada 5 segundos
+
+    intervalId =
+      setInterval(
+        cargarDatos,
+        5000
+      );
+
+  }
+);
+
+
+// ==========================================
+// EVENTOS
+// ==========================================
+
+function configurarEventos() {
+  // ESTADO VACÍO: EXPEDIENTE NO ENCONTRADO
+  const estadoSeguimiento = document.getElementById(
+    'estadoSeguimientoExpediente'
+  );
+
+  const panelVacio = estadoSeguimiento?.querySelector(
+    '[data-panel="vacio"]'
+  );
+
+  const tituloVacio = panelVacio?.querySelector('h3');
+
+  const botonVolver = panelVacio?.querySelector(
+    '[data-accion="limpiar"]'
+  );
+
+  if (tituloVacio) {
+    tituloVacio.textContent = 'Expediente no encontrado';
+  }
+
+  if (botonVolver) {
+    botonVolver.textContent = 'Volver a consultar';
+
+    botonVolver.addEventListener('click', () => {
+      window.location.href = '/consulta';
+    });
+  }
+  document
+    .getElementById(
+      'btnVolver'
+    )
+    .addEventListener(
+      'click',
+      volverInicio
+    );
+
+
+// Reintentar desde el componente EstadoUI.
+document
+  .getElementById('estadoSeguimientoExpediente')
+  ?.querySelector('[data-accion="reintentar"]')
+  ?.addEventListener('click', () => {
+    cargarDatos();
+  });
+
+
+  document
+    .getElementById(
+      'btnActualizar'
+    )
+    .addEventListener(
+      'click',
+      async () => {
+
+const actualizado = await cargarDatos();
+
+if (actualizado) {
+  window.mostrarModalSistema({ titulo: "Operación completada", mensaje: traducir('seguimientoEstadoActualizado'), tipo: "exito", textoAceptar: "Entendido" });
+}
+
+      }
+    );
+
+
+  document
+    .getElementById(
+      'btnDescargar'
+    )
+    .addEventListener(
+      'click',
+      descargarSolicitud
+    );
+
+
+  document
+    .getElementById(
+      'btnDesistir'
+    )
+    .addEventListener(
+      'click',
+      desistirSolicitud
+    );
+
+}
+
+
+// ==========================================
+// CARGAR DATOS
+// ==========================================
+
+async function cargarDatos() {
+
+  // Evitar peticiones simultáneas.
+  if (cargaEnCurso) {
+    return false;
+  }
+
+  cargaEnCurso = true;
+
+  // Mostrar carga solamente si todavía
+  // no tenemos un expediente visible.
+  if (!expediente) {
+    mostrarEstadoSeguimiento('carga');
+  }
+
+  try {
+
+    if (!numeroExpediente.trim()) {
+      expediente = null;
+      mostrarEstadoSeguimiento('vacio');
+      return false;
+    }
+
+    const respuesta = await fetch(
+      `${API}/solicitudes/buscar/${encodeURIComponent(
+        numeroExpediente
+      )}`
+    );
+
+    // Expediente inexistente.
+    if (respuesta.status === 404) {
+      expediente = null;
+      mostrarEstadoSeguimiento('vacio');
+      return false;
+    }
+
+    // Error de conexión o del servidor.
+    if (!respuesta.ok) {
+      throw new Error(
+        `Error del servidor: ${respuesta.status}`
+      );
+    }
+
+    const datos = await respuesta.json();
+
+    // Validar la respuesta antes de mostrarla.
+    if (
+      !datos ||
+      typeof datos !== 'object' ||
+      Array.isArray(datos) ||
+      !datos.numeroExpediente
+    ) {
+      throw new Error(
+        'El servidor devolvió un expediente inválido.'
+      );
+    }
+
+    // Actualizar el expediente correctamente.
+    renderizarExpediente(datos);
+    expediente = datos;
+
+    mostrarEstadoSeguimiento('ideal');
+
+    return true;
+
+  } catch (error) {
+
+    console.error(
+      'Error consultando expediente:',
+      error
+    );
+
+    // Si ya había datos, conservarlos visibles
+    // durante un fallo temporal de actualización.
+    if (expediente) {
+      mostrarEstadoSeguimiento('ideal');
+    } else {
+      mostrarEstadoSeguimiento('error');
+    }
+
+    return false;
+
+  } finally {
+
+    cargaEnCurso = false;
+
+  }
+}
+
+
+// ==========================================
+// RENDER PRINCIPAL
+// ==========================================
+
+function renderizarExpediente(
+  e
+) {
+
+  const fecha =
+    e.fechaPresentacion
+    ||
+    e.fechaCreacion;
+
+
+document.getElementById(
+  'tituloExpediente'
+).textContent =
+  `${traducir('seguimientoExpediente')} ${e.numeroExpediente}`;
+
+
+document.getElementById(
+  'fechaPresentacion'
+).textContent =
+  `${traducir('seguimientoFechaPresentacion')}: ${formatearFecha(
+    fecha
+  )}`;
+
+
+  document.getElementById(
+    'solicitanteNombre'
+  ).textContent =
+    nombrePersona(
+      e.solicitante
+    );
+
+
+  document.getElementById(
+    'invitadoNombre'
+  ).textContent =
+    nombrePersona(
+      e.invitado
+    );
+
+
+document.getElementById(
+  'materia'
+).textContent =
+  traducirMateria(e.materiaConciliable);
+
+
+document.getElementById(
+  'modalidad'
+).textContent =
+  traducirModalidad(e.modalidad);
+
+
+document.getElementById(
+  'fechaTimeline'
+).innerHTML =
+  `${traducir('seguimientoSolicitudRecibida')}<br>${formatearFecha(
+    fecha
+  )}`;
+
+
+  renderizarConciliador(
+    e
+  );
+
+
+  renderizarAudiencia(
+    e
+  );
+
+
+renderizarTimeline(
+  e
+);
+
+
+  renderizarNotificaciones(
+    e
+  );
+
+
+ document.getElementById(
+  'observacion'
+).textContent =
+  e.observacion
+  ||
+  traducir('seguimientoMensajeObservacion');
+}
+
+
+// ==========================================
+// CONCILIADOR
+// ==========================================
+
+function renderizarConciliador(
+  e
+) {
+
+  const contenedor =
+    document.getElementById(
+      'conciliadorInfo'
+    );
+
+
+  if (
+    !e.conciliador
+  ) {
+
+    contenedor.innerHTML =
+      `
+<div class="d-flex align-items-center mt-1">
+  <i
+    class="bi bi-hourglass-split me-2 fs-5"
+    style="color:#38bdf8;"
+  ></i>
+
+  <span
+    class="fs-5 fw-semibold"
+    style="color:#38bdf8;"
+  >
+    ${traducir('seguimientoPendienteAsignacion')}
+  </span>
+</div>
+      `;
+
+    return;
+
+  }
+
+
+  const c =
+    e.conciliador;
+
+
+  const nombre =
+    c.nombres
+      ?
+      `${c.nombres} ${c.apellidos || ''}`
+      :
+      c.nombreCompleto
+      ||
+      c.nombre_completo
+      ||
+      c.nombre
+      ||
+      traducir('seguimientoConciliadorAsignado');
+
+
+  contenedor.innerHTML =
+    `
+      <div class="d-flex align-items-center">
+        <i
+          class="bi bi-person-check-fill me-2 fs-4 text-success"
+        ></i>
+
+        <strong class="fs-5 text-white">
+          ${escapeHtml(nombre)}
+        </strong>
+      </div>
+
+      ${
+        c.nroRegistro
+          ?
+          `
+            <div class="small text-muted ms-5 mt-1">
+${traducir('seguimientoNumeroRegistro')} ${escapeHtml(c.nroRegistro)}
+            </div>          `
+          :
+          ''
+      }
+    `;
+
+}
+
+
+// ==========================================
+// AUDIENCIA
+// ==========================================
+
+function renderizarAudiencia(
+  e
+) {
+
+  const contenedor =
+    document.getElementById(
+      'audienciaInfo'
+    );
+
+
+  const audiencia =
+    e.audiencia
+    ||
+    (
+      Array.isArray(
+        e.audiencias
+      )
+      &&
+      e.audiencias.length
+        ?
+        e.audiencias[
+          e.audiencias.length - 1
+        ]
+        :
+        null
+    );
+
+
+  if (
+    !audiencia
+    ||
+    !audiencia.fechaAudiencia
+  ) {
+
+    contenedor.innerHTML =
+      `
+<span class="text-muted fst-italic">
+  ${traducir('seguimientoPorProgramar')}
+</span>
+      `;
+
+    return;
+
+  }
+
+
+  const hora =
+    audiencia.horaAudiencia
+    ?
+    audiencia.horaAudiencia.substring(
+      0,
+      5
+    )
+    :
+    '';
+
+
+  contenedor.innerHTML =
+    `
+      <div>
+        <i
+          class="bi bi-calendar-check text-warning me-2"
+        ></i>
+
+        ${formatearFecha(
+          audiencia.fechaAudiencia
+        )}
+
+        ${
+          hora
+            ?
+            `
+              <span
+                class="ms-2 badge bg-dark text-warning border border-warning"
+              >
+                ${escapeHtml(hora)}
+              </span>
+            `
+            :
+            ''
+        }
+      </div>
+    `;
+
+}
+
+
+// ==========================================
+// TIMELINE
+// ==========================================
+
+function renderizarTimeline(e) {
+
+  const estado = e.estado;
+
+  const cancelada = estado === 'CANCELADO';
+
+  const desistida =
+    cancelada &&
+    /usuario desisti[oó]/i.test(e.observacion || '');
+
+  actualizarPaso(
+    'stepAprobada',
+    'iconAprobada',
+    'tituloAprobada',
+    isStateAfterOrEqual(estado, 'APROBADA')
+  );
+
+  actualizarPaso(
+    'stepAudiencia',
+    'iconAudiencia',
+    'tituloAudiencia',
+    isStateAfterOrEqual(estado, 'AUDIENCIA_PROGRAMADA')
+  );
+
+  actualizarPaso(
+    'stepFinalizada',
+    'iconFinalizada',
+    'tituloFinalizada',
+    isStateAfterOrEqual(estado, 'FINALIZADA')
+  );
+
+  const timeline = document.querySelector('.timeline');
+  const pasoFinal = document.getElementById('stepFinalizada');
+  const tituloFinal = document.getElementById('tituloFinalizada');
+  const iconoFinal = document.querySelector('#iconFinalizada i');
+  const descripcionFinal = pasoFinal?.querySelector('small');
+
+  timeline?.classList.toggle('timeline-cancelada', cancelada);
+  pasoFinal?.classList.toggle('cancelada', cancelada);
+
+  const claveTitulo = desistida
+    ? 'seguimientoSolicitudDesistida'
+    : cancelada
+      ? 'seguimientoSolicitudCancelada'
+      : 'seguimientoFinalizada';
+
+  const claveDescripcion = desistida
+    ? 'seguimientoDescripcionDesistida'
+    : cancelada
+      ? 'seguimientoDescripcionCancelada'
+      : 'seguimientoProcesoConcluido';
+
+  if (tituloFinal) {
+    tituloFinal.setAttribute('data-i18n', claveTitulo);
+    tituloFinal.textContent = traducir(claveTitulo);
+  }
+
+  if (descripcionFinal) {
+    descripcionFinal.setAttribute('data-i18n', claveDescripcion);
+    descripcionFinal.textContent = traducir(claveDescripcion);
+  }
+
+  if (iconoFinal) {
+    iconoFinal.className = cancelada
+      ? 'bi bi-x-circle-fill'
+      : 'bi bi-flag';
+  }
+}
+
+function actualizarPaso(
+  stepId,
+  iconId,
+  tituloId,
+  activo
+) {
+
+  const step =
+    document.getElementById(
+      stepId
+    );
+
+
+  const icon =
+    document.getElementById(
+      iconId
+    );
+
+
+  const titulo =
+    document.getElementById(
+      tituloId
+    );
+
+
+  step.classList.toggle(
+    'active',
+    activo
+  );
+
+
+  icon.classList.toggle(
+    'text-green',
+    activo
+  );
+
+
+  icon.classList.toggle(
+    'text-muted',
+    !activo
+  );
+
+
+  titulo.classList.toggle(
+    'text-green',
+    activo
+  );
+
+
+  titulo.classList.toggle(
+    'text-white',
+    !activo
+  );
+
+}
+
+
+function isStateAfterOrEqual(
+  current,
+  target
+) {
+
+  if (
+    !current
+  ) {
+
+    return false;
+
+  }
+
+
+  if (
+    current === target
+  ) {
+
+    return true;
+
+  }
+
+
+  if (
+    target === 'APROBADA'
+  ) {
+
+    return [
+      'APROBADA',
+      'APROBADO',
+      'ASIGNADO',
+      'PROGRAMADO',
+      'NOTIFICADO',
+      'AUDIENCIA_PROGRAMADA',
+      'EN_AUDIENCIA',
+      'PENDIENTE_FIRMA',
+      'PENDIENTE_ACTA',
+      'CONCLUIDO',
+      'CONCLUIDO_SIN_ACUERDO',
+      'FINALIZADA',
+      'CONCILIADA',
+      'NO_ACUERDO'
+    ].includes(
+      current
+    );
+
+  }
+
+
+  if (
+    target === 'AUDIENCIA_PROGRAMADA'
+  ) {
+
+    return [
+      'PROGRAMADO',
+      'NOTIFICADO',
+      'AUDIENCIA_PROGRAMADA',
+      'EN_AUDIENCIA',
+      'PENDIENTE_FIRMA',
+      'PENDIENTE_ACTA',
+      'CONCLUIDO',
+      'CONCLUIDO_SIN_ACUERDO',
+      'FINALIZADA',
+      'CONCILIADA',
+      'NO_ACUERDO'
+    ].includes(
+      current
+    );
+
+  }
+
+
+  if (
+    target === 'FINALIZADA'
+  ) {
+
+    return [
+      'CONCLUIDO',
+      'CONCLUIDO_SIN_ACUERDO',
+      'FINALIZADA',
+      'CONCILIADA',
+      'NO_ACUERDO',
+      'CANCELADO'
+    ].includes(
+      current
+    );
+
+  }
+
+
+  return false;
+
+}
+
+
+// ==========================================
+// NOTIFICACIONES
+// ==========================================
+
+function renderizarNotificaciones(
+  e
+) {
+
+  const aprobada =
+    isStateAfterOrEqual(
+      e.estado,
+      'APROBADA'
+    );
+
+
+  document.getElementById(
+    'notificacionAprobada'
+  ).style.display =
+    aprobada
+      ?
+      'block'
+      :
+      'none';
+
+
+  const audiencia =
+    e.audiencia
+    ||
+    (
+      Array.isArray(
+        e.audiencias
+      )
+      &&
+      e.audiencias.length
+        ?
+        e.audiencias[
+          e.audiencias.length - 1
+        ]
+        :
+        null
+    );
+
+
+  const tarjeta =
+    document.getElementById(
+      'notificacionAudiencia'
+    );
+
+
+  if (
+    !audiencia
+    ||
+    !audiencia.fechaAudiencia
+  ) {
+
+    tarjeta.style.display =
+      'none';
+
+    return;
+
+  }
+
+
+  tarjeta.style.display =
+    'block';
+
+
+  const hora =
+    audiencia.horaAudiencia
+    ?
+    audiencia.horaAudiencia.substring(
+      0,
+      5
+    )
+    :
+    '';
+
+
+document.getElementById(
+  'textoNotifAudiencia'
+).textContent =
+  `${traducir('seguimientoAudienciaPara')} ${formatearFecha(
+    audiencia.fechaAudiencia
+  )}${hora ? ` ${traducir('seguimientoALas')} ${hora}` : ''}.`;
+
+
+  document.getElementById(
+    'fechaNotifAudiencia'
+  ).textContent =
+    formatearFecha(
+      e.fechaPresentacion
+      ||
+      e.fechaCreacion
+    );
+
+}
+
+
+// ==========================================
+// DESCARGAR SOLICITUD
+// ==========================================
+
+function descargarSolicitud() {
+
+  if (
+    !expediente
+  ) {
+
+    return;
+
+  }
+
+
+  const e =
+    expediente;
+
+
+  const doc =
+    new jsPDF();
+
+
+  doc.setFont(
+    'helvetica',
+    'bold'
+  );
+
+
+  doc.setFontSize(
+    18
+  );
+
+
+  doc.setTextColor(
+    220,
+    53,
+    69
+  );
+
+
+  doc.text(
+    'CENTRO DE CONCILIACIÓN ESPERANZA VIVA',
+    105,
+    20,
+    {
+      align:
+        'center'
+    }
+  );
+
+
+  doc.setFontSize(
+    12
+  );
+
+
+  doc.setTextColor(
+    0,
+    0,
+    0
+  );
+
+
+  doc.text(
+    `Solicitud de Conciliación N° ${e.numeroExpediente}`,
+    105,
+    30,
+    {
+      align:
+        'center'
+    }
+  );
+
+
+  let y =
+    50;
+
+
+  doc.setFont(
+    'helvetica',
+    'bold'
+  );
+
+
+  doc.text(
+    'DATOS DEL SOLICITANTE:',
+    20,
+    y
+  );
+
+
+  y +=
+    10;
+
+
+  doc.setFont(
+    'helvetica',
+    'normal'
+  );
+
+
+  doc.text(
+    `Nombre: ${nombrePersona(
+      e.solicitante
+    )}`,
+    20,
+    y
+  );
+
+
+  y +=
+    7;
+
+
+  doc.text(
+    `DNI: ${e.solicitante?.dni || 'No registrado'}`,
+    20,
+    y
+  );
+
+
+  y +=
+    7;
+
+
+  doc.text(
+    `Dirección: ${e.solicitante?.domicilio || 'No registrada'}`,
+    20,
+    y
+  );
+
+
+  y +=
+    15;
+
+
+  doc.setFont(
+    'helvetica',
+    'bold'
+  );
+
+
+  doc.text(
+    'DATOS DEL INVITADO:',
+    20,
+    y
+  );
+
+
+  y +=
+    10;
+
+
+  doc.setFont(
+    'helvetica',
+    'normal'
+  );
+
+
+  doc.text(
+    `Nombre: ${nombrePersona(
+      e.invitado
+    )}`,
+    20,
+    y
+  );
+
+
+  y +=
+    7;
+
+
+  doc.text(
+    `DNI: ${e.invitado?.dni || 'No registrado'}`,
+    20,
+    y
+  );
+
+
+  y +=
+    7;
+
+
+  doc.text(
+    `Dirección: ${e.invitado?.domicilio || 'No registrada'}`,
+    20,
+    y
+  );
+
+
+  y +=
+    15;
+
+
+  doc.setFont(
+    'helvetica',
+    'bold'
+  );
+
+
+  doc.text(
+    'DETALLES DE LA SOLICITUD:',
+    20,
+    y
+  );
+
+
+  y +=
+    10;
+
+
+  doc.setFont(
+    'helvetica',
+    'normal'
+  );
+
+
+  doc.text(
+    `Materia: ${e.materiaConciliable || 'No registrada'}`,
+    20,
+    y
+  );
+
+
+  y +=
+    7;
+
+
+  doc.text(
+    `Fecha de Presentación: ${formatearFecha(
+      e.fechaPresentacion
+      ||
+      e.fechaCreacion
+    )}`,
+    20,
+    y
+  );
+
+
+  y +=
+    7;
+
+
+  doc.text(
+    `Estado Actual: ${e.estado}`,
+    20,
+    y
+  );
+
+
+  if (
+    e.hechos
+  ) {
+
+    y +=
+      15;
+
+
+    doc.setFont(
+      'helvetica',
+      'bold'
+    );
+
+
+    doc.text(
+      'DESCRIPCIÓN DE LOS HECHOS:',
+      20,
+      y
+    );
+
+
+    y +=
+      10;
+
+
+    doc.setFont(
+      'helvetica',
+      'normal'
+    );
+
+
+    const hechos =
+      doc.splitTextToSize(
+        e.hechos,
+        170
+      );
+
+
+    doc.text(
+      hechos,
+      20,
+      y
+    );
+
+  }
+
+
+  doc.save(
+    `Solicitud_${e.numeroExpediente}.pdf`
+  );
+
+}
+
+
+// ==========================================
+// DESISTIR
+// ==========================================
+
+async function desistirSolicitud() {
+
+  if (
+    !expediente
+  ) {
+
+    return;
+
+  }
+
+
+const confirmar =
+  await window.mostrarModalSistema({ titulo: "Confirmar desistimiento", mensaje: traducir("seguimientoConfirmarDesistir"), tipo: "confirmar", confirmar: true, textoAceptar: "Confirmar", textoCancelar: "Cancelar" });
+
+  if (
+    !confirmar
+  ) {
+
+    return;
+
+  }
+
+
+  try {
+
+    const respuesta =
+      await fetch(
+        `${API}/solicitudes/${expediente.id}/estado`,
+        {
+
+          method:
+            'PUT',
+
+          headers: {
+            'Content-Type':
+              'application/json'
+          },
+
+          body:
+            JSON.stringify({
+              estado:
+                'CANCELADO',
+
+              observacion:
+                'Usuario desistió de la solicitud vía web'
+            })
+
+        }
+      );
+
+
+    const resultado =
+      await respuesta.json();
+
+
+    if (
+      !respuesta.ok
+    ) {
+
+throw new Error(
+  resultado.mensaje
+  ||
+  traducir('seguimientoErrorCancelar')
+);
+
+    }
+
+
+window.mostrarModalSistema({ titulo: "Aviso", mensaje: traducir('seguimientoCancelacionExitosa'), tipo: "info", textoAceptar: "Entendido" });
+
+
+    await cargarDatos();
+
+  }
+
+  catch (error) {
+
+    console.error(
+      'Error al desistir:',
+      error
+    );
+
+
+window.mostrarModalSistema({ titulo: "No se pudo completar", mensaje: traducir('seguimientoErrorDesistir'), tipo: "error", textoAceptar: "Entendido" });
+
+  }
+
+}
+
+
+// ==========================================
+// VISTAS
+// ==========================================
+// Los estados Carga, Vacío, Error e Ideal
+// son administrados por mostrarEstadoSeguimiento()
+// mediante el componente reutilizable EstadoUI.
+
+// ==========================================
+// HELPERS
+// ==========================================
+// ==========================================
+// TRADUCIR VALORES DEL EXPEDIENTE
+// ==========================================
+
+function traducirMateria(valor) {
+  if (!valor) {
+    return traducir('seguimientoNoRegistrada');
+  }
+
+  const normalizado = String(valor)
+    .trim()
+    .toUpperCase();
+
+  const materias = {
+    'FAMILIA': 'materiaFamilia',
+    'CIVIL': 'materiaCivil',
+    'CONTRATACIONES CON EL ESTADO': 'materiaEstado'
+  };
+
+  const clave = materias[normalizado];
+
+  return clave ? traducir(clave) : valor;
+}
+
+function traducirModalidad(valor) {
+  const normalizado = String(valor || 'Presencial')
+    .trim()
+    .toUpperCase();
+
+  const modalidades = {
+    'PRESENCIAL': 'modalidadPresencial',
+    'VIRTUAL': 'modalidadVirtual'
+  };
+
+  const clave = modalidades[normalizado];
+
+  return clave ? traducir(clave) : valor;
+}
+function volverInicio() {
+
+  if (
+    intervalId
+  ) {
+
+    clearInterval(
+      intervalId
+    );
+
+  }
+
+
+  window.location.href =
+    '/consulta';
+
+}
+
+
+function nombrePersona(
+  persona
+) {
+
+  if (
+    !persona
+  ) {
+
+    return traducir('seguimientoNoRegistrado')
+
+  }
+
+
+  return `${persona.nombres || ''} ${persona.apellidos || ''}`.trim()
+    ||
+    traducir('seguimientoNoRegistrado')
+
+}
+
+
+function formatearFecha(
+  fecha
+) {
+
+if (!fecha) {
+  return traducir('seguimientoNoRegistrada');
+}
+
+
+  const soloFecha =
+    String(
+      fecha
+    ).substring(
+      0,
+      10
+    );
+
+
+  const partes =
+    soloFecha.split(
+      '-'
+    );
+
+
+  if (
+    partes.length !== 3
+  ) {
+
+    return soloFecha;
+
+  }
+
+
+  return `${partes[2]}/${partes[1]}/${partes[0]}`;
+
+}
+
+
+function escapeHtml(
+  texto
+) {
+
+  return String(
+    texto
+    ||
+    ''
+  )
+    .replaceAll(
+      '&',
+      '&amp;'
+    )
+    .replaceAll(
+      '<',
+      '&lt;'
+    )
+    .replaceAll(
+      '>',
+      '&gt;'
+    )
+    .replaceAll(
+      '"',
+      '&quot;'
+    )
+    .replaceAll(
+      "'",
+      '&#039;'
+    );
+
+}
+
+</script>
+
+
+<style is:global>
+
+* {
+  box-sizing:border-box;
+}
+
+
+body {
+  margin:0;
+  background:#121212;
+}
+
+
+.dashboard-container {
+  background-color:#121212;
+  min-height:100vh;
+  color:white;
+  font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+  padding-bottom:50px;
+}
+
+
+/* HEADER */
+
+header {
+  border-bottom:1px solid #333;
+  padding:15px 30px;
+}
+
+
+.logo-text h5 {
+  color:#ffc107;
+  font-weight:700;
+  letter-spacing:.5px;
+}
+
+
+.btn-volver {
+  border:1px solid #ffc107;
+  color:#ffc107;
+  background:transparent;
+  padding:8px 20px;
+  border-radius:5px;
+  text-decoration:none;
+  font-size:1rem;
+  font-weight:600;
+  transition:all .3s;
+}
+
+
+.btn-volver:hover {
+  background:#ffc107;
+  color:#121212;
+}
+
+
+/* CARDS */
+
+.custom-card {
+  background-color:#1e1e1e;
+  border-radius:12px;
+  border:1px solid #333;
+  box-shadow:0 4px 6px rgba(0,0,0,.3);
+}
+
+
+.card-title {
+  color:#ffc107;
+  font-weight:bold;
+  font-size:1.4rem;
+  margin-bottom:20px;
+}
+
+
+.section-label {
+  color:#ffc107;
+  font-size:.95rem;
+  font-weight:600;
+  margin-bottom:5px;
+  display:block;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
+
+
+.section-value {
+  color:#fff;
+  font-size:1.15rem;
+  margin-bottom:20px;
+  line-height:1.4;
+}
+
+
+/* TIMELINE */
+
+.timeline {
+  position:relative;
+  padding-left:20px;
+  border-left:2px solid #333;
+  margin-left:10px;
+}
+
+
+.timeline-item {
+  position:relative;
+  margin-bottom:25px;
+  padding-left:25px;
+}
+
+
+.timeline-item::before {
+  content:'';
+  position:absolute;
+  left:-26px;
+  top:5px;
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background-color:#333;
+  border:2px solid #555;
+  z-index:3;
+}
+
+
+.timeline-item.active::before {
+  background-color:#4dfd8c;
+  border-color:#4dfd8c;
+  box-shadow:0 0 10px #4dfd8c;
+}
+
+
+.timeline-item.current::before {
+  background-color:#ffc107;
+  border-color:#ffc107;
+  box-shadow:0 0 10px #ffc107;
+}
+
+
+.timeline-icon {
+  position:absolute;
+  left:0;
+  top:0;
+  font-size:1.4rem;
+  background:transparent;
+  padding:0;
+  z-index:2;
+}
+
+
+.text-green {
+  color:#4dfd8c !important;
+}
+
+
+.text-yellow {
+  color:#ffc107;
+}
+
+
+.text-muted {
+  color:#b0b0b0 !important;
+}
+
+
+/* NOTIFICACIONES */
+
+.notif-card {
+  background-color:#121212;
+  border:1px solid #ffc107;
+  border-left:5px solid #ffc107;
+  border-radius:8px;
+  padding:15px;
+  margin-bottom:15px;
+}
+
+
+.notif-title {
+  color:#fff;
+  font-weight:bold;
+  font-size:1.1rem;
+  margin-bottom:8px;
+}
+
+
+.notif-body {
+  color:#e0e0e0;
+  font-size:1rem;
+  line-height:1.5;
+}
+
+
+.notif-date {
+  color:#999;
+  font-size:.85rem;
+  margin-top:8px;
+  display:block;
+  text-align:right;
+}
+
+
+/* ACCIONES */
+
+.btn-action-primary {
+  width:100%;
+  padding:12px;
+  border:2px solid #ffc107;
+  color:#ffc107;
+  background:transparent;
+  border-radius:8px;
+  font-weight:700;
+  font-size:1.1rem;
+  margin-bottom:15px;
+  transition:all .3s;
+  text-transform:uppercase;
+}
+
+
+.btn-action-primary:hover {
+  background:#ffc107;
+  color:#000;
+  transform:translateY(-2px);
+  box-shadow:0 4px 8px rgba(255,193,7,.3);
+}
+
+
+.btn-action-danger {
+  width:100%;
+  padding:12px;
+  border:2px solid #ff858d;
+  color:#ff858d;
+  background:transparent;
+  border-radius:8px;
+  font-weight:700;
+  font-size:1rem;
+  transition:all .3s;
+  text-transform:uppercase;
+}
+
+
+.btn-action-danger:hover {
+  background:#ff858d;
+  color:#121212;
+}
+
+
+/* CARGA */
+
+.pantalla-cargando {
+  min-height:100vh;
+  background:#121212;
+
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width:768px) {
+
+  header {
+    padding:15px;
+    gap:15px;
+    flex-wrap:wrap;
+  }
+
+}
+/* ==========================================
+   TAREA 7 - MODO CLARO ESPERANZA VIVA
+   SEGUIMIENTO DEL EXPEDIENTE
+   ========================================== */
+
+html[data-tema="claro"] {
+  --ev-fondo: #edece7;
+  --ev-tarjeta: #faf9f5;
+  --ev-texto: #252525;
+  --ev-secundario: #525252;
+  --ev-acento: #765300;
+  --ev-borde: #d4cfc2;
+}
+
+/* BOTÓN DE TEMA EN MODO OSCURO */
+
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 12px;
+  background: #171717;
+  color: #ffc107;
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-tema:hover {
+  background: #333333;
+}
+
+/* FONDOS GENERALES */
+
+html[data-tema="claro"] body,
+html[data-tema="claro"] .dashboard-container,
+html[data-tema="claro"] .pantalla-cargando {
+  background: var(--ev-fondo);
+  color: var(--ev-texto);
+}
+
+html[data-tema="claro"] header {
+  background: #f6f4ee;
+  border-bottom-color: var(--ev-borde);
+}
+
+/* TARJETAS */
+
+html[data-tema="claro"] .custom-card {
+  background: var(--ev-tarjeta);
+  color: var(--ev-texto);
+  border-color: var(--ev-borde);
+  box-shadow: 0 4px 14px rgba(55, 45, 20, 0.07);
+}
+
+/* TEXTOS Y TÍTULOS */
+
+html[data-tema="claro"] .text-white,
+html[data-tema="claro"] .section-value {
+  color: #252525 !important;
+}
+
+html[data-tema="claro"] .text-warning,
+html[data-tema="claro"] .card-title,
+html[data-tema="claro"] .section-label {
+  color: #765300 !important;
+}
+
+html[data-tema="claro"] .text-muted {
+  color: #525252 !important;
+}
+
+html[data-tema="claro"] .border-secondary {
+  border-color: #c2bba9 !important;
+}
+
+/* LÍNEA DE TIEMPO */
+
+html[data-tema="claro"] .timeline {
+  border-left-color: #c2bba9;
+}
+
+html[data-tema="claro"] .timeline-icon {
+  background: transparent;
+}
+
+html[data-tema="claro"] .timeline-item::before {
+  background: #cbd5e1;
+  border-color: #94a3b8;
+}
+
+html[data-tema="claro"] .timeline-item.active::before {
+  background: #23975a;
+  border-color: #187443;
+  box-shadow: 0 0 0 3px rgba(35, 151, 90, 0.15);
+}
+
+html[data-tema="claro"] .timeline-item.current::before {
+  background: #ffd600;
+  border-color: #b78a18;
+  box-shadow: 0 0 0 3px rgba(255, 214, 0, 0.2);
+}
+
+html[data-tema="claro"] .text-green {
+  color: #187443 !important;
+}
+
+html[data-tema="claro"] .text-yellow {
+  color: #765300 !important;
+}
+
+/* NOTIFICACIONES */
+
+html[data-tema="claro"] .notif-card {
+  background: #fff4d9;
+  border-color: #dec88c;
+  border-left: 5px solid #e9ab00;
+}
+
+html[data-tema="claro"] .notif-title {
+  color: #765300 !important;
+}
+
+html[data-tema="claro"] .notif-body {
+  color: #252525;
+}
+
+html[data-tema="claro"] .notif-date {
+  color: #525252;
+}
+
+/* BOTONES PRINCIPALES */
+
+html[data-tema="claro"] .btn-action-primary {
+  background: #ffd600;
+  color: #171717;
+  border: 2px solid #c99e00;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] .btn-action-primary:hover {
+  background: #f5c900;
+  color: #171717;
+  border-color: #a67f00;
+}
+
+html[data-tema="claro"] .btn-action-primary:active {
+  background: #e8bd00;
+  color: #171717;
+}
+
+/* DESISTIR: ACCIÓN DE RIESGO */
+
+html[data-tema="claro"] .btn-action-danger {
+  background: #fff1f2;
+  color: #9f1239;
+  border: 2px solid #be123c;
+}
+
+html[data-tema="claro"] .btn-action-danger:hover {
+  background: #be123c;
+  color: #ffffff;
+}
+
+html[data-tema="claro"] .btn-action-danger:active {
+  background: #9f1239;
+  color: #ffffff;
+}
+
+/* VOLVER AL INICIO */
+
+html[data-tema="claro"] .btn-volver {
+  background: #fff4cf;
+  color: #674900;
+  border-color: #b78a18;
+}
+
+html[data-tema="claro"] .btn-volver:hover,
+html[data-tema="claro"] .btn-volver:active {
+  background: #f7e5aa;
+  color: #4d3700;
+  border-color: #98700c;
+}
+
+/* CAMBIAR TEMA */
+
+html[data-tema="claro"] .btn-tema {
+  background: #fff0bf;
+  color: #674900;
+  border-color: #b78a18;
+}
+
+html[data-tema="claro"] .btn-tema:hover {
+  background: #ffe49a;
+}
+
+/* SELECTOR DE IDIOMA */
+
+#selectorIdioma {
+  min-width: 145px;
+  max-width: 100%;
+}
+
+html[data-tema="claro"] #selectorIdioma {
+  background: #fff8e7 !important;
+  color: #674900 !important;
+  border-color: #b78a18 !important;
+}
+
+/* HORA DE AUDIENCIA */
+
+html[data-tema="claro"] .badge.bg-dark {
+  background: #fff0bf !important;
+  color: #674900 !important;
+  border-color: #b78a18 !important;
+}
+
+/* EXPEDIENTE NO ENCONTRADO */
+
+html[data-tema="claro"] #vistaNoEncontrado {
+  color: #252525;
+}
+
+html[data-tema="claro"] #tituloErrorExpediente {
+  color: #b91c1c !important;
+}
+
+html[data-tema="claro"] #btnVolverError {
+  background: #ffd600;
+  color: #171717;
+  border-color: #c99e00;
+}
+
+html[data-tema="claro"] #btnVolverError:hover {
+  background: #f5c900;
+}
+
+/* CARGANDO EXPEDIENTE */
+
+html[data-tema="claro"] .pantalla-cargando .text-warning {
+  color: #765300 !important;
+}
+
+/* FOCO ACCESIBLE */
+
+.btn-tema:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+html[data-tema="claro"] .btn-tema:focus-visible,
+html[data-tema="claro"] .btn-volver:focus-visible,
+html[data-tema="claro"] .btn-action-primary:focus-visible,
+html[data-tema="claro"] .btn-action-danger:focus-visible,
+html[data-tema="claro"] #btnVolverError:focus-visible,
+html[data-tema="claro"] #selectorIdioma:focus-visible {
+  outline: 3px solid #252525 !important;
+  outline-offset: 3px;
+}
+
+/* ENCABEZADO ADAPTABLE */
+
+header {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+header .controles-seguimiento {
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  header {
+    justify-content: center !important;
+  }
+
+  header .controles-seguimiento {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .btn-tema {
+    min-height: 42px;
+    min-width: 42px;
+    padding: 8px;
+  }
+
+  .btn-tema span {
+    display: none;
+  }
+}
+/* ==========================================
+   PASO 49 - ESTADO LÍMITE / OVERFLOW
+   Seguimiento del expediente
+   ========================================== */
+
+.dashboard-container {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.dashboard-container .custom-card,
+.dashboard-container .col-lg-8,
+.dashboard-container .col-lg-4 {
+  min-width: 0;
+}
+
+.dashboard-container .section-value,
+.dashboard-container .notif-body,
+.dashboard-container .notif-title,
+.dashboard-container .card-title {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.dashboard-container .timeline {
+  min-width: 0;
+}
+
+.dashboard-container .timeline-item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-container .btn-action-primary,
+.dashboard-container .btn-action-danger {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 576px) {
+  .dashboard-container .custom-card {
+    padding: 18px !important;
+  }
+
+  .dashboard-container .section-value {
+    font-size: 1rem;
+  }
+
+  .dashboard-container .card-title {
+    font-size: 1.15rem;
+  }
+}
+/* SEGUIMIENTO: SOLICITUD CANCELADA O DESISTIDA */
+
+.timeline .timeline-item.cancelada::before {
+  background-color: #fb7185;
+  border-color: #fb7185;
+  box-shadow: 0 0 10px rgba(251, 113, 133, 0.65);
+}
+
+.timeline .timeline-item.cancelada .timeline-icon,
+.timeline .timeline-item.cancelada h3 {
+  color: #fb7185 !important;
+}
+
+/* Las etapas no alcanzadas permanecen neutrales */
+
+.timeline.timeline-cancelada
+#stepAprobada:not(.active) h3,
+
+.timeline.timeline-cancelada
+#stepAudiencia:not(.active) h3 {
+  color: #a3a3a3 !important;
+}
+
+/* Adaptación al modo claro */
+
+html[data-tema="claro"]
+.timeline .timeline-item.cancelada::before {
+  background-color: #be123c;
+  border-color: #be123c;
+  box-shadow: 0 0 0 3px rgba(190, 18, 60, 0.15);
+}
+
+html[data-tema="claro"]
+.timeline .timeline-item.cancelada .timeline-icon,
+
+html[data-tema="claro"]
+.timeline .timeline-item.cancelada h3 {
+  color: #be123c !important;
+}
+</style>
+
+
+<script>
+  import { iniciarConexionGlobal } from '../../utils/conexion-global.js';
+
+  iniciarConexionGlobal();
+</script>
+
+<ModalSistema />
+
+<script>
+  import { mostrarModalSistema } from '../../utils/modal-sistema.js';
+  Object.assign(window, { mostrarModalSistema });
+</script>
+</body>
+</html>

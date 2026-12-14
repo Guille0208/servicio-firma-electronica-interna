@@ -1,0 +1,2583 @@
+
+---
+import EstadoUI from "../../components/EstadoUI.astro";
+import "../../styles/estados-ui.css";
+import "../../styles/menu-movil.css";
+---
+
+
+<html lang="es">
+  <head>
+   <meta charset="UTF-8" />
+
+<script is:inline>
+  try {
+    document.documentElement.dataset.tema =
+      localStorage.getItem("evTema") === "claro"
+        ? "claro"
+        : "oscuro";
+  } catch {
+    document.documentElement.dataset.tema = "oscuro";
+  }
+</script>
+    <meta name="viewport" content="width=device-width" />
+    <title>Bandeja de Solicitudes - Director</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+    />
+  </head>
+
+  <body>
+    <div id="contenidoDirector" class="admin-container" style="display:none;">
+
+      <aside class="sidebar-viva">
+        <div class="logo-section">
+         <div class="m-0 fw-bold text-dark fs-5">ESPERANZA VIVA</div>
+          <small class="text-dark fw-bold">PANEL DIRECTOR</small>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a
+            class="nav-link-viva active"
+            href="/director/bandeja-solicitudes"
+          >
+            <i class="bi bi-envelope-fill me-2"></i>
+            Solicitudes
+          </a>
+        </nav>
+
+        <div class="sidebar-footer px-3">
+          <button
+            id="btnCerrarSesion"
+            class="btn w-100 fw-bold btn-logout"
+          >
+            <i class="bi bi-box-arrow-left"></i>
+            Cerrar Sesión
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-content-viva">
+
+        <header class="d-flex justify-content-between align-items-center mb-5">
+          <div class="header-titles">
+<h1 class="text-warning fw-bold m-0 fs-2">
+  Bandeja de Solicitudes
+</h1>
+
+            <p class="text-secondary small m-0">
+              Gestión y seguimiento de expedientes
+            </p>
+          </div>
+
+<div class="d-flex align-items-center gap-3 flex-wrap controles-director">
+
+  <button
+    id="btnAlternarTema"
+    type="button"
+    class="btn-tema"
+    aria-pressed="false"
+  >
+    <i class="bi bi-sun-fill" aria-hidden="true"></i>
+    <span>Activar modo claro</span>
+  </button>
+
+  <div class="perfil-viva admin-badge">
+  <div class="perfil-viva-datos">
+    <div id="directorNombre" class="perfil-viva-nombre">Director</div>
+    <div class="perfil-viva-estado">
+      <span class="perfil-viva-punto" aria-label="En línea"></span>
+      <span class="perfil-viva-rol">Director</span>
+    </div>
+  </div>
+  <div class="perfil-viva-avatar" aria-hidden="true">
+    <i class="bi bi-person-fill"></i>
+  </div>
+</div>
+
+</div>
+        </header>
+
+        <div
+  id="errorMessage"
+  class="alert alert-danger mb-4 align-items-center"
+  style="display:none;"
+  role="alert"
+>
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          <div id="errorTexto"></div>
+        </div>
+
+        <!-- ESTADÍSTICAS -->
+        <div class="row g-4 mb-5">
+
+          <div
+            class="col"
+            data-estado="TOTAL"
+            style="cursor:pointer;"
+          >
+            <div
+              id="cardTOTAL"
+              class="glass-card stat-card d-flex justify-content-between align-items-center h-100"
+            >
+              <div>
+                <div
+                  id="statTotal"
+                  class="stat-value text-white mb-0"
+                  style="font-size:1.8rem;"
+                >
+                  0
+                </div>
+
+                <small
+                  class="text-secondary text-uppercase fw-bold"
+                  style="font-size:0.65rem;"
+                >
+                  Total
+                </small>
+              </div>
+
+              <i
+                class="bi bi-folder2-open text-white fs-3 opacity-25"
+              ></i>
+            </div>
+          </div>
+
+          <div
+            class="col"
+            data-estado="PENDIENTE"
+            style="cursor:pointer;"
+          >
+            <div
+              id="cardPENDIENTE"
+              class="glass-card stat-card d-flex justify-content-between align-items-center h-100"
+            >
+              <div>
+                <div
+                  id="statPendientes"
+                  class="stat-value text-warning mb-0"
+                  style="font-size:1.8rem;"
+                >
+                  0
+                </div>
+
+                <small
+                  class="text-secondary text-uppercase fw-bold"
+                  style="font-size:0.65rem;"
+                >
+                  Pendientes
+                </small>
+              </div>
+
+              <i
+                class="bi bi-hourglass-split text-warning fs-3 opacity-50"
+              ></i>
+            </div>
+          </div>
+
+          <div
+            class="col"
+            data-estado="OBSERVADA"
+            style="cursor:pointer;"
+          >
+            <div
+              id="cardOBSERVADA"
+              class="glass-card stat-card d-flex justify-content-between align-items-center h-100"
+            >
+              <div>
+                <div
+                  id="statObservadas"
+                  class="stat-value text-danger mb-0"
+                  style="font-size:1.8rem;"
+                >
+                  0
+                </div>
+
+                <small
+                  class="text-secondary text-uppercase fw-bold"
+                  style="font-size:0.65rem;"
+                >
+                  Observadas
+                </small>
+              </div>
+
+              <i
+                class="bi bi-exclamation-circle text-danger fs-3 opacity-50"
+              ></i>
+            </div>
+          </div>
+
+          <div
+            class="col"
+            data-estado="FINALIZADA"
+            style="cursor:pointer;"
+          >
+            <div
+              id="cardFINALIZADA"
+              class="glass-card stat-card d-flex justify-content-between align-items-center h-100"
+            >
+              <div>
+                <div
+                  id="statFinalizadas"
+                  class="stat-value text-success mb-0"
+                  style="font-size:1.8rem;"
+                >
+                  0
+                </div>
+
+                <small
+                  class="text-secondary text-uppercase fw-bold"
+                  style="font-size:0.65rem;"
+                >
+                  Éxito
+                </small>
+              </div>
+
+              <i
+                class="bi bi-check-circle-fill text-success fs-3 opacity-50"
+              ></i>
+            </div>
+          </div>
+
+          <div
+            class="col"
+            data-estado="CONCLUIDO_SIN_ACUERDO"
+            style="cursor:pointer;"
+          >
+            <div
+              id="cardCONCLUIDO_SIN_ACUERDO"
+              class="glass-card stat-card d-flex justify-content-between align-items-center h-100"
+            >
+              <div>
+                <div
+                  id="statSinAcuerdo"
+                  class="stat-value text-secondary mb-0"
+                  style="font-size:1.8rem;"
+                >
+                  0
+                </div>
+
+                <small
+                  class="text-secondary text-uppercase fw-bold"
+                  style="font-size:0.65rem;"
+                >
+                  Sin Acuerdo
+                </small>
+              </div>
+
+              <i
+                class="bi bi-x-circle text-secondary fs-3 opacity-50"
+              ></i>
+            </div>
+          </div>
+
+          <div class="col">
+            <div
+              class="glass-card d-flex justify-content-between align-items-center h-100"
+              style="border-color:#333;"
+            >
+              <div>
+                <div
+                  id="statConciliadores"
+                  class="stat-value text-primary mb-0"
+                  style="font-size:1.8rem;"
+                >
+                  0
+                </div>
+
+                <small
+                  class="text-secondary text-uppercase fw-bold"
+                  style="font-size:0.65rem;"
+                >
+                  Conciliadores
+                </small>
+              </div>
+
+              <i
+                class="bi bi-person-workspace text-primary fs-3 opacity-50"
+              ></i>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- FILTROS -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+<h2 id="tituloFiltro" class="text-white fw-bold m-0 fs-5">
+  Todos los Expedientes
+</h2>
+
+          <div
+            class="search-input-wrapper"
+            style="
+              width:300px;
+              background:#000;
+              border:1px solid #333;
+              border-radius:6px;
+              padding:0 10px;
+            "
+          >
+            <i class="bi bi-search text-secondary"></i>
+
+<input
+  id="filtroTexto"
+  type="text"
+  placeholder="Buscar por expediente, nombre..."
+  aria-label="Buscar expedientes por número o nombre"
+  class="form-control border-0 bg-transparent text-white shadow-none"
+/>
+          </div>
+        </div>
+
+<!-- ESTADOS UI REUTILIZABLES -->
+<EstadoUI
+  id="estadoBandejaDirector"
+  estadoInicial="carga"
+  mensajeVacio="No se encontraron expedientes."
+  mensajeError="No se pudieron cargar los expedientes."
+>
+  <!-- TABLA -->
+  <div class="glass-card p-0 overflow-hidden" style="height: auto;">
+          <div class="table-responsive">
+
+            <table class="table table-dark table-hover m-0 align-middle">
+              <thead class="bg-black">
+                <tr class="text-secondary small text-uppercase">
+                  <th class="ps-4 py-3">Nº Expediente</th>
+                  <th class="py-3">Solicitante</th>
+                  <th class="py-3">Invitado</th>
+                  <th class="py-3">Fecha</th>
+                  <th class="py-3">Materia</th>
+                  <th class="py-3">Estado</th>
+                  <th class="text-end pe-4 py-3">Acciones</th>
+                </tr>
+              </thead>
+
+<tbody id="tablaSolicitudes" aria-busy="true">
+  {
+    Array.from({ length: 5 }, () => (
+      <tr class="fila-skeleton" aria-hidden="true">
+        {Array.from({ length: 7 }, () => (
+          <td class="py-3">
+            <div class="skeleton-linea"></div>
+          </td>
+        ))}
+      </tr>
+    ))
+  }
+</tbody>
+            </table>
+
+          </div>
+        </div>
+
+        <!-- PAGINACIÓN DE EXPEDIENTES -->
+        <div
+          class="paginacion-expedientes"
+          aria-label="Paginación de expedientes"
+        >
+          <span
+            id="infoPaginacion"
+            class="texto-paginacion"
+            aria-live="polite"
+          >
+            Mostrando expedientes...
+          </span>
+
+          <div class="botones-paginacion">
+            <button
+              id="btnPaginaAnterior"
+              type="button"
+              class="btn btn-outline-warning"
+              disabled
+            >
+              <i class="bi bi-chevron-left"></i>
+              Anterior
+            </button>
+
+            <span id="numeroPagina">
+              Página 1 de 1
+            </span>
+
+            <button
+              id="btnPaginaSiguiente"
+              type="button"
+              class="btn btn-warning"
+              disabled
+            >
+              Siguiente
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+
+        </EstadoUI>
+
+      </main>
+    </div>
+
+
+    <script is:inline>
+     const API = (
+  window.location.hostname === 'localhost' ||
+  window.location.hostname === '127.0.0.1'
+    ? 'http://127.0.0.1:3010/api'
+    : 'http://127.0.0.1:3010/api'
+);
+// ======================================
+// RETROALIMENTACIÓN MULTIMODAL
+// ======================================
+
+let audioContext = null;
+
+
+function obtenerAudioContext() {
+
+  if (!audioContext) {
+
+    audioContext =
+      new (
+        window.AudioContext ||
+        window.webkitAudioContext
+      )();
+
+  }
+
+  return audioContext;
+
+}
+
+
+function crearTono(
+  frecuenciaInicio,
+  frecuenciaFin,
+  duracion,
+  volumen = 0.10,
+  tipo = "sine"
+) {
+
+  if (localStorage.getItem("evSonidoHabilitado") === "false") {
+    return;
+  }
+
+  const ctx =
+    obtenerAudioContext();
+
+
+  const oscillator =
+    ctx.createOscillator();
+
+
+  const gain =
+    ctx.createGain();
+
+
+  oscillator.type =
+    tipo;
+
+
+  oscillator.frequency.setValueAtTime(
+    frecuenciaInicio,
+    ctx.currentTime
+  );
+
+
+  oscillator.frequency.exponentialRampToValueAtTime(
+    frecuenciaFin,
+    ctx.currentTime + duracion
+  );
+
+
+  gain.gain.setValueAtTime(
+    volumen,
+    ctx.currentTime
+  );
+
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    ctx.currentTime + duracion
+  );
+
+
+  oscillator.connect(
+    gain
+  );
+
+
+  gain.connect(
+    ctx.destination
+  );
+
+
+  oscillator.start();
+
+
+  oscillator.stop(
+    ctx.currentTime + duracion
+  );
+
+}
+
+
+function vibrar(patron) {
+
+  if ("vibrate" in navigator) {
+
+    navigator.vibrate(
+      patron
+    );
+
+  }
+
+}
+
+
+// CONFIRMACIÓN
+function feedbackConfirmacion() {
+
+  crearTono(
+    523,
+    784,
+    0.28,
+    0.10,
+    "sine"
+  );
+
+
+  vibrar(
+    70
+  );
+
+}
+
+
+// ERROR
+function feedbackError() {
+
+  crearTono(
+    330,
+    220,
+    0.20,
+    0.16,
+    "square"
+  );
+
+
+  setTimeout(
+    () => {
+
+      crearTono(
+        260,
+        190,
+        0.20,
+        0.16,
+        "square"
+      );
+
+    },
+    220
+  );
+
+
+  vibrar(
+    [
+      180,
+      80,
+      180
+    ]
+  );
+
+}
+
+
+// CANCELACIÓN
+function feedbackCancelacion() {
+
+  crearTono(
+    600,
+    350,
+    0.55,
+    0.08,
+    "sine"
+  );
+
+
+  vibrar(
+    [
+      80,
+      120,
+      80
+    ]
+  );
+
+}
+
+/* ======================================
+   TAREA 9 - SONIDO DE PROGRESO
+   ====================================== */
+
+function feedbackProgreso() {
+
+  crearTono(
+    440,
+    470,
+    0.07,
+    0.04,
+    "sine"
+  );
+
+  vibrar(35);
+
+}
+
+// ==========================================
+// ESTADOS UI - BANDEJA DEL DIRECTOR
+// ==========================================
+
+function mostrarEstadoDirector(estado) {
+
+  const componente = document.getElementById(
+    "estadoBandejaDirector"
+  );
+
+  if (!componente) {
+    return;
+  }
+
+  componente.dataset.estado = estado;
+
+  componente.setAttribute(
+    "aria-busy",
+    estado === "carga" ? "true" : "false"
+  );
+
+}
+
+// ==========================================
+// ESTADO VACÍO - BOTÓN LIMPIAR FILTROS
+// ==========================================
+
+document.getElementById("estadoBandejaDirector")
+  ?.querySelector('[data-accion="limpiar"]')
+  ?.addEventListener("click", () => {
+
+    // Limpiar el campo de búsqueda
+    document.getElementById("filtroTexto").value = "";
+
+    // Recuperar todos los expedientes
+    filtrarPorEstado("TOTAL");
+
+  });
+
+// ==========================================
+// VARIABLES DE SOLICITUDES
+// ==========================================
+
+let solicitudesOriginales = [];
+let solicitudesFiltradas = [];
+
+// PAGINACIÓN DESDE MYSQL Y NODE.JS
+const registrosPorPagina = 20;
+let paginaActual = 1;
+
+// Total de expedientes obtenido del backend
+let totalRegistrosServidor = 0;
+
+// Total de páginas obtenido del backend
+let totalPaginasServidor = 1;
+// Indica si estamos utilizando la nueva API paginada
+let paginacionServidorActiva = false;
+      let filtroTexto = "";
+      let estadoSeleccionado = "TOTAL";
+
+      const stats = {
+        total: 0,
+        pendientes: 0,
+        observadas: 0,
+        finalizadas: 0,
+        sinAcuerdo: 0,
+        conciliadoresActivos: 0
+      };
+
+
+      /* =========================
+         VALIDAR DIRECTOR
+         ========================= */
+
+      const currentUserJson =
+        localStorage.getItem("currentUser");
+
+      if (!currentUserJson) {
+
+        window.location.href =
+          "/login?rol=DIRECTOR";
+
+      } else {
+
+        const currentUser =
+          JSON.parse(currentUserJson);
+
+        const roles =
+          (currentUser.roles || [])
+            .map(r => r.toUpperCase());
+
+        if (!roles.includes("DIRECTOR")) {
+
+          localStorage.removeItem("currentUser");
+          localStorage.removeItem("token");
+
+          window.location.href =
+            "/login?rol=DIRECTOR";
+
+        } else {
+
+          document
+            .getElementById("contenidoDirector")
+            .style.display = "flex";
+
+          document
+            .getElementById("directorNombre")
+            .textContent =
+              currentUser.nombreCompleto ||
+              "Director";
+
+          cargarSolicitudes();
+        }
+      }
+
+
+      /* =========================
+         CARGAR SOLICITUDES
+         ========================= */
+// ======================================
+// OBTENER EXPEDIENTES PAGINADOS DE NODE.JS
+// ======================================
+
+async function obtenerPaginaServidor(
+  pagina = 1,
+  estado = "TOTAL",
+  busqueda = ""
+) {
+  const token =
+    localStorage.getItem("token") || "";
+
+  const parametros = new URLSearchParams({
+    pagina: String(pagina),
+    estado: estado,
+    buscar: busqueda
+  });
+
+  const respuesta = await fetch(
+    `${API}/solicitudes/paginadas?${parametros.toString()}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
+  if (!respuesta.ok) {
+    throw new Error(
+      "No se pudieron obtener los expedientes paginados."
+    );
+  }
+
+  return await respuesta.json();
+}
+// ======================================
+// PREPARAR RESULTADOS DE LA NUEVA API
+// ======================================
+
+function aplicarDatosPaginados(datos) {
+paginacionServidorActiva = true;
+  // Los expedientes de la página solicitada
+  solicitudesOriginales = datos.solicitudes || [];
+
+  solicitudesFiltradas = [...solicitudesOriginales];
+
+  // Información de la paginación
+  paginaActual = Number(datos.pagina || 1);
+
+  totalRegistrosServidor = Number(datos.total || 0);
+
+  totalPaginasServidor = Number(datos.totalPaginas || 1);
+
+  // Estadísticas de todos los expedientes
+  const resumen = datos.estadisticas || {};
+
+  stats.total = Number(resumen.total || 0);
+
+  stats.pendientes = Number(resumen.pendientes || 0);
+
+  stats.observadas = Number(resumen.observadas || 0);
+
+  stats.finalizadas = Number(resumen.finalizadas || 0);
+
+  stats.sinAcuerdo = Number(resumen.sinAcuerdo || 0);
+
+  // Actualizar la pantalla
+  actualizarVista();
+}
+// ======================================
+// CARGAR SOLICITUDES DESDE MYSQL
+// PAGINACIÓN DEL SERVIDOR
+// ======================================
+
+async function cargarSolicitudes() {
+
+  mostrarEstadoDirector("carga");
+  ocultarError();
+
+  try {
+
+    const token =
+      localStorage.getItem("token") || "";
+
+        // Integracion: cargar expedientes sin depender de la API de usuarios.
+    const datosPaginados = await obtenerPaginaServidor(
+      1,
+      "TOTAL",
+      ""
+    );
+
+    // La gestion de conciliadores no forma parte de esta entrega.
+    stats.conciliadoresActivos = 0;
+
+    // Activar paginación y estadísticas del servidor
+    aplicarDatosPaginados(datosPaginados);
+
+    console.log(
+      "Paginación desde MySQL activada:",
+      datosPaginados.total,
+      "expedientes,",
+      datosPaginados.totalPaginas,
+      "páginas."
+    );
+
+  } catch (error) {
+
+    console.error(
+      "Error al conectar con la API:",
+      error
+    );
+
+    mostrarError(
+      "No se pudieron cargar los expedientes."
+    );
+
+    feedbackError();
+
+    // Conservar visible el mensaje de error
+    const tabla =
+      document.getElementById("tablaSolicitudes");
+
+    tabla.setAttribute("aria-busy", "false");
+
+    tabla.innerHTML = `
+      <tr>
+        <td colspan="7"
+            class="text-center text-danger py-5">
+          No se pudieron cargar los expedientes.
+        </td>
+      </tr>
+    `;
+
+  }
+
+}
+
+
+      /* =========================
+         ESTADÍSTICAS
+         ========================= */
+
+      function actualizarEstadisticas(data) {
+
+        stats.total =
+          data.length;
+
+
+        stats.pendientes =
+          data.filter(
+            s =>
+              s.estado === "PENDIENTE"
+          ).length;
+
+
+        stats.observadas =
+          data.filter(
+            s =>
+              s.estado === "OBSERVADA"
+          ).length;
+
+
+        stats.finalizadas =
+          data.filter(
+            s =>
+              [
+                "FINALIZADA",
+                "APROBADA"
+              ].includes(s.estado)
+          ).length;
+
+
+        stats.sinAcuerdo =
+          data.filter(
+            s =>
+              s.estado ===
+              "CONCLUIDO_SIN_ACUERDO"
+          ).length;
+      }
+
+
+      /* =========================
+         FILTRO POR ESTADO
+         ========================= */
+// ======================================
+// FILTRAR EXPEDIENTES POR ESTADO
+// ======================================
+
+
+//
+// FILTRAR EXPEDIENTES POR ESTADO
+// PROTECCIÓN CONTRA RESPUESTAS ANTIGUAS
+//
+
+async function filtrarPorEstado(estado) {
+
+  // Identificar esta consulta como la más reciente
+  const numeroSolicitud = ++solicitudPaginadaActual;
+
+  estadoSeleccionado = estado;
+  filtroTexto = "";
+
+  document.getElementById("filtroTexto").value = "";
+
+  paginaActual = 1;
+
+  // Invalidar búsquedas pendientes
+  clearTimeout(temporizadorBusqueda);
+  solicitudBusquedaActual++;
+
+  // FUNCIONAMIENTO ANTERIOR
+  if (!paginacionServidorActiva) {
+
+    if (estado === "TOTAL") {
+
+      solicitudesFiltradas = [...solicitudesOriginales];
+
+    } else if (estado === "FINALIZADA") {
+
+      solicitudesFiltradas = solicitudesOriginales.filter(
+        s => ["FINALIZADA", "APROBADA"].includes(s.estado)
+      );
+
+    } else {
+
+      solicitudesFiltradas = solicitudesOriginales.filter(
+        s => s.estado === estado
+      );
+    }
+
+    actualizarVista();
+    return;
+  }
+
+// NUEVA CONSULTA DESDE MYSQL
+
+// Mostrar Skeleton mientras se aplica el filtro
+mostrarEstadoDirector("carga");
+
+try {
+
+    const datos = await obtenerPaginaServidor(
+      1,
+      estado,
+      ""
+    );
+
+    // Ignorar respuestas antiguas
+    if (numeroSolicitud !== solicitudPaginadaActual) {
+      return;
+    }
+
+    // Comprobar que el filtro sigue seleccionado
+    if (estadoSeleccionado !== estado) {
+      return;
+    }
+
+    ocultarError();
+    aplicarDatosPaginados(datos);
+
+  } catch (error) {
+
+    // Ignorar errores de consultas antiguas
+    if (numeroSolicitud !== solicitudPaginadaActual) {
+      return;
+    }
+
+    console.error(
+      "Error filtrando expedientes:",
+      error
+    );
+
+    mostrarError(
+      "No se pudieron filtrar los expedientes."
+    );
+
+    feedbackError();
+  }
+}
+
+
+      /* =========================
+         BUSCAR
+         ========================= */
+
+// ======================================
+// BUSCAR EXPEDIENTES
+// ======================================
+
+let temporizadorBusqueda = null;
+let solicitudBusquedaActual = 0;
+
+// Identificador global para evitar respuestas antiguas
+let solicitudPaginadaActual = 0;
+
+// ==========================================
+// ESTADO ERROR - BOTÓN REINTENTAR
+// ==========================================
+
+document.getElementById("estadoBandejaDirector")
+  ?.querySelector('[data-accion="reintentar"]')
+  ?.addEventListener("click", async () => {
+
+    mostrarEstadoDirector("carga");
+
+    // Si todavía no se activó la paginación del servidor,
+    // repetir la carga inicial.
+    if (!paginacionServidorActiva) {
+      await cargarSolicitudes();
+      return;
+    }
+
+    // Repetir la consulta conservando la página y los filtros.
+    const numeroSolicitud = ++solicitudPaginadaActual;
+
+    try {
+      const datos = await obtenerPaginaServidor(
+        paginaActual,
+        estadoSeleccionado,
+        filtroTexto
+      );
+
+      if (numeroSolicitud !== solicitudPaginadaActual) {
+        return;
+      }
+
+      ocultarError();
+      aplicarDatosPaginados(datos);
+
+    } catch (error) {
+      if (numeroSolicitud !== solicitudPaginadaActual) {
+        return;
+      }
+
+      console.error("Error al reintentar:", error);
+      mostrarError("No se pudieron cargar los expedientes. Inténtalo nuevamente.");
+      feedbackError();
+    }
+  });
+
+async function buscar() {
+
+  filtroTexto = document
+    .getElementById("filtroTexto")
+    .value
+    .toLowerCase();
+
+  estadoSeleccionado = "TOTAL";
+  paginaActual = 1;
+
+  // Invalidar cualquier consulta paginada anterior
+  const numeroSolicitudPaginada = ++solicitudPaginadaActual;
+
+  // Cancelar el temporizador anterior
+  clearTimeout(temporizadorBusqueda);
+
+  const numeroSolicitud = ++solicitudBusquedaActual;
+
+  // Funcionamiento anterior como respaldo
+  if (!paginacionServidorActiva) {
+
+    solicitudesFiltradas = solicitudesOriginales.filter(s =>
+      (s.numeroExpediente || "").toLowerCase().includes(filtroTexto) ||
+      (s.solicitanteNombre || "").toLowerCase().includes(filtroTexto) ||
+      (s.invitadoNombre || "").toLowerCase().includes(filtroTexto)
+    );
+
+    actualizarVista();
+    return;
+  }
+
+  // Evitar enviar una consulta por cada tecla
+temporizadorBusqueda = setTimeout(async () => {
+
+    // Mostrar Skeleton mientras se buscan expedientes
+    mostrarEstadoDirector("carga");
+
+    try {
+
+      const datos = await obtenerPaginaServidor(
+        1,
+        "TOTAL",
+        filtroTexto
+      );
+
+      // Ignorar resultados de búsquedas antiguas
+      if (numeroSolicitud !== solicitudBusquedaActual ||
+          numeroSolicitudPaginada !== solicitudPaginadaActual) {
+        return;
+      }
+
+      ocultarError();
+      aplicarDatosPaginados(datos);
+
+    } catch (error) {
+
+      // Ignorar errores de consultas anteriores
+      if (numeroSolicitud !== solicitudBusquedaActual ||
+          numeroSolicitudPaginada !== solicitudPaginadaActual) {
+        return;
+      }
+
+      console.error("Error buscando expedientes:", error);
+      mostrarError("No se pudo realizar la búsqueda.");
+      feedbackError();
+    }
+
+  }, 300);
+}
+
+
+      /* =========================
+         ACTUALIZAR VISTA
+         ========================= */
+
+      function actualizarVista() {
+
+        document
+          .getElementById("statTotal")
+          .textContent =
+            stats.total;
+
+
+        document
+          .getElementById("statPendientes")
+          .textContent =
+            stats.pendientes;
+
+
+        document
+          .getElementById("statObservadas")
+          .textContent =
+            stats.observadas;
+
+
+        document
+          .getElementById("statFinalizadas")
+          .textContent =
+            stats.finalizadas;
+
+
+        document
+          .getElementById("statSinAcuerdo")
+          .textContent =
+            stats.sinAcuerdo;
+
+
+        document
+          .getElementById("statConciliadores")
+          .textContent =
+            stats.conciliadoresActivos;
+
+
+        actualizarTitulo();
+
+        actualizarBordesCards();
+
+        renderSolicitudes();
+      }
+
+
+      function actualizarTitulo() {
+
+        const titulo =
+          estadoSeleccionado === "TOTAL"
+            ? "Todos los Expedientes"
+            : `Expedientes: ${estadoSeleccionado}`;
+
+
+        document
+          .getElementById("tituloFiltro")
+          .textContent =
+            titulo;
+      }
+
+
+      function actualizarBordesCards() {
+
+        const cards = [
+          "TOTAL",
+          "PENDIENTE",
+          "OBSERVADA",
+          "FINALIZADA",
+          "CONCLUIDO_SIN_ACUERDO"
+        ];
+
+
+        cards.forEach(estado => {
+
+          const card =
+            document.getElementById(
+              `card${estado}`
+            );
+
+          if (!card) {
+            return;
+          }
+const seleccionado = estadoSeleccionado === estado;
+const temaClaro = document.documentElement.dataset.tema === "claro";
+
+card.style.borderColor = seleccionado
+  ? (temaClaro ? "#a87900" : "#ffc107")
+  : (temaClaro ? "#d4cfc2" : "#333");
+        });
+      }
+
+
+      /* =========================
+         FECHA
+         ========================= */
+
+      function formatearFecha(
+        fechaPresentacion
+      ) {
+
+        if (!fechaPresentacion) {
+          return "";
+        }
+
+
+        const fecha =
+          new Date(fechaPresentacion);
+
+
+        const dia =
+          String(
+            fecha.getDate()
+          ).padStart(2, "0");
+
+
+        const mes =
+          String(
+            fecha.getMonth() + 1
+          ).padStart(2, "0");
+
+
+        const anio =
+          fecha.getFullYear();
+
+
+        return `${dia}/${mes}/${anio}`;
+      }
+
+
+      /* =========================
+         ESTADO
+         ========================= */
+
+      function claseEstado(estado) {
+
+        if (estado === "PENDIENTE") {
+          return "bg-warning text-dark";
+        }
+
+
+        if (estado === "OBSERVADA") {
+          return "bg-danger";
+        }
+
+
+        if (
+          estado === "FINALIZADA" ||
+          estado === "APROBADA"
+        ) {
+          return "bg-success";
+        }
+
+
+        if (
+          estado ===
+          "CONCLUIDO_SIN_ACUERDO"
+        ) {
+          return "bg-secondary";
+        }
+
+
+        if (
+          estado === "ASIGNADO" ||
+          estado === "PENDIENTE_FIRMA"
+        ) {
+          return "bg-info text-dark";
+        }
+
+
+        return "bg-secondary";
+      }
+
+
+      /* =========================
+         RENDER TABLA
+         ========================= */
+
+      function renderSolicitudes() {
+
+        const tabla =
+          document.getElementById(
+            "tablaSolicitudes"
+          );
+tabla.setAttribute("aria-busy", "false");
+
+        if (
+          solicitudesFiltradas.length === 0
+        ) {
+
+          tabla.innerHTML = `
+            <tr>
+              <td
+                colspan="7"
+                class="text-center
+                       text-secondary
+                       py-5"
+              >
+                <i
+                  class="bi
+                         bi-inbox
+                         fs-1
+                         d-block
+                         mb-3
+                         opacity-50"
+                ></i>
+
+                No se encontraron expedientes con este filtro.
+              </td>
+            </tr>
+          `;
+
+          mostrarEstadoDirector("vacio");
+          actualizarPaginacion();
+          return;
+        }
+
+
+        const inicio =
+          (paginaActual - 1) * registrosPorPagina;
+
+        const fin =
+          inicio + registrosPorPagina;
+
+const solicitudesPagina =
+  paginacionServidorActiva
+    ? solicitudesFiltradas
+    : solicitudesFiltradas.slice(inicio, fin);
+
+        tabla.innerHTML =
+          solicitudesPagina
+            .map(s => {
+
+              const estadoClase =
+                claseEstado(
+                  s.estado
+                );
+
+
+              return `
+                <tr
+                  class="animate__animated animate__fadeIn"
+                >
+
+                  <td
+                    class="ps-4 fw-bold text-white"
+                  >
+                    ${s.numeroExpediente || ""}
+                  </td>
+
+
+                  <td
+                    class="text-white small"
+                  >
+                    ${s.solicitanteNombre || "---"}
+                  </td>
+
+
+                  <td
+                    class="text-white small"
+                  >
+                    ${s.invitadoNombre || "---"}
+                  </td>
+
+
+                  <td
+                    class="text-secondary small"
+                  >
+                    ${formatearFecha(
+                      s.fechaPresentacion
+                    )}
+                  </td>
+
+
+                  <td
+                    class="text-info small"
+                  >
+                    ${s.materiaConciliable || "---"}
+                  </td>
+
+
+                  <td>
+                    <span
+                      class="badge
+                             rounded-pill
+                             fw-normal
+                             ${estadoClase}"
+                    >
+                      ${s.estado || ""}
+                    </span>
+                  </td>
+
+
+                  <td
+                    class="text-end pe-4"
+                  >
+                    <a
+  class="btn
+         btn-warning
+         btn-sm
+         fw-bold
+         px-3
+         ms-2
+         btn-ver-detalle"
+  href="/director/detalle/${s.id}"
+>
+  <i class="bi bi-eye-fill me-1"></i>
+
+  Ver Detalle
+</a>
+                  </td>
+
+                </tr>
+              `;
+
+            })
+            .join("");
+
+        // ESTADO LÍMITE:
+        // Mostrar el texto completo al pasar el cursor.
+        tabla.querySelectorAll("tr").forEach(fila => {
+
+          [0, 1, 2, 4].forEach(indice => {
+
+            const celda = fila.cells[indice];
+
+            if (!celda) return;
+
+            celda.title = celda.textContent.trim();
+
+          });
+
+        });
+
+        // ESTADO IDEAL
+        mostrarEstadoDirector("ideal");
+
+        actualizarPaginacion();
+      }
+
+
+      /* =========================
+         ERROR
+         ========================= */
+      // ======================================
+      // PAGINACIÓN DE EXPEDIENTES
+      // ======================================
+
+      function actualizarPaginacion() {
+
+const totalRegistros =
+  paginacionServidorActiva
+    ? totalRegistrosServidor
+    : solicitudesFiltradas.length;
+
+const totalPaginas =
+  paginacionServidorActiva
+    ? totalPaginasServidor
+    : Math.max(
+        1,
+        Math.ceil(totalRegistros / registrosPorPagina)
+      );
+
+        paginaActual = Math.min(
+          Math.max(1, paginaActual),
+          totalPaginas
+        );
+
+        const inicio =
+          totalRegistros === 0
+            ? 0
+            : (paginaActual - 1) * registrosPorPagina + 1;
+
+        const fin = Math.min(
+          paginaActual * registrosPorPagina,
+          totalRegistros
+        );
+
+        document.getElementById("infoPaginacion")
+          .textContent =
+            `Mostrando ${inicio}-${fin} de ${totalRegistros} expedientes`;
+
+        document.getElementById("numeroPagina")
+          .textContent =
+            `Página ${paginaActual} de ${totalPaginas}`;
+
+        document.getElementById("btnPaginaAnterior")
+          .disabled = paginaActual <= 1;
+
+        document.getElementById("btnPaginaSiguiente")
+          .disabled = paginaActual >= totalPaginas;
+      }
+
+
+
+async function cambiarPagina(direccion) {
+
+  const totalPaginas =
+    paginacionServidorActiva
+      ? totalPaginasServidor
+      : Math.max(
+          1,
+          Math.ceil(
+            solicitudesFiltradas.length / registrosPorPagina
+          )
+        );
+
+  const nuevaPagina = paginaActual + direccion;
+
+  if (
+    nuevaPagina < 1 ||
+    nuevaPagina > totalPaginas
+  ) {
+    return;
+  }
+
+  // Identificar la consulta más reciente
+  const numeroSolicitud = ++solicitudPaginadaActual;
+
+  // Invalidar búsquedas pendientes
+  clearTimeout(temporizadorBusqueda);
+  solicitudBusquedaActual++;
+
+// PAGINACIÓN DESDE NODE.JS Y MYSQL
+if (paginacionServidorActiva) {
+
+  // Mostrar Skeleton mientras se consulta la nueva página
+  mostrarEstadoDirector("carga");
+
+  try {
+
+      const datos = await obtenerPaginaServidor(
+        nuevaPagina,
+        estadoSeleccionado,
+        filtroTexto
+      );
+
+      // Ignorar respuestas antiguas
+      if (numeroSolicitud !== solicitudPaginadaActual) {
+        return;
+      }
+
+      ocultarError();
+      aplicarDatosPaginados(datos);
+
+    } catch (error) {
+
+      // No mostrar errores de consultas antiguas
+      if (numeroSolicitud !== solicitudPaginadaActual) {
+        return;
+      }
+
+      console.error(
+        "Error al cambiar de página:",
+        error
+      );
+
+      mostrarError(
+        "No se pudo cargar la página solicitada."
+      );
+
+      feedbackError();
+      return;
+    }
+
+  } else {
+
+    // PAGINACIÓN ANTERIOR (RESPALDO)
+    paginaActual = nuevaPagina;
+    renderSolicitudes();
+
+  }
+
+  document.getElementById("tituloFiltro")
+    .scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+}
+
+
+      document.getElementById("btnPaginaAnterior")
+        .addEventListener("click", () => {
+          cambiarPagina(-1);
+        });
+
+      document.getElementById("btnPaginaSiguiente")
+        .addEventListener("click", () => {
+          cambiarPagina(1);
+        });
+function mostrarError(mensaje) {
+
+  const componente = document.getElementById(
+    "estadoBandejaDirector"
+  );
+
+  if (componente) {
+    const mensajeEstado = componente.querySelector(
+      '[data-panel="error"] p'
+    );
+
+    if (mensajeEstado) {
+      mensajeEstado.textContent = mensaje;
+    }
+  }
+
+  mostrarEstadoDirector("error");
+
+  // Ocultar la alerta antigua para evitar mensajes duplicados.
+  document.getElementById("errorMessage").style.display = "none";
+}
+
+      function ocultarError() {
+
+        document
+          .getElementById("errorMessage")
+          .style.display =
+            "none";
+      }
+
+
+      /* =========================
+         EVENTOS
+         ========================= */
+
+document
+  .querySelectorAll(
+    '.row.g-4.mb-5 > [data-estado]'
+  )
+  .forEach(card => {
+
+          card.addEventListener(
+            "click",
+            () => {
+
+              const estado =
+                card.dataset.estado;
+
+              filtrarPorEstado(
+                estado
+              );
+            }
+          );
+
+        });
+
+
+      document
+        .getElementById("filtroTexto")
+        .addEventListener(
+          "input",
+          buscar
+        );
+document.addEventListener(
+  "click",
+  event => {
+
+    const enlace =
+      event.target.closest(
+        ".btn-ver-detalle"
+      );
+
+
+    if (!enlace) {
+      return;
+    }
+
+
+    event.preventDefault();
+
+
+   
+const destino =
+  enlace.getAttribute("href");
+
+// Señal de progreso al abrir el detalle
+feedbackProgreso();
+
+setTimeout(
+  () => {
+
+    window.location.href = destino;
+
+  },
+  300
+);
+
+
+  }
+);
+
+      document
+  .getElementById("btnCerrarSesion")
+  .addEventListener(
+    "click",
+    () => {
+
+      feedbackCancelacion();
+
+
+setTimeout(
+  () => {
+    localStorage.removeItem("currentUser");
+    localStorage.removeItem("token");
+
+    window.location.href = "/consulta";
+  },
+  550
+);
+
+    }
+  );
+
+    </script>
+
+
+    <script>
+  import { configurarTema } from '../../utils/tema.js';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    configurarTema();
+  });
+</script>
+
+<style is:inline>
+
+      body {
+        margin: 0;
+        background-color: #000;
+        font-family:
+          'Segoe UI',
+          Tahoma,
+          Geneva,
+          Verdana,
+          sans-serif;
+      }
+
+
+      .admin-container {
+        display: flex;
+        min-height: 100vh;
+        background-color: #000;
+      }
+
+
+      .sidebar-viva {
+        width: 260px;
+        background-color: #ffc107;
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        padding: 20px 0;
+        flex-shrink: 0;
+      }
+
+
+      .logo-section {
+        padding: 0 20px 30px 20px;
+        border-bottom: 2px solid #000;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+
+
+      .nav-link-viva {
+        display: block;
+        padding: 12px 20px;
+        color: #000;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 1rem;
+        border-left: 4px solid transparent;
+        transition: all 0.2s ease;
+      }
+
+
+      .nav-link-viva:hover,
+      .nav-link-viva.active {
+        background-color: #000;
+        color: #ffc107;
+        border-left-color: #fff;
+      }
+
+
+      .sidebar-footer {
+        margin-top: auto;
+        padding: 20px;
+      }
+
+
+      .btn-logout {
+        background: #000;
+        color: #fff;
+      }
+
+
+      .btn-logout:hover {
+        background: #111;
+        color: #fff;
+      }
+
+
+      .main-content-viva {
+        flex: 1;
+        padding: 30px;
+        background-color: #0d0d0d;
+        overflow-y: auto;
+      }
+
+
+      .glass-card {
+        background-color: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 12px;
+        padding: 20px;
+        height: 100%;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      }
+
+
+      .btn-detail-viva {
+        background-color: #ffc107;
+        color: #000;
+        border: none;
+        padding: 6px 15px;
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 0.85rem;
+        transition: 0.2s;
+      }
+
+
+      .btn-detail-viva:hover {
+        background-color: #e0ac00;
+        transform: translateY(-2px);
+      }
+
+
+      .form-control,
+      .viva-input,
+      .form-select {
+        background-color: #000 !important;
+        border: 1px solid #333 !important;
+        color: #fff !important;
+      }
+
+
+      .form-control:focus,
+      .viva-input:focus,
+      .form-select:focus {
+        border-color: #ffc107 !important;
+
+        box-shadow:
+          0 0 5px
+          rgba(255,193,7,0.5);
+      }
+
+
+      .table-dark {
+        background-color: transparent !important;
+      }
+
+
+      .table-hover tbody tr:hover {
+        background-color:
+          rgba(255,193,7,0.05);
+      }
+
+
+      .badge-status {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+      }
+
+
+      .bg-pendiente {
+        background-color: #856404;
+        color: #fff;
+      }
+
+
+      .bg-asignado {
+        background-color: #0d6efd;
+        color: #fff;
+      }
+
+
+      .bg-finalizado {
+        background-color: #198754;
+        color: #fff;
+      }
+
+
+      .stat-card {
+        transition:
+          border-color 0.2s,
+          transform 0.2s;
+      }
+
+
+      .stat-card:hover {
+        transform:
+          translateY(-2px);
+      }
+
+
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+
+
+      ::-webkit-scrollbar-track {
+        background: #000;
+      }
+
+
+      ::-webkit-scrollbar-thumb {
+        background: #ffc107;
+        border-radius: 4px;
+      }
+      /* ==========================================
+   ACCESIBILIDAD LIGHTHOUSE
+   DIRECTOR - BANDEJA DE SOLICITUDES
+   ========================================== */
+
+/* Mejorar contraste de textos secundarios */
+html:not([data-tema="claro"])
+.main-content-viva .text-secondary {
+  color: #cbd5e1 !important;
+}
+
+/* Subtítulo del encabezado */
+html:not([data-tema="claro"])
+.header-titles p.text-secondary {
+  color: #d1d5db !important;
+}
+
+/* Etiquetas de las tarjetas estadísticas */
+html:not([data-tema="claro"])
+.glass-card small.text-secondary {
+  color: #e5e7eb !important;
+}
+
+/* Estadística SIN ACUERDO */
+html:not([data-tema="claro"])
+#statSinAcuerdo {
+  color: #cbd5e1 !important;
+}
+
+/* Estadística CONCILIADORES */
+html:not([data-tema="claro"])
+#statConciliadores {
+  color: #60a5fa !important;
+}
+
+/* Estado OBSERVADAS */
+html:not([data-tema="claro"])
+#statObservadas {
+  color: #ff6b7a !important;
+}
+
+/* Estado FINALIZADAS */
+html:not([data-tema="claro"])
+#statFinalizadas {
+  color: #4ade80 !important;
+}
+
+/* Mejorar contraste del estado del director */
+html:not([data-tema="claro"])
+.admin-badge .text-success {
+  color: #4ade80 !important;
+}
+
+/* Fechas de la tabla */
+html:not([data-tema="claro"])
+.table-dark td.text-secondary {
+  color: #cbd5e1 !important;
+}
+
+/* Encabezados de tabla */
+html:not([data-tema="claro"])
+.table-dark thead th {
+  color: #e5e7eb !important;
+}
+/* ==========================================
+   TAREA 7 - MODO CLARO
+   DIRECTOR: BANDEJA DE SOLICITUDES
+   ========================================== */
+
+/* BOTÓN PARA CAMBIAR DE TEMA */
+
+#btnAlternarTema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 14px;
+  background: #171717;
+  color: #ffd600;
+  border: 1px solid #ffd600;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#btnAlternarTema:hover {
+  background: #333333;
+}
+
+html[data-tema="claro"] #btnAlternarTema {
+  background: #fff0bf;
+  color: #674900;
+  border-color: #b78a18;
+}
+
+html[data-tema="claro"] #btnAlternarTema:hover {
+  background: #ffe49a;
+}
+
+/* FONDO GENERAL */
+
+html[data-tema="claro"] body,
+html[data-tema="claro"] .admin-container,
+html[data-tema="claro"] .main-content-viva {
+  background: #edece7;
+  color: #252525;
+}
+
+/* MENÚ LATERAL */
+
+html[data-tema="claro"] .sidebar-viva {
+  background: #ffd600;
+}
+
+html[data-tema="claro"] .logo-section {
+  border-bottom-color: #b78a18;
+}
+
+html[data-tema="claro"] .nav-link-viva {
+  color: #252525;
+}
+
+html[data-tema="claro"] .nav-link-viva.active,
+html[data-tema="claro"] .nav-link-viva:hover {
+  background: #fff4cf;
+  color: #674900;
+  border-left-color: #765300;
+}
+
+html[data-tema="claro"] .btn-logout {
+  background: #252525;
+  color: #ffffff;
+}
+
+html[data-tema="claro"] .btn-logout:hover {
+  background: #454545;
+  color: #ffffff;
+}
+
+/* ENCABEZADO Y TEXTOS */
+
+html[data-tema="claro"] .main-content-viva .text-white {
+  color: #252525 !important;
+}
+
+html[data-tema="claro"] .main-content-viva .text-warning {
+  color: #765300 !important;
+}
+
+html[data-tema="claro"] .main-content-viva .text-secondary {
+  color: #525252 !important;
+}
+
+html[data-tema="claro"] .main-content-viva .text-success {
+  color: #187443 !important;
+}
+
+html[data-tema="claro"] .main-content-viva .text-info {
+  color: #155e75 !important;
+}
+
+/* TARJETAS ESTADÍSTICAS */
+
+html[data-tema="claro"] .glass-card {
+  background: #faf9f5;
+  color: #252525;
+  border: 1px solid #d4cfc2;
+  box-shadow: 0 4px 14px rgba(55, 45, 20, 0.07);
+}
+
+html[data-tema="claro"] .stat-card:hover {
+  background: #fff8e7;
+  box-shadow: 0 6px 18px rgba(55, 45, 20, 0.12);
+}
+
+html[data-tema="claro"] .stat-value.text-primary {
+  color: #1d4ed8 !important;
+}
+
+html[data-tema="claro"] .stat-value.text-danger {
+  color: #b91c1c !important;
+}
+
+html[data-tema="claro"] .stat-value.text-success {
+  color: #187443 !important;
+}
+
+/* FILTROS DE ESTADO: BORDE DE SELECCIÓN */
+
+
+
+/* BUSCADOR DE EXPEDIENTES */
+
+html[data-tema="claro"] .search-input-wrapper {
+  background: #ffffff !important;
+  border: 1px solid #aa842d !important;
+}
+
+html[data-tema="claro"] #filtroTexto {
+  background: transparent !important;
+  color: #252525 !important;
+  border: 0 !important;
+}
+
+/* Texto visible del buscador en modo oscuro */
+html:not([data-tema="claro"]) #filtroTexto::placeholder {
+  color: #bfc3cb !important;
+  opacity: 1 !important;
+}
+
+/* Texto visible del buscador en modo claro */
+html[data-tema="claro"] #filtroTexto::placeholder {
+  color: #596273;
+  opacity: 1;
+}
+
+html[data-tema="claro"] .search-input-wrapper:focus-within {
+  border-color: #765300 !important;
+  box-shadow: 0 0 0 3px rgba(168, 121, 0, 0.2);
+}
+
+/* TABLA DE SOLICITUDES */
+
+html[data-tema="claro"] .table-dark {
+  --bs-table-bg: #faf9f5;
+  --bs-table-color: #252525;
+  --bs-table-border-color: #ded8cb;
+  --bs-table-hover-bg: #fff4cf;
+  --bs-table-hover-color: #252525;
+  background: #faf9f5 !important;
+  color: #252525;
+}
+
+html[data-tema="claro"] .table-dark thead th {
+  background: #f6f4ee;
+  color: #674900 !important;
+  border-bottom: 2px solid #d4cfc2;
+}
+
+html[data-tema="claro"] .table-dark tbody td {
+  background: #faf9f5;
+  color: #252525;
+  border-bottom: 1px solid #ded8cb;
+}
+
+html[data-tema="claro"] .table-hover tbody tr:hover td {
+  background: #fff4cf;
+}
+
+html[data-tema="claro"] .table-dark .text-white {
+  color: #252525 !important;
+}
+
+html[data-tema="claro"] .table-dark .text-secondary {
+  color: #525252 !important;
+}
+
+html[data-tema="claro"] .table-dark .text-info {
+  color: #155e75 !important;
+}
+
+/* INSIGNIAS DE ESTADO */
+
+html[data-tema="claro"] .table-dark .badge.bg-warning {
+  background: #ffd600 !important;
+  color: #171717 !important;
+}
+
+html[data-tema="claro"] .table-dark .badge.bg-danger {
+  background: #b91c1c !important;
+  color: #ffffff !important;
+}
+
+html[data-tema="claro"] .table-dark .badge.bg-success {
+  background: #187443 !important;
+  color: #ffffff !important;
+}
+
+html[data-tema="claro"] .table-dark .badge.bg-info {
+  background: #a5e7f4 !important;
+  color: #173e4c !important;
+}
+
+/* BOTÓN VER DETALLE */
+
+html[data-tema="claro"] .btn-ver-detalle {
+  background: #ffd600;
+  color: #171717;
+  border: 1px solid #c99e00;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] .btn-ver-detalle:hover {
+  background: #f5c900;
+  color: #171717;
+}
+
+html[data-tema="claro"] .btn-ver-detalle:active {
+  background: #e8bd00;
+  color: #171717;
+}
+
+/* ERRORES */
+
+html[data-tema="claro"] #errorMessage {
+  background: #fff1f2;
+  color: #881337;
+  border: 1px solid #be123c;
+}
+
+/* FOCO ACCESIBLE */
+
+#btnAlternarTema:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+html[data-tema="claro"] #btnAlternarTema:focus-visible,
+html[data-tema="claro"] .btn-ver-detalle:focus-visible,
+html[data-tema="claro"] .nav-link-viva:focus-visible {
+  outline: 3px solid #252525 !important;
+  outline-offset: 3px;
+}
+
+/* DISEÑO ADAPTABLE */
+
+.main-content-viva header {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.controles-director {
+  justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+  .controles-director {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .main-content-viva {
+    padding: 16px;
+  }
+
+  .table-responsive {
+    overflow-x: auto;
+  }
+
+  .search-input-wrapper {
+    max-width: 100%;
+  }
+}
+
+/* BARRA DE DESPLAZAMIENTO */
+
+html[data-tema="claro"] ::-webkit-scrollbar-track {
+  background: #edece7;
+}
+
+html[data-tema="claro"] ::-webkit-scrollbar-thumb {
+  background: #b78a18;
+}
+/* PAGINACIÓN DE EXPEDIENTES */
+
+.paginacion-expedientes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 4px;
+  color: #f1f5f9;
+}
+
+.botones-paginacion {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.botones-paginacion button {
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.botones-paginacion button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.texto-paginacion {
+  color: #cbd5e1;
+}
+
+html[data-tema="claro"] .paginacion-expedientes {
+  color: #252525;
+}
+
+html[data-tema="claro"] .texto-paginacion {
+  color: #525252;
+}
+
+@media (max-width: 768px) {
+  .paginacion-expedientes {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+/* SKELETON SCREEN */
+
+.skeleton-linea {
+  width: 85%;
+  height: 18px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    #303030 25%,
+    #555555 50%,
+    #303030 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-carga 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-carga {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Modo claro */
+html[data-tema="claro"] .skeleton-linea {
+  background: linear-gradient(
+    90deg,
+    #e0ddd5 25%,
+    #f4f1e9 50%,
+    #e0ddd5 75%
+  );
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-linea {
+    animation: none;
+  }
+}
+/* ==========================================
+   ESTADO LÍMITE - BANDEJA DEL DIRECTOR
+   ========================================== */
+
+/* Evitar que los textos largos desordenen la tabla */
+#tablaSolicitudes td:nth-child(1),
+#tablaSolicitudes td:nth-child(2),
+#tablaSolicitudes td:nth-child(3),
+#tablaSolicitudes td:nth-child(5) {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Mantener oculto el botón Limpiar cuando corresponda */
+#estadoBandejaDirector
+[data-accion="limpiar"][hidden] {
+  display: none !important;
+}
+
+/* PASO 613: PERFIL UNIFICADO */
+.perfil-viva {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+}
+
+.perfil-viva-datos {
+  text-align: right;
+  min-width: 0;
+}
+
+.perfil-viva-nombre {
+  color: #f8fafc;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.perfil-viva-estado {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.perfil-viva-punto {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.perfil-viva-rol {
+  color: #facc15;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.perfil-viva-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 50%;
+  background: #ffc107;
+  color: #111;
+  font-size: 24px;
+}
+
+html[data-tema="claro"] .perfil-viva-nombre {
+  color: #1f2937;
+}
+
+html[data-tema="claro"] .perfil-viva-rol {
+  color: #8a6400;
+}
+
+@media (max-width: 576px) {
+  .perfil-viva {
+    gap: 9px;
+  }
+
+  .perfil-viva-avatar {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    font-size: 21px;
+  }
+
+  .perfil-viva-nombre {
+    font-size: 13px;
+  }
+}
+</style>
+
+<script>
+  import { iniciarMenuMovil } from "../../utils/menu-movil.js";
+
+  iniciarMenuMovil();
+</script>
+
+
+<script>
+  import { iniciarConexionGlobal } from '../../utils/conexion-global.js';
+
+  iniciarConexionGlobal();
+</script>
+</body>
+</html>

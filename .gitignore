@@ -12,6 +12,14 @@ documento_alterado.txt
 # Python
 __pycache__/
 *.pyc
+# Datos y cuentas de muestra del dump original G10.
+esperanza_viva_integracion.sql
+backend.env
+mysql_antes.sql
+mysql_antes.sha256
+clave_g10.txt
+clave_g2.txt
+node_modules/
 
 # Makle P2: secretos y almacenamiento
 .env.p2

@@ -1,0 +1,4631 @@
+---
+export const prerender = false;
+import ModalSistema from '../../../components/ModalSistema.astro';
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+
+<script is:inline>
+  try {
+    document.documentElement.dataset.tema =
+      localStorage.getItem("evTema") === "claro"
+        ? "claro"
+        : "oscuro";
+  } catch {
+    document.documentElement.dataset.tema = "oscuro";
+  }
+</script>  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Detalle de Solicitud - Esperanza Viva</title>
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+
+<div class="admin-container">
+
+  <main class="main-content-viva w-100 p-4">
+
+    <!-- CABECERA -->
+    <header class="d-flex justify-content-between align-items-center mb-4">
+
+<a
+  class="btn-viva-white text-decoration-none"
+  href="/director/bandeja-solicitudes"
+>
+  ← Volver a solicitudes
+</a>
+
+<div class="d-flex align-items-center gap-3 flex-wrap controles-detalle">
+
+  <button
+    id="btnAlternarTema"
+    type="button"
+    class="btn-tema"
+    aria-pressed="false"
+  >
+    <i class="bi bi-sun-fill" aria-hidden="true"></i>
+    <span>Activar modo claro</span>
+  </button>
+
+  <span
+    id="estadoPrincipal"
+    class="status-pill-fixed"
+  >
+    CARGANDO
+  </span>
+
+</div>
+
+    </header>
+
+
+    <!-- ERROR -->
+    <div
+      id="mensajeError"
+      class="alert alert-danger"
+      style="display:none;"
+    ></div>
+
+
+    <!-- CONTENIDO -->
+    <div
+      id="contenidoDetalle"
+      class="row g-4"
+      style="display:none;"
+    >
+
+      <!-- ========================= -->
+      <!-- COLUMNA IZQUIERDA -->
+      <!-- ========================= -->
+      <div class="col-md-8">
+
+        <!-- AUDIENCIA -->
+        <div
+          id="tarjetaAudiencia"
+          class="info-card-wireframe p-4 mb-4 border-warning"
+          style="display:none;"
+        >
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h5 class="text-warning fw-bold m-0">
+              <i class="bi bi-calendar-check me-2"></i>
+              Audiencia Programada
+            </h5>
+
+            <span
+              id="audienciaFechaHora"
+              class="badge bg-warning text-dark"
+            ></span>
+
+          </div>
+
+          <div class="row text-white small">
+
+            <div class="col-md-6 mb-2">
+
+              <span class="text-secondary d-block">
+                Lugar:
+              </span>
+
+              <span id="audienciaLugar"></span>
+
+            </div>
+
+            <div class="col-md-6 mb-2">
+
+              <span class="text-secondary d-block">
+                Notificador Asignado:
+              </span>
+
+              <span id="audienciaNotificador"></span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- EXPEDIENTE -->
+        <div class="info-card-wireframe p-4 mb-4">
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <div>
+
+              <h5
+                id="tituloExpediente"
+                class="text-white m-0"
+              >
+                Expediente
+              </h5>
+
+              <small class="text-secondary">
+                Formato A - Solicitud de conciliación
+              </small>
+
+            </div>
+
+            <div>
+
+              <button
+                id="btnFormatoAPDF"
+                class="btn-viva-white btn-sm me-2"
+              >
+                DESCARGAR PDF (formato A)
+              </button>
+
+              <button
+                id="btnFormatoAWord"
+                class="btn-viva-white btn-sm"
+              >
+                DESCARGAR WORD (formato A)
+              </button>
+
+            </div>
+
+          </div>
+
+
+          <p
+            id="fechaPresentacion"
+            class="text-secondary small"
+          ></p>
+
+          <hr class="border-secondary">
+
+
+          <div class="row mt-3 text-white">
+
+            <!-- SOLICITANTE -->
+            <div class="col-md-12 mb-4">
+
+              <h6 class="text-warning small fw-bold">
+                DATOS DEL SOLICITANTE
+              </h6>
+
+              <div
+                id="datosSolicitante"
+                class="row mt-2"
+              ></div>
+
+            </div>
+
+
+            <!-- APODERADO -->
+            <div
+              id="seccionApoderado"
+              class="col-md-12 mb-4"
+              style="display:none;"
+            >
+
+              <div
+                class="p-3"
+                style="
+                  background:rgba(255,215,0,.05);
+                  border-left:2px solid #FFD700;
+                  border-radius:4px;
+                "
+              >
+
+                <h6 class="text-warning small fw-bold mb-2">
+                  REPRESENTADO POR (APODERADO)
+                </h6>
+
+                <div
+                  id="datosApoderado"
+                  class="row"
+                ></div>
+
+              </div>
+
+            </div>
+
+
+            <!-- INVITADO -->
+            <div class="col-md-12">
+
+              <h6 class="text-warning small fw-bold">
+                DATOS DEL INVITADO
+              </h6>
+
+              <div
+                id="datosInvitado"
+                class="row mt-2"
+              ></div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- CONFLICTO -->
+        <div class="info-card-wireframe p-4">
+
+          <h6 class="text-warning small fw-bold mb-3">
+            Detalles del Conflicto
+          </h6>
+
+
+          <p class="text-warning small mb-1">
+            Materia conciliable
+          </p>
+
+          <p
+            id="materiaConciliable"
+            class="text-white small mb-3"
+          ></p>
+
+
+          <p class="text-warning small mb-1">
+            Hechos
+          </p>
+
+          <p
+            id="hechos"
+            class="text-white small"
+          ></p>
+
+
+          <p class="text-warning small mb-1 mt-3">
+            Pretensión
+          </p>
+
+          <p
+            id="pretension"
+            class="text-white small"
+          ></p>
+
+        </div>
+
+      </div>
+
+
+      <!-- ========================= -->
+      <!-- COLUMNA DERECHA -->
+      <!-- ========================= -->
+      <div class="col-md-4">
+
+        <!-- ACCIONES -->
+        <div class="info-card-wireframe p-4 mb-4 text-center">
+
+          <h6 class="text-warning mb-3 fw-bold">
+            Acciones
+          </h6>
+
+
+          <div id="accionesPendientes">
+
+            <button
+              id="btnAprobar"
+              class="btn-action-white w-100 mb-2"
+            >
+              Aprobar
+            </button>
+
+            <button
+              id="btnObservar"
+              class="btn-action-white w-100 mb-2"
+            >
+              Observar
+            </button>
+
+            <button
+              id="btnRechazar"
+              class="btn-action-white w-100 mb-2"
+            >
+              Rechazar
+            </button>
+
+          </div>
+
+
+          <div
+            id="estadoFinal"
+            class="mb-3"
+            style="display:none;"
+          >
+
+            <span
+              id="estadoFinalTexto"
+              class="status-pill-fixed py-2 px-4"
+            ></span>
+
+          </div>
+
+
+          <div id="documentosContainer"></div>
+
+        </div>
+
+
+        <!-- INTEGRACION P6 - FUNCIONES DE FIRMA CRIPTOGRAFICA -->
+        <section class="info-card-wireframe p-4 mb-4" aria-label="Firma electrónica P6">
+          <h6 class="text-warning fw-bold mb-2">Firma electrónica P6</h6>
+          <p class="text-secondary small mb-2">
+            Firma Ed25519 separada del PDF adjunto. No reemplaza el documento original.
+          </p>
+          <button type="button" id="p6FirmarBtn" class="btn-viva-white w-100 mb-2">
+            Firmar DNI con P6
+          </button>
+          <button type="button" id="p6VerificarBtn" class="btn-viva-white w-100">
+            Verificar firma P6
+          </button>
+          <div id="p6Resultado" class="small mt-3" role="status" aria-live="polite">
+            Firma del DNI: todavía no consultada.
+          </div>
+        </section>
+
+        <!-- DESIGNAR CONCILIADOR -->
+        <div
+          id="designacionContainer"
+          class="info-card-wireframe p-4 shadow"
+        >
+
+          <h6 class="text-warning mb-2 fw-bold">
+
+            <i class="bi bi-person-badge"></i>
+
+            Designar Conciliador
+
+          </h6>
+
+          <p class="text-secondary small mb-3">
+            Asigne un conciliador para este expediente (formato B)
+          </p>
+
+
+          <label class="text-info small mb-1">
+            Seleccionar Conciliador
+          </label>
+
+
+          <select
+            id="selectConciliador"
+            class="viva-input-black mb-4"
+          >
+
+            <option value="">
+              -- Seleccione un conciliador --
+            </option>
+
+          </select>
+
+
+          <div
+            id="datosConciliador"
+            class="assigned-details p-3 mb-3"
+            style="display:none;"
+          ></div>
+
+
+          <div
+  id="botonesFormatoB"
+  class="gap-2 mb-3"
+  style="display:none;"
+>
+
+            <button
+              id="btnFormatoBWord"
+              class="btn w-50 fw-bold"
+              style="
+                background-color:#17a2b8;
+                color:#fff;
+                border:none;
+              "
+            >
+              Descargar Word
+            </button>
+
+            <button
+              id="btnFormatoBPDF"
+              class="btn w-50 fw-bold"
+              style="
+                background-color:#ffc107;
+                color:#000;
+                border:none;
+              "
+            >
+              Descargar PDF
+            </button>
+
+          </div>
+
+
+          <button
+            id="btnAsignar"
+            class="btn-green-viva w-100 fw-bold"
+            style="display:none;"
+          >
+            Asignar Conciliacion
+          </button>
+
+        </div>
+
+
+        <!-- CONCILIADOR YA ASIGNADO -->
+        <div
+          id="conciliadorAsignado"
+          class="p-3 mt-3"
+          style="
+            display:none;
+            background:rgba(40,167,69,.1);
+            border:1px solid #28a745;
+            border-radius:8px;
+          "
+        >
+
+          <h6 class="text-success fw-bold m-0">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+
+            Conciliador Asignado
+
+          </h6>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+
+  <!-- ========================= -->
+  <!-- MODAL OBSERVACIÓN -->
+  <!-- ========================= -->
+  <div
+    id="modalObservacion"
+    class="viva-modal-overlay"
+    style="display:none;"
+  >
+
+    <div class="viva-modal-card">
+
+      <div class="d-flex justify-content-between align-items-center">
+
+        <h5 class="text-warning fw-bold">
+          Enviar mi Observación
+        </h5>
+
+        <button
+          id="cerrarModal"
+          class="close-viva"
+        >
+          &times;
+        </button>
+
+      </div>
+
+
+      <textarea
+        id="observacionTexto"
+        class="viva-textarea mt-3"
+        rows="5"
+        placeholder="Escriba aquí los detalles..."
+      ></textarea>
+
+
+      <button
+        id="enviarObservacion"
+        class="btn-modal-send w-100 mt-4"
+      >
+        Enviar al Solicitante
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script is:inline>
+
+const API =
+  (
+  window.location.hostname === 'localhost' ||
+  window.location.hostname === '127.0.0.1'
+    ? 'http://127.0.0.1:3010/api'
+    : 'http://127.0.0.1:3010/api'
+);
+
+let expediente = null;
+// ==============================
+// RETROALIMENTACIÓN MULTIMODAL
+// ==============================
+
+let audioContext = null;
+
+
+function obtenerAudioContext() {
+
+  if (!audioContext) {
+
+    audioContext =
+      new (
+        window.AudioContext ||
+        window.webkitAudioContext
+      )();
+
+  }
+
+  return audioContext;
+
+}
+
+
+function crearTono(
+  frecuenciaInicio,
+  frecuenciaFin,
+  duracion,
+  volumen = 0.10,
+  tipo = 'sine'
+) {
+
+  if (localStorage.getItem("evSonidoHabilitado") === "false") {
+    return;
+  }
+
+  const ctx =
+    obtenerAudioContext();
+
+
+  const oscillator =
+    ctx.createOscillator();
+
+
+  const gain =
+    ctx.createGain();
+
+
+  oscillator.type =
+    tipo;
+
+
+  oscillator.frequency.setValueAtTime(
+    frecuenciaInicio,
+    ctx.currentTime
+  );
+
+
+  oscillator.frequency.exponentialRampToValueAtTime(
+    frecuenciaFin,
+    ctx.currentTime + duracion
+  );
+
+
+  gain.gain.setValueAtTime(
+    volumen,
+    ctx.currentTime
+  );
+
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    ctx.currentTime + duracion
+  );
+
+
+  oscillator.connect(
+    gain
+  );
+
+
+  gain.connect(
+    ctx.destination
+  );
+
+
+  oscillator.start();
+
+
+  oscillator.stop(
+    ctx.currentTime + duracion
+  );
+
+}
+
+
+function vibrar(patron) {
+
+  if ('vibrate' in navigator) {
+
+    navigator.vibrate(
+      patron
+    );
+
+  }
+
+}
+
+
+// ÉXITO
+function feedbackExito() {
+
+  crearTono(
+    523,
+    523,
+    0.18,
+    0.11,
+    'sine'
+  );
+
+
+  setTimeout(
+    () => {
+
+      crearTono(
+        784,
+        784,
+        0.28,
+        0.13,
+        'sine'
+      );
+
+    },
+    170
+  );
+
+
+  vibrar(
+    100
+  );
+
+}
+
+
+// ERROR
+function feedbackError() {
+
+  crearTono(
+    330,
+    220,
+    0.20,
+    0.16,
+    'square'
+  );
+
+
+  setTimeout(
+    () => {
+
+      crearTono(
+        260,
+        190,
+        0.20,
+        0.16,
+        'square'
+      );
+
+    },
+    220
+  );
+
+
+  vibrar(
+    [
+      180,
+      80,
+      180
+    ]
+  );
+
+}
+
+
+// CANCELACIÓN
+function feedbackCancelacion() {
+
+  crearTono(
+    600,
+    350,
+    0.55,
+    0.08,
+    'sine'
+  );
+
+
+  vibrar(
+    [
+      80,
+      120,
+      80
+    ]
+  );
+
+}
+let conciliadores = [];
+
+let conciliadorSeleccionado = null;
+
+
+document.addEventListener(
+  'DOMContentLoaded',
+  async () => {
+
+    validarDirector();
+
+    const partes =
+      window.location.pathname.split('/');
+
+    const id =
+      partes[partes.length - 1];
+
+
+    await Promise.all([
+      cargarDetalle(id),
+      cargarConciliadores()
+    ]);
+
+
+    configurarEventos();
+
+  }
+);
+
+
+// ==============================
+// VALIDAR DIRECTOR
+// ==============================
+function validarDirector() {
+
+  const user =
+    JSON.parse(
+      localStorage.getItem('currentUser') || '{}'
+    );
+
+
+  const roles =
+    user.roles || [user.rol];
+
+
+  if (!roles.includes('DIRECTOR')) {
+
+    window.location.href =
+      '/login?rol=DIRECTOR';
+
+  }
+
+}
+
+
+// ==============================
+// CARGAR DETALLE
+// ==============================
+async function cargarDetalle(id) {
+
+  try {
+
+    const respuesta =
+      await fetch(
+        `${API}/solicitudes/${id}`
+      );
+
+
+    if (!respuesta.ok) {
+
+      throw new Error(
+        'No se pudo cargar el expediente'
+      );
+
+    }
+
+
+    expediente =
+      await respuesta.json();
+
+
+    renderDetalle();
+
+  }
+
+  catch (error) {
+
+    const mensaje =
+      document.getElementById(
+        'mensajeError'
+      );
+
+
+    mensaje.textContent =
+      error.message;
+
+
+    mensaje.style.display =
+      'block';
+
+  }
+
+}
+
+
+// ==============================
+// CARGAR CONCILIADORES
+// ==============================
+async function cargarConciliadores() {
+
+  try {
+
+    const respuesta =
+      await fetch(
+        `${API}/usuarios-sistema/rol/CONCILIADOR`
+      );
+
+
+    conciliadores =
+      await respuesta.json();
+
+
+    const select =
+      document.getElementById(
+        'selectConciliador'
+      );
+
+
+    conciliadores.forEach(c => {
+
+      const option =
+        document.createElement(
+          'option'
+        );
+
+
+      option.value =
+        c.id;
+
+
+      option.textContent =
+        `${c.nombreCompleto} — ${
+          c.estado === 'ACTIVO'
+            ? 'Disponible'
+            : 'Ocupado'
+        }`;
+
+
+      select.appendChild(
+        option
+      );
+
+    });
+
+  }
+
+  catch (error) {
+
+    console.error(
+      'Error cargando conciliadores:',
+      error
+    );
+
+  }
+
+}
+
+
+// ==============================
+// RENDER GENERAL
+// ==============================
+function renderDetalle() {
+
+  document.getElementById(
+    'contenidoDetalle'
+  ).style.display =
+    'flex';
+
+
+  document.getElementById(
+    'estadoPrincipal'
+  ).textContent =
+    expediente.estado || '';
+
+
+  document.getElementById(
+    'tituloExpediente'
+  ).textContent =
+    `Expediente ${expediente.numeroExpediente}`;
+
+
+  document.getElementById(
+    'fechaPresentacion'
+  ).textContent =
+    `Fecha de presentación: ${
+      formatearFecha(
+        expediente.fechaPresentacion
+      )
+    }`;
+
+
+  renderPersona(
+    'datosSolicitante',
+    expediente.solicitante
+  );
+
+
+  renderPersona(
+    'datosInvitado',
+    expediente.invitado
+  );
+
+
+  if (
+    expediente.apoderado &&
+    expediente.apoderado.nombres
+  ) {
+
+    document.getElementById(
+      'seccionApoderado'
+    ).style.display =
+      'block';
+
+
+    renderApoderado(
+      expediente.apoderado
+    );
+
+  }
+
+
+  document.getElementById(
+    'materiaConciliable'
+  ).textContent =
+    expediente.materiaConciliable ||
+    'Sin materia registrada.';
+
+
+  document.getElementById(
+    'hechos'
+  ).textContent =
+    expediente.hechos ||
+    'Sin hechos registrados.';
+
+
+  document.getElementById(
+    'pretension'
+  ).textContent =
+    expediente.pretension ||
+    'Sin pretensión registrada.';
+
+
+  renderAudiencia();
+
+  renderEstado();
+
+  renderDocumentos();
+
+  renderDesignacion();
+
+}
+
+
+// ==============================
+// PERSONAS
+// ==============================
+function renderPersona(
+  id,
+  persona
+) {
+
+  persona =
+    persona || {};
+
+
+  document.getElementById(
+    id
+  ).innerHTML = `
+
+    <div class="col-4 text-secondary small">
+      Nombre:
+    </div>
+
+    <div class="col-8 small">
+      ${
+        escapeHTML(
+          `${persona.nombres || ''} ${persona.apellidos || ''}`.trim()
+        )
+      }
+    </div>
+
+
+    <div class="col-4 text-secondary small">
+      DNI:
+    </div>
+
+    <div class="col-8 small">
+      ${escapeHTML(persona.dni || '')}
+    </div>
+
+
+    <div class="col-4 text-secondary small">
+      Teléfono:
+    </div>
+
+    <div class="col-8 small">
+      ${escapeHTML(persona.telefono || '')}
+    </div>
+
+
+    <div class="col-4 text-secondary small">
+      Email:
+    </div>
+
+    <div class="col-8 small text-info">
+      ${
+        escapeHTML(
+          persona.correoElectronico || ''
+        )
+      }
+    </div>
+
+
+    <div class="col-4 text-secondary small">
+      Domicilio:
+    </div>
+
+    <div class="col-8 small">
+      ${
+        escapeHTML(
+          persona.domicilio || ''
+        )
+      }
+    </div>
+
+  `;
+
+}
+
+
+// ==============================
+// APODERADO
+// ==============================
+function renderApoderado(
+  persona
+) {
+
+  document.getElementById(
+    'datosApoderado'
+  ).innerHTML = `
+
+    <div class="col-4 text-secondary small">
+      Nombre:
+    </div>
+
+    <div class="col-8 small">
+      ${
+        escapeHTML(
+          `${persona.nombres || ''} ${persona.apellidos || ''}`.trim()
+        )
+      }
+    </div>
+
+
+    <div class="col-4 text-secondary small">
+      DNI:
+    </div>
+
+    <div class="col-8 small">
+      ${
+        escapeHTML(
+          persona.dni || ''
+        )
+      }
+    </div>
+
+
+    <div class="col-4 text-secondary small">
+      Domicilio:
+    </div>
+
+    <div class="col-8 small">
+      ${
+        escapeHTML(
+          persona.domicilio || ''
+        )
+      }
+    </div>
+
+  `;
+
+}
+
+
+// ==============================
+// AUDIENCIA
+// ==============================
+function renderAudiencia() {
+
+  if (!expediente.audiencia) {
+
+    return;
+
+  }
+
+
+  document.getElementById(
+    'tarjetaAudiencia'
+  ).style.display =
+    'block';
+
+
+  const audiencia =
+    expediente.audiencia;
+
+
+  document.getElementById(
+    'audienciaFechaHora'
+  ).textContent =
+    `${
+      formatearFecha(
+        audiencia.fechaAudiencia
+      )
+    } - ${
+      audiencia.horaAudiencia || ''
+    }`;
+
+
+  document.getElementById(
+    'audienciaLugar'
+  ).textContent =
+    audiencia.lugar || '';
+
+
+  const notificador =
+    document.getElementById(
+      'audienciaNotificador'
+    );
+
+
+  if (
+    expediente.notificador
+  ) {
+
+    notificador.className =
+      'text-info';
+
+
+    notificador.textContent =
+      expediente.notificador
+        .nombreCompleto;
+
+  }
+
+  else {
+
+    notificador.className =
+      'text-danger';
+
+
+    notificador.textContent =
+      'NO ASIGNADO';
+
+  }
+
+}
+
+
+// ==============================
+// ESTADO
+// ==============================
+function renderEstado() {
+
+  const editable =
+    expediente.estado ===
+      'PENDIENTE' ||
+
+    expediente.estado ===
+      'EN_REVISION';
+
+
+  document.getElementById(
+    'accionesPendientes'
+  ).style.display =
+    editable
+      ? 'block'
+      : 'none';
+
+
+  document.getElementById(
+    'estadoFinal'
+  ).style.display =
+    editable
+      ? 'none'
+      : 'block';
+
+
+  document.getElementById(
+    'estadoFinalTexto'
+  ).textContent =
+    expediente.estado;
+
+}
+
+
+// ==============================
+// DOCUMENTOS
+// ==============================
+function renderDocumentos() {
+
+  const container =
+    document.getElementById(
+      'documentosContainer'
+    );
+
+
+  if (
+    expediente.dniArchivoUrl
+  ) {
+
+    container.innerHTML = `
+
+      <button
+        id="btnDni"
+        class="btn-viva-white w-100 text-warning border-warning mt-1"
+
+        style="
+          background:transparent;
+          border:1px solid #FFD700;
+        "
+      >
+
+        Descargar Documentos Adjuntos (DNI)
+
+      </button>
+
+    `;
+
+
+    document.getElementById(
+      'btnDni'
+    ).addEventListener(
+      'click',
+      async () => {
+
+        const url =
+          `${API}/solicitudes/${expediente.id}/archivo/dni`;
+
+
+        try {
+
+          const respuesta =
+            await fetch(url, {
+              headers: {
+                Authorization: `Bearer ${localStorage.getItem("token") || ""}`
+              }
+            });
+
+
+          if (!respuesta.ok) {
+
+            const data =
+              await respuesta
+                .json()
+                .catch(() => ({}));
+
+
+            if (
+              respuesta.status === 404
+            ) {
+
+              window.mostrarModalSistema({ titulo: "No se pudo completar", mensaje: 'El archivo adjunto ya no está disponible.', tipo: "error", textoAceptar: "Entendido" });
+
+            }
+
+            else {
+
+              window.mostrarModalSistema({ titulo: "No se pudo completar", mensaje: data.mensaje ||
+                'No se pudo descargar el archivo adjunto.', tipo: "error", textoAceptar: "Entendido" });
+
+            }
+
+
+            return;
+
+          }
+
+
+          const blob =
+            await respuesta.blob();
+
+
+          const nombreArchivo =
+            expediente.dniArchivoUrl ||
+            `DNI_${expediente.numeroExpediente}`;
+
+
+          const urlArchivo =
+            URL.createObjectURL(
+              blob
+            );
+
+
+          const enlace =
+            document.createElement(
+              'a'
+            );
+
+
+          enlace.href =
+            urlArchivo;
+
+
+          enlace.download =
+            nombreArchivo;
+
+
+          document.body.appendChild(
+            enlace
+          );
+
+
+          enlace.click();
+
+
+          document.body.removeChild(
+            enlace
+          );
+
+
+          URL.revokeObjectURL(
+            urlArchivo
+          );
+
+        }
+
+        catch (error) {
+
+          console.error(
+            'Error descargando DNI:',
+            error
+          );
+
+
+          window.mostrarModalSistema({ titulo: "No se pudo completar", mensaje: 'No se pudo conectar con el servidor para descargar el archivo.', tipo: "error", textoAceptar: "Entendido" });
+
+        }
+
+      }
+    );
+
+  }
+
+  else {
+
+    container.innerHTML = `
+
+      <div
+        class="text-center text-secondary small p-2 border border-secondary rounded mt-1"
+
+        style="
+          border-style:dashed !important;
+        "
+      >
+
+        <i class="bi bi-file-earmark-x"></i>
+
+        No hay documentos adjuntos
+
+      </div>
+
+    `;
+
+  }
+
+}
+
+// ==============================
+// DESIGNACIÓN
+// ==============================
+function renderDesignacion() {
+
+  const panel =
+    document.getElementById(
+      'designacionContainer'
+    );
+
+
+  const asignado =
+    document.getElementById(
+      'conciliadorAsignado'
+    );
+
+
+  if (
+    expediente.conciliador &&
+    expediente.conciliador.id
+  ) {
+
+    panel.style.display =
+      'none';
+
+
+    asignado.style.display =
+      'block';
+
+  }
+
+  else {
+
+    panel.style.display =
+      'block';
+
+
+    asignado.style.display =
+      'none';
+
+  }
+
+}
+
+
+// ==============================
+// EVENTOS
+// ==============================
+function configurarEventos() {
+
+  // ==============================
+  // ESTADOS
+  // ==============================
+
+  document.getElementById(
+    'btnAprobar'
+  ).addEventListener(
+    'click',
+    () => {
+      actualizarEstado('APROBADO');
+    }
+  );
+
+
+  document.getElementById(
+    'btnObservar'
+  ).addEventListener(
+    'click',
+    () => {
+      abrirModal('OBSERVADO');
+    }
+  );
+
+
+  document.getElementById(
+    'btnRechazar'
+  ).addEventListener(
+    'click',
+    () => {
+      abrirModal('RECHAZADO');
+    }
+  );
+
+
+  // ==============================
+  // MODAL
+  // ==============================
+
+  document.getElementById(
+    'cerrarModal'
+  ).addEventListener(
+    'click',
+    cerrarModal
+  );
+
+
+  document.getElementById(
+    'enviarObservacion'
+  ).addEventListener(
+    'click',
+    () => {
+
+      const boton =
+        document.getElementById(
+          'enviarObservacion'
+        );
+
+      actualizarEstado(
+        boton.dataset.estado ||
+        'OBSERVADO'
+      );
+
+    }
+  );
+
+
+  // ==============================
+  // SELECCIONAR CONCILIADOR
+  // ==============================
+
+  document.getElementById(
+    'selectConciliador'
+  ).addEventListener(
+    'change',
+    seleccionarConciliador
+  );
+
+
+  // ==============================
+  // ASIGNAR CONCILIADOR
+  // ==============================
+
+  document.getElementById(
+    'btnAsignar'
+  ).addEventListener(
+    'click',
+    confirmarDesignacion
+  );
+
+
+  // ==============================
+  // FORMATO A
+  // ==============================
+
+  document.getElementById(
+    'btnFormatoAPDF'
+  ).addEventListener(
+    'click',
+    descargarFormatoAPDF
+  );
+
+
+  document.getElementById(
+    'btnFormatoAWord'
+  ).addEventListener(
+    'click',
+    descargarFormatoAWord
+  );
+
+
+  // ==============================
+  // FORMATO B
+  // ==============================
+
+  document.getElementById(
+  'btnFormatoBPDF'
+).addEventListener(
+  'click',
+  descargarFormatoBPDF
+);
+
+
+document.getElementById(
+  'btnFormatoBWord'
+).addEventListener(
+  'click',
+  descargarFormatoBWord
+);
+
+
+  
+
+}
+
+// ==============================
+// MODAL
+// ==============================
+function abrirModal(
+  estado
+) {
+
+  document.getElementById(
+    'modalObservacion'
+  ).style.display =
+    'flex';
+
+
+  document.getElementById(
+    'enviarObservacion'
+  ).dataset.estado =
+    estado;
+
+}
+
+
+function cerrarModal() {
+
+  feedbackCancelacion();
+
+
+  setTimeout(
+    () => {
+
+      document.getElementById(
+        'modalObservacion'
+      ).style.display =
+        'none';
+
+    },
+    450
+  );
+
+}
+
+
+// ==============================
+// ACTUALIZAR ESTADO
+// ==============================
+async function actualizarEstado(
+  estado
+) {
+
+  const observacion =
+    document.getElementById(
+      'observacionTexto'
+    ).value.trim();
+
+
+  if (
+    (
+      estado === 'OBSERVADO' ||
+      estado === 'RECHAZADO'
+    )
+    &&
+    !observacion
+  ) {
+
+    abrirModal(
+      estado
+    );
+
+    return;
+
+  }
+
+
+  const respuesta =
+    await fetch(
+      `${API}/solicitudes/${expediente.id}/estado`,
+      {
+
+        method:
+          'PUT',
+
+        headers: {
+
+          'Content-Type':
+            'application/json'
+
+        },
+
+        body:
+          JSON.stringify({
+
+            estado,
+
+            observacion
+
+          })
+
+      }
+    );
+
+
+ if (!respuesta.ok) {
+
+  feedbackError();
+
+  window.mostrarModalSistema({ titulo: "No se pudo completar", mensaje: 'No se pudo actualizar el estado.', tipo: "error", textoAceptar: "Entendido" });
+
+  return;
+
+}
+
+
+  expediente.estado =
+    estado;
+
+
+  expediente.observacion =
+    observacion;
+
+
+  cerrarModal();
+
+
+  renderEstado();
+
+
+  document.getElementById(
+    'estadoPrincipal'
+  ).textContent =
+    estado;
+
+
+ feedbackExito();
+
+window.mostrarModalSistema({ titulo: "Operación completada", mensaje: `Estado actualizado correctamente a: ${estado}`, tipo: "exito", textoAceptar: "Entendido" });
+}
+
+
+// ==============================
+// SELECCIONAR CONCILIADOR
+// ==============================
+function seleccionarConciliador(event) {
+
+  const valor =
+    event.target.value;
+
+
+  const datos =
+    document.getElementById(
+      'datosConciliador'
+    );
+
+
+  const botones =
+    document.getElementById(
+      'botonesFormatoB'
+    );
+
+
+  const asignar =
+    document.getElementById(
+      'btnAsignar'
+    );
+
+
+  // Si volvió a "-- Seleccione un conciliador --"
+  if (!valor) {
+
+    conciliadorSeleccionado = null;
+
+    datos.style.display = 'none';
+
+    botones.style.display = 'none';
+
+    asignar.style.display = 'none';
+
+    datos.innerHTML = '';
+
+    return;
+  }
+
+
+  conciliadorSeleccionado =
+    conciliadores.find(
+      c => String(c.id) === String(valor)
+    );
+
+
+  if (!conciliadorSeleccionado) {
+
+    console.error(
+      'No se encontró el conciliador seleccionado'
+    );
+
+    datos.style.display = 'none';
+
+    botones.style.display = 'none';
+
+    asignar.style.display = 'none';
+
+    return;
+  }
+
+
+  datos.innerHTML = `
+
+    <h6 class="text-warning small fw-bold mb-2">
+      DATOS CONCILIADOR
+    </h6>
+
+    <p class="text-white small m-0">
+      <strong>DNI:</strong>
+      ${escapeHTML(
+        conciliadorSeleccionado.dni || ''
+      )}
+    </p>
+
+    <p class="text-white small m-0">
+      <strong>Tel:</strong>
+      ${escapeHTML(
+        conciliadorSeleccionado.telefono || ''
+      )}
+    </p>
+
+    <p class="text-white small m-0">
+      <strong>Reg:</strong>
+      ${escapeHTML(
+        conciliadorSeleccionado.nroRegistro || ''
+      )}
+    </p>
+
+  `;
+
+
+  datos.style.display = 'block';
+
+  botones.style.display = 'flex';
+
+  asignar.style.display = 'block';
+
+}
+// ==============================
+// CONFIRMAR DESIGNACIÓN
+// ==============================
+async function confirmarDesignacion() {
+
+  if (
+    !conciliadorSeleccionado
+  ) {
+
+    return;
+
+  }
+
+
+  const respuesta =
+    await fetch(
+      `${API}/solicitudes/${expediente.id}/designar`,
+      {
+
+        method:
+          'POST',
+
+        headers: {
+
+          'Content-Type':
+            'application/json'
+
+        },
+
+        body:
+          JSON.stringify({
+
+            conciliadorId:
+              conciliadorSeleccionado.id
+
+          })
+
+      }
+    );
+
+if (!respuesta.ok) {
+
+  feedbackError();
+
+  window.mostrarModalSistema({ titulo: "No se pudo completar", mensaje: 'No se pudo guardar la designación.', tipo: "error", textoAceptar: "Entendido" });
+
+  return;
+
+}
+
+
+  feedbackExito();
+
+window.mostrarModalSistema({ titulo: "Operación completada", mensaje: 'Designación guardada exitosamente en la base de datos.', tipo: "exito", textoAceptar: "Entendido" });
+
+
+  await cargarDetalle(
+    expediente.id
+  );
+
+}
+// ==============================
+// FORMATO B - PDF
+// ==============================
+function descargarFormatoBPDF() {
+
+  if (!conciliadorSeleccionado) {
+    return;
+  }
+
+
+  const { jsPDF } =
+    window.jspdf;
+
+
+  const doc =
+    new jsPDF();
+
+
+  const centerText = (
+    text,
+    y,
+    size = 10,
+    font = 'normal'
+  ) => {
+
+    doc.setFont(
+      'times',
+      font
+    );
+
+    doc.setFontSize(
+      size
+    );
+
+    doc.text(
+      text,
+      105,
+      y,
+      {
+        align: 'center'
+      }
+    );
+
+  };
+
+
+  const expNum =
+    expediente.numeroExpediente ||
+    '_______';
+
+
+  const concNombre =
+    conciliadorSeleccionado.nombre_completo ||
+    conciliadorSeleccionado.nombreCompleto ||
+    '___________________';
+
+
+  const concReg =
+    conciliadorSeleccionado.nroRegistro ||
+    conciliadorSeleccionado.nro_registro ||
+    '______';
+
+
+  const concEsp =
+    conciliadorSeleccionado.nroEspecialidad ||
+    conciliadorSeleccionado.nroEspecializacion ||
+    conciliadorSeleccionado.nro_especializacion ||
+    '______';
+
+
+  const solNombre =
+    `${expediente.solicitante?.nombres || ''} ${expediente.solicitante?.apellidos || ''}`.trim()
+    ||
+    '___________________';
+
+
+  const invNombre =
+    `${expediente.invitado?.nombres || ''} ${expediente.invitado?.apellidos || ''}`.trim()
+    ||
+    '___________________';
+
+
+  const materia =
+    expediente.materiaConciliable ||
+    '___________________';
+
+
+  const apoNombres =
+    expediente.apoderado?.nombres ||
+    '';
+
+
+  const apoApellidos =
+    expediente.apoderado?.apellidos ||
+    '';
+
+
+  const apoNombreCompleto =
+    `${apoNombres} ${apoApellidos}`.trim();
+
+
+  const apoDni =
+    expediente.apoderado?.dni ||
+    '';
+
+
+  const hoy =
+    new Date();
+
+
+  // CABECERA
+  doc.setFont(
+    'times',
+    'bold'
+  );
+
+  doc.setFontSize(10);
+
+  doc.text(
+    'FORMATO B',
+    195,
+    15,
+    {
+      align: 'right'
+    }
+  );
+
+
+  centerText(
+    'FORMATO TIPO DE ESQUELA DE DESIGNACIÓN DEL CONCILIADOR',
+    25,
+    11,
+    'bold'
+  );
+
+
+  centerText(
+    'CENTRO DE CONCILIACIÓN ESPERANZA VIVA',
+    35,
+    10,
+    'bold'
+  );
+
+
+  doc.setFont(
+    'times',
+    'normal'
+  );
+
+
+  doc.text(
+    'Autorizado su funcionamiento por Resolución ............... N° _______ - _______',
+    105,
+    40,
+    {
+      align: 'center'
+    }
+  );
+
+
+  doc.text(
+    `Dirección y teléfono: Av. Sol 450 - Cusco | Tlf: 987654321           EXP. N° ${expNum}`,
+    105,
+    45,
+    {
+      align: 'center'
+    }
+  );
+
+
+  doc.line(
+    60,
+    46,
+    150,
+    46
+  );
+
+
+  centerText(
+    'ESQUELA DE DESIGNACIÓN DE CONCILIADOR',
+    60,
+    12,
+    'bold'
+  );
+
+
+  doc.setLineWidth(0.5);
+
+  doc.line(
+    65,
+    61,
+    145,
+    61
+  );
+
+  doc.setLineWidth(0.2);
+
+
+  // CUERPO
+  let yPos =
+    80;
+
+
+  doc.setFont(
+    'times',
+    'normal'
+  );
+
+  doc.setFontSize(11);
+
+
+  doc.text(
+    'Señor/a',
+    20,
+    yPos
+  );
+
+
+  yPos += 7;
+
+
+  const texto1 =
+    `Conciliador(a) ${concNombre} con Registro N° ${concReg} (y registro de especialización según sea el caso) N° ${concEsp}.`;
+
+
+  const split1 =
+    doc.splitTextToSize(
+      texto1,
+      170
+    );
+
+
+  doc.text(
+    split1,
+    20,
+    yPos,
+    {
+      align: 'justify',
+      maxWidth: 170
+    }
+  );
+
+
+  yPos +=
+    (split1.length * 6) + 4;
+
+
+  let texto2 =
+    `La presente tiene por objeto informarle que usted ha sido designado como Conciliador en el caso solicitado por ${solNombre}`;
+
+
+  if (
+    apoNombreCompleto &&
+    apoNombreCompleto.length > 1
+  ) {
+
+    texto2 +=
+      `, debidamente representado por ${apoNombreCompleto} identificado con DNI N° ${apoDni},`;
+
+  }
+
+
+  texto2 +=
+    ` invitando a ${invNombre}.`;
+
+
+  const split2 =
+    doc.splitTextToSize(
+      texto2,
+      170
+    );
+
+
+  doc.text(
+    split2,
+    20,
+    yPos,
+    {
+      align: 'justify',
+      maxWidth: 170
+    }
+  );
+
+
+  yPos +=
+    (split2.length * 6) + 4;
+
+
+  const texto3 =
+    'Para lo cual, de haber algún impedimento deberá abstenerse de actuar en la conciliación, poniendo en conocimiento las circunstancias que lo afecte, en el día de recibida la presente designación.';
+
+
+  const split3 =
+    doc.splitTextToSize(
+      texto3,
+      170
+    );
+
+
+  doc.text(
+    split3,
+    20,
+    yPos,
+    {
+      align: 'justify',
+      maxWidth: 170
+    }
+  );
+
+
+  yPos +=
+    (split3.length * 6) + 4;
+
+
+  const texto4 =
+    `El expediente del caso es el número ${expNum} para que usted lo pueda revisar y encontrar en el archivo del Centro de Conciliación, siendo la(s) materia(s) a conciliar: ${materia}.`;
+
+
+  const split4 =
+    doc.splitTextToSize(
+      texto4,
+      170
+    );
+
+
+  doc.text(
+    split4,
+    20,
+    yPos,
+    {
+      align: 'justify',
+      maxWidth: 170
+    }
+  );
+
+
+  yPos +=
+    (split4.length * 6) + 15;
+
+
+  doc.line(
+    20,
+    yPos,
+    190,
+    yPos
+  );
+
+
+  yPos += 30;
+
+
+  const fechaTexto =
+    `Lima, ${hoy.getDate()} de ${obtenerNombreMes(hoy)} de ${hoy.getFullYear()}.`;
+
+
+  doc.text(
+    fechaTexto,
+    20,
+    yPos
+  );
+
+
+  yPos += 40;
+
+
+  doc.line(
+    110,
+    yPos,
+    180,
+    yPos
+  );
+
+
+  doc.text(
+    'Firma y sello del Director del Centro',
+    145,
+    yPos + 5,
+    {
+      align: 'center'
+    }
+  );
+
+
+  doc.save(
+    `Formato_B_Designacion_${expNum}.pdf`
+  );
+
+}
+
+
+// ==============================
+// FORMATO B - WORD
+// ==============================
+function descargarFormatoBWord() {
+
+  if (!conciliadorSeleccionado) {
+    return;
+  }
+
+
+  const expNum =
+    expediente.numeroExpediente ||
+    '_______';
+
+
+  const concNombre =
+    conciliadorSeleccionado.nombre_completo ||
+    conciliadorSeleccionado.nombreCompleto ||
+    '___________________';
+
+
+  const concReg =
+    conciliadorSeleccionado.nroRegistro ||
+    conciliadorSeleccionado.nro_registro ||
+    '______';
+
+
+  const concEsp =
+    conciliadorSeleccionado.nroEspecialidad ||
+    conciliadorSeleccionado.nroEspecializacion ||
+    conciliadorSeleccionado.nro_especializacion ||
+    '______';
+
+
+  const solNombre =
+    `${expediente.solicitante?.nombres || ''} ${expediente.solicitante?.apellidos || ''}`.trim()
+    ||
+    '___________________';
+
+
+  const invNombre =
+    `${expediente.invitado?.nombres || ''} ${expediente.invitado?.apellidos || ''}`.trim()
+    ||
+    '___________________';
+
+
+  const materia =
+    expediente.materiaConciliable ||
+    '___________________';
+
+
+  const apoNombres =
+    expediente.apoderado?.nombres ||
+    '';
+
+
+  const apoApellidos =
+    expediente.apoderado?.apellidos ||
+    '';
+
+
+  const apoNombreCompleto =
+    `${apoNombres} ${apoApellidos}`.trim();
+
+
+  const apoDni =
+    expediente.apoderado?.dni ||
+    '';
+
+
+  const hoy =
+    new Date();
+
+
+  let textoSolicitante =
+    solNombre;
+
+
+  if (
+    apoNombreCompleto &&
+    apoNombreCompleto.length > 1
+  ) {
+
+    textoSolicitante +=
+      `, debidamente representado por ${apoNombreCompleto} identificado con DNI N° ${apoDni},`;
+
+  }
+
+
+  const header = `
+
+    <html
+      xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40"
+    >
+
+    <head>
+
+      <meta charset="utf-8">
+
+      <title>
+        Formato B
+      </title>
+
+      <style>
+
+        body {
+          font-family:
+            'Times New Roman',
+            serif;
+
+          padding:
+            2cm;
+
+          font-size:
+            12pt;
+        }
+
+        .justify {
+          text-align:
+            justify;
+        }
+
+        .center {
+          text-align:
+            center;
+        }
+
+        .bold {
+          font-weight:
+            bold;
+        }
+
+        .uppercase {
+          text-transform:
+            uppercase;
+        }
+
+        .right {
+          text-align:
+            right;
+        }
+
+      </style>
+
+    </head>
+
+    <body>
+
+  `;
+
+
+  const content = `
+
+    <div class="right bold">
+      FORMATO B
+    </div>
+
+
+    <div
+      class="center bold uppercase"
+      style="
+        font-size:14pt;
+        margin-top:10px;
+      "
+    >
+      FORMATO TIPO DE ESQUELA DE DESIGNACIÓN DEL CONCILIADOR
+    </div>
+
+
+    <div
+      class="center"
+      style="
+        margin-top:20px;
+      "
+    >
+
+      <strong>
+        CENTRO DE CONCILIACIÓN ESPERANZA VIVA
+      </strong>
+
+      <br>
+
+      Autorizado su funcionamiento por Resolución ............... N° ______ - _______
+
+      <br>
+
+      <div
+        style="
+          display:flex;
+          justify-content:space-between;
+          width:80%;
+          margin:0 auto;
+          border-bottom:1px solid black;
+        "
+      >
+
+        <span>
+          Dirección y teléfono: Av. Sol 450 - Cusco | Tlf: 987654321
+        </span>
+
+        <strong>
+          EXP. N° ${escapeHTML(expNum)}
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <div
+      class="center bold uppercase"
+      style="
+        margin-top:20px;
+        text-decoration:underline;
+      "
+    >
+      ESQUELA DE DESIGNACIÓN DE CONCILIADOR
+    </div>
+
+
+    <div
+      style="
+        margin-top:30px;
+      "
+    >
+
+      <p>
+        Señor/a
+      </p>
+
+
+      <p class="justify">
+
+        Conciliador(a)
+        ${escapeHTML(concNombre)}
+        con Registro N°
+        ${escapeHTML(concReg)}
+        (y registro de especialización según sea el caso)
+        N°
+        ${escapeHTML(concEsp)}.
+
+      </p>
+
+
+      <p class="justify">
+
+        La presente tiene por objeto informarle que usted ha sido designado como Conciliador en el caso solicitado por
+        ${escapeHTML(textoSolicitante)}
+        invitando a
+        ${escapeHTML(invNombre)}.
+
+      </p>
+
+
+      <p class="justify">
+
+        Para lo cual, de haber algún impedimento deberá abstenerse de actuar en la conciliación, poniendo en conocimiento las circunstancias que lo afecte, en el día de recibida la presente designación.
+
+      </p>
+
+
+      <p class="justify">
+
+        El expediente del caso es el número
+        ${escapeHTML(expNum)}
+        para que usted lo pueda revisar y encontrar en el archivo del Centro de Conciliación, siendo la(s) materia(s) a conciliar:
+        ${escapeHTML(materia)}.
+
+      </p>
+
+
+      <div
+        style="
+          border-bottom:1px solid black;
+          margin-top:20px;
+        "
+      ></div>
+
+    </div>
+
+
+    <br><br>
+
+
+    <p>
+
+      Lima,
+      ${hoy.getDate()}
+      de
+      ${obtenerNombreMes(hoy)}
+      de
+      ${hoy.getFullYear()}.
+
+    </p>
+
+
+    <br><br><br><br>
+
+
+    <div
+      style="
+        display:flex;
+        justify-content:flex-end;
+      "
+    >
+
+      <div
+        style="
+          text-align:center;
+          width:300px;
+          border-top:1px solid black;
+        "
+      >
+
+        Firma y sello del Director del Centro
+
+      </div>
+
+    </div>
+
+  `;
+
+
+  const footer =
+    '</body></html>';
+
+
+  const sourceHTML =
+    header +
+    content +
+    footer;
+
+
+  const blob =
+    new Blob(
+      [
+        '\ufeff',
+        sourceHTML
+      ],
+      {
+        type:
+          'application/msword'
+      }
+    );
+
+
+  const url =
+    URL.createObjectURL(
+      blob
+    );
+
+
+  const fileDownload =
+    document.createElement(
+      'a'
+    );
+
+
+  fileDownload.href =
+    url;
+
+
+  fileDownload.download =
+    `Formato_B_Designacion_${expNum}.doc`;
+
+
+  document.body.appendChild(
+    fileDownload
+  );
+
+
+  fileDownload.click();
+
+
+  document.body.removeChild(
+    fileDownload
+  );
+
+
+  URL.revokeObjectURL(
+    url
+  );
+
+}
+
+
+// ==============================
+// NOMBRE DEL MES
+// ==============================
+function obtenerNombreMes(
+  fecha
+) {
+
+  const meses = [
+    'Enero',
+    'Febrero',
+    'Marzo',
+    'Abril',
+    'Mayo',
+    'Junio',
+    'Julio',
+    'Agosto',
+    'Septiembre',
+    'Octubre',
+    'Noviembre',
+    'Diciembre'
+  ];
+
+
+  return meses[
+    fecha.getMonth()
+  ];
+
+}
+// ==============================
+// FORMATO A - PDF
+// ==============================
+function descargarFormatoAPDF() {
+
+  if (!expediente) {
+    return;
+  }
+
+
+  const { jsPDF } =
+    window.jspdf;
+
+
+  const doc =
+    new jsPDF();
+
+
+  const datos =
+    expediente;
+
+
+  const s =
+    datos.solicitante || {};
+
+
+  const i =
+    datos.invitado || {};
+
+
+  const a =
+    datos.apoderado || {};
+
+
+  // ==============================
+  // TÍTULO
+  // ==============================
+
+  doc.setFont(
+    'times',
+    'bold'
+  );
+
+
+  doc.setFontSize(10);
+
+
+  doc.text(
+    'FORMATO A',
+    180,
+    55
+  );
+
+
+  doc.setFontSize(11);
+
+
+  doc.text(
+    'FORMATO TIPO DE SOLICITUD DE CONCILIACIÓN',
+    105,
+    65,
+    {
+      align: 'center'
+    }
+  );
+
+
+  doc.line(
+    65,
+    66,
+    145,
+    66
+  );
+
+
+  // ==============================
+  // CENTRO
+  // ==============================
+
+  doc.setFontSize(9);
+
+
+  doc.setFont(
+    'times',
+    'normal'
+  );
+
+
+  doc.text(
+    'CENTRO DE CONCILIACIÓN EXTRAJUDICIAL "ESPERANZA VIVA"',
+    105,
+    70,
+    {
+      align: 'center'
+    }
+  );
+
+
+  doc.text(
+    'Autorizado por el Ministerio de Justicia R. D. N° 1476-2018-JUS/DGPAJ-DCMA',
+    105,
+    80,
+    {
+      align: 'center'
+    }
+  );
+
+
+  doc.text(
+    `Dirección y teléfono: Av. Prado Bajo N° 131, 1ra cuadra - Abancay-Apurimac - Cel: 923017144   EXP. Nº ${datos.numeroExpediente || '___'}`,
+    105,
+    85,
+    {
+      align: 'center'
+    }
+  );
+
+
+  doc.setFontSize(12);
+
+
+  doc.setFont(
+    'times',
+    'bold'
+  );
+
+
+  doc.text(
+    'SOLICITUD PARA CONCILIAR',
+    105,
+    95,
+    {
+      align: 'center'
+    }
+  );
+
+
+  doc.line(
+    75,
+    96,
+    135,
+    96
+  );
+
+
+  // ==============================
+  // I. DATOS GENERALES
+  // ==============================
+
+  let y =
+    110;
+
+
+  doc.setFontSize(10);
+
+
+  doc.text(
+    'I.   DATOS GENERALES:',
+    20,
+    y
+  );
+
+
+  y += 8;
+
+
+  doc.setFont(
+    'times',
+    'normal'
+  );
+
+
+  const lineHeight =
+    7;
+
+
+  const fecha =
+    datos.fechaPresentacion
+      ? formatearFecha(datos.fechaPresentacion)
+      : new Date().toLocaleDateString();
+
+
+  doc.text(
+    `1.   Fecha: ${fecha}`,
+    20,
+    y
+  );
+
+  y += lineHeight;
+
+
+  doc.text(
+    `2.   Nombre o razón social del (los) solicitante(s)[3]: ${s.nombres || '---'} ${s.apellidos || ''}`,
+    20,
+    y
+  );
+
+  y += lineHeight;
+
+
+  doc.text(
+    `3.   Documento de identidad o RUC del (los) solicitante(s): ${s.dni || '---'}`,
+    20,
+    y
+  );
+
+  y += lineHeight;
+
+
+  doc.text(
+    `4.   Domicilio del (los) solicitante(s): ${s.domicilio || '---'}`,
+    20,
+    y
+  );
+
+  y += lineHeight;
+
+
+  doc.text(
+    `5.   Nombre del apoderado o representante: ${
+      a.nombres
+        ? `${a.nombres} ${a.apellidos || ''}`
+        : '----------------'
+    }`,
+    20,
+    y
+  );
+
+  y += lineHeight;
+
+
+  doc.text(
+    `6.   Domicilio del apoderado o representante: ${a.domicilio || '----------------'}`,
+    20,
+    y
+  );
+
+  y += lineHeight;
+
+
+  doc.text(
+    `7.   Nombre o razón social del (los) invitado(s): ${i.nombres || '---'} ${i.apellidos || ''}`,
+    20,
+    y
+  );
+
+  y += lineHeight;
+
+
+  doc.text(
+    `8.   Domicilio(s) del (los) invitado(s): ${i.domicilio || '---'}`,
+    20,
+    y
+  );
+
+
+  // ==============================
+  // II. HECHOS
+  // ==============================
+
+  y += 10;
+
+
+  doc.setFont(
+    'times',
+    'bold'
+  );
+
+
+  doc.text(
+    'II.  HECHOS QUE DIERON LUGAR AL CONFLICTO[4]:',
+    20,
+    y
+  );
+
+
+  y += 8;
+
+
+  doc.setFont(
+    'times',
+    'normal'
+  );
+
+
+  const hechos =
+    doc.splitTextToSize(
+      datos.hechos ||
+      'Sin hechos descritos.',
+      170
+    );
+
+
+  doc.text(
+    hechos,
+    20,
+    y
+  );
+
+
+  y +=
+    (hechos.length * 5) + 5;
+
+
+  // ==============================
+  // III. OTRAS PERSONAS
+  // ==============================
+
+  doc.setFont(
+    'times',
+    'bold'
+  );
+
+
+  doc.text(
+    'III. OTRAS PERSONAS CON DERECHO ALIMENTARIO[5]:',
+    20,
+    y
+  );
+
+
+  y += 8;
+
+
+  doc.setFont(
+    'times',
+    'normal'
+  );
+
+
+  const alimentos =
+    doc.splitTextToSize(
+      datos.otrasPersonasAlimentario ||
+      '----------------',
+      170
+    );
+
+
+  doc.text(
+    alimentos,
+    20,
+    y
+  );
+
+
+  y +=
+    (alimentos.length * 5) + 5;
+
+
+  // ==============================
+  // IV. PRETENSIÓN
+  // ==============================
+
+  doc.setFont(
+    'times',
+    'bold'
+  );
+
+
+  doc.text(
+    'IV.  PRETENSIÓN[6]:',
+    20,
+    y
+  );
+
+
+  y += 8;
+
+
+  doc.setFont(
+    'times',
+    'normal'
+  );
+
+
+  const pretension =
+    doc.splitTextToSize(
+      datos.pretension ||
+      '----------------',
+      170
+    );
+
+
+  doc.text(
+    pretension,
+    20,
+    y
+  );
+
+
+  y +=
+    (pretension.length * 5) + 15;
+
+
+  // ==============================
+  // V. FIRMA
+  // ==============================
+
+  if (y > 250) {
+
+    doc.addPage();
+
+    y = 20;
+
+  }
+
+
+  doc.setFont(
+    'times',
+    'bold'
+  );
+
+
+  doc.text(
+    'V.   FIRMA DEL SOLICITANTE o HUELLA DIGITAL SEGÚN EL CASO[7]',
+    20,
+    y
+  );
+
+
+  y += 25;
+
+
+  doc.line(
+    20,
+    y,
+    90,
+    y
+  );
+
+
+  y += 5;
+
+
+  doc.setFont(
+    'times',
+    'normal'
+  );
+
+
+  doc.text(
+    'Nombre y documento de Identidad',
+    20,
+    y
+  );
+
+
+  // ==============================
+  // VI. DOCUMENTOS
+  // ==============================
+
+  y += 15;
+
+
+  doc.setFont(
+    'times',
+    'bold'
+  );
+
+
+  doc.text(
+    'VI.  DOCUMENTOS QUE ADJUNTO[8]:',
+    20,
+    y
+  );
+
+
+  y += 8;
+
+
+  doc.setFont(
+    'times',
+    'normal'
+  );
+
+
+  doc.text(
+    '1.       Copia de D.N.I.',
+    20,
+    y
+  );
+
+
+  y += 6;
+
+
+  doc.text(
+    '2.       __________________________________________________',
+    20,
+    y
+  );
+
+
+  y += 6;
+
+
+  doc.text(
+    '3.       __________________________________________________',
+    20,
+    y
+  );
+
+
+  doc.save(
+    `Formato_A_${s.dni || 'solicitud'}.pdf`
+  );
+
+}
+
+
+
+// ==============================
+// FORMATO A - WORD
+// ==============================
+function descargarFormatoAWord() {
+
+  if (!expediente) {
+    return;
+  }
+
+
+  const datos =
+    expediente;
+
+
+  const s =
+    datos.solicitante || {};
+
+
+  const i =
+    datos.invitado || {};
+
+
+  const a =
+    datos.apoderado || {};
+
+
+  const fecha =
+    datos.fechaPresentacion
+      ? formatearFecha(
+          datos.fechaPresentacion
+        )
+      : new Date().toLocaleDateString();
+
+
+  const htmlContent = `
+
+    <html
+      xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40"
+    >
+
+    <head>
+
+      <meta charset="utf-8">
+
+      <title>
+        Formato A
+      </title>
+
+      <style>
+
+        body {
+          font-family:
+            'Times New Roman',
+            serif;
+
+          font-size:
+            11pt;
+        }
+
+        .header {
+          text-align:
+            center;
+
+          font-weight:
+            bold;
+
+          margin-bottom:
+            20px;
+        }
+
+        .strong {
+          font-weight:
+            bold;
+        }
+
+        .center {
+          text-align:
+            center;
+        }
+
+        ul {
+          list-style-type:
+            none;
+
+          padding:
+            0;
+        }
+
+        li {
+          margin-bottom:
+            5px;
+        }
+
+        .section-title {
+          font-weight:
+            bold;
+
+          margin-top:
+            15px;
+
+          margin-bottom:
+            5px;
+        }
+
+      </style>
+
+    </head>
+
+
+    <body>
+
+      <div
+        style="
+          text-align:right;
+          font-weight:bold;
+          font-family:Arial,sans-serif;
+          font-size:10pt;
+        "
+      >
+        FORMATO A
+      </div>
+
+
+      <div
+        class="center strong"
+
+        style="
+          font-family:Arial,sans-serif;
+          font-size:11pt;
+          text-decoration:underline;
+        "
+      >
+        FORMATO TIPO DE SOLICITUD DE CONCILIACIÓN
+      </div>
+
+
+      <div
+        class="center"
+
+        style="
+          font-size:10pt;
+          margin-top:10px;
+        "
+      >
+
+        CENTRO DE CONCILIACIÓN EXTRAJUDICIAL "ESPERANZA VIVA"
+
+        <br>
+
+        Autorizado Ministerio de Justicia R. D. N° 1476-2018-JUS/DGPAJ-DCMA
+
+        <br>
+
+        Dirección y teléfono:
+        Av. Prado Bajo N° 131,
+        1ra cuadra -
+        Abancay-Apurimac -
+        Cel: 923017144
+
+        EXP. Nº ${escapeHTML(datos.numeroExpediente || '___')}
+
+      </div>
+
+
+      <div
+        class="center strong"
+
+        style="
+          font-size:12pt;
+          margin-top:15px;
+        "
+      >
+        SOLICITUD PARA CONCILIAR
+      </div>
+
+
+      <div class="center">
+        ______________________________
+      </div>
+
+
+      <div class="section-title">
+        I. DATOS GENERALES:
+      </div>
+
+
+      <ul>
+
+        <li>
+          1. Fecha:
+          ${escapeHTML(fecha)}
+        </li>
+
+        <li>
+          2. Nombre o razón social del (los) solicitante(s)[3]:
+          ${escapeHTML(s.nombres || '---')}
+          ${escapeHTML(s.apellidos || '')}
+        </li>
+
+        <li>
+          3. Documento de identidad o RUC del (los) solicitante(s):
+          ${escapeHTML(s.dni || '---')}
+        </li>
+
+        <li>
+          4. Domicilio del (los) solicitante(s):
+          ${escapeHTML(s.domicilio || '---')}
+        </li>
+
+        <li>
+          5. Nombre del apoderado o representante:
+          ${
+            a.nombres
+              ? `${escapeHTML(a.nombres)} ${escapeHTML(a.apellidos || '')}`
+              : '----------------'
+          }
+        </li>
+
+        <li>
+          6. Domicilio del apoderado o representante:
+          ${escapeHTML(a.domicilio || '----------------')}
+        </li>
+
+        <li>
+          7. Nombre o razón social del (los) invitado(s):
+          ${escapeHTML(i.nombres || '---')}
+          ${escapeHTML(i.apellidos || '')}
+        </li>
+
+        <li>
+          8. Domicilio(s) del (los) invitado(s):
+          ${escapeHTML(i.domicilio || '---')}
+        </li>
+
+      </ul>
+
+
+      <div class="section-title">
+        II. HECHOS QUE DIERON LUGAR AL CONFLICTO:
+      </div>
+
+      <p>
+        ${escapeHTML(datos.hechos || 'Sin hechos descritos.')}
+      </p>
+
+
+      <div class="section-title">
+        III. OTRAS PERSONAS CON DERECHO ALIMENTARIO:
+      </div>
+
+      <p>
+        ${escapeHTML(datos.otrasPersonasAlimentario || '----------------')}
+      </p>
+
+
+      <div class="section-title">
+        IV. PRETENSIÓN:
+      </div>
+
+      <p>
+        ${escapeHTML(datos.pretension || '----------------')}
+      </p>
+
+
+      <br><br><br>
+
+
+      <div class="section-title">
+        V. FIRMA DEL SOLICITANTE o HUELLA DIGITAL SEGÚN EL CASO
+      </div>
+
+
+      <br><br>
+
+
+      <div class="center">
+        __________________________________________________
+      </div>
+
+      <div class="center">
+        Nombre:
+        ${escapeHTML(s.nombres || '---')}
+        ${escapeHTML(s.apellidos || '')}
+      </div>
+
+      <div class="center">
+        DNI:
+        ${escapeHTML(s.dni || '---')}
+      </div>
+
+
+      <div class="section-title">
+        VI. DOCUMENTOS QUE ADJUNTO[8]:
+      </div>
+
+
+      <ol>
+
+        <li>
+          Copia de D.N.I.
+        </li>
+
+        <li>
+          __________________________________________________
+        </li>
+
+        <li>
+          __________________________________________________
+        </li>
+
+      </ol>
+
+    </body>
+
+    </html>
+
+  `;
+
+
+  const blob =
+    new Blob(
+      [
+        '\ufeff',
+        htmlContent
+      ],
+      {
+        type:
+          'application/msword'
+      }
+    );
+
+
+  const url =
+    URL.createObjectURL(
+      blob
+    );
+
+
+  const link =
+    document.createElement(
+      'a'
+    );
+
+
+  link.href =
+    url;
+
+
+  link.download =
+    `Formato_A_${s.dni || 'solicitud'}.doc`;
+
+
+  document.body.appendChild(
+    link
+  );
+
+
+  link.click();
+
+
+  document.body.removeChild(
+    link
+  );
+
+
+  URL.revokeObjectURL(
+    url
+  );
+
+}
+
+// ==============================
+// FORMATEAR FECHA
+// ==============================
+function formatearFecha(
+  fecha
+) {
+
+  if (!fecha) {
+
+    return '';
+
+  }
+
+
+  const parte =
+    String(fecha).split('T')[0];
+
+
+  const [
+    anio,
+    mes,
+    dia
+  ] =
+    parte.split('-');
+
+
+  return `${dia}/${mes}/${anio}`;
+
+}
+
+
+// ==============================
+// ESCAPE HTML
+// ==============================
+function escapeHTML(
+  value
+) {
+
+  return String(value ?? '')
+
+    .replaceAll(
+      '&',
+      '&amp;'
+    )
+
+    .replaceAll(
+      '<',
+      '&lt;'
+    )
+
+    .replaceAll(
+      '>',
+      '&gt;'
+    )
+
+    .replaceAll(
+      '"',
+      '&quot;'
+    )
+
+    .replaceAll(
+      "'",
+      '&#039;'
+    );
+
+}
+
+</script>
+
+<script is:inline>
+// Solo envía el JWT de Esperanza Viva. Las claves de P6 están en Express.
+document.addEventListener('DOMContentLoaded', () => {
+  const firmar = document.getElementById('p6FirmarBtn');
+  const verificar = document.getElementById('p6VerificarBtn');
+  const salida = document.getElementById('p6Resultado');
+  if (!firmar || !verificar || !salida) return;
+  const ejecutar = async accion => {
+    const partes = window.location.pathname.split('/').filter(Boolean);
+    const id = partes[partes.length - 1];
+    if (!/^[1-9]\d*$/.test(id)) {
+      salida.textContent = 'No se encontró el identificador del expediente.';
+      return;
+    }
+    const token = localStorage.getItem('token');
+    if (!token) {
+      salida.textContent = 'Inicia sesión como Director para usar P6.';
+      return;
+    }
+    firmar.disabled = verificar.disabled = true;
+    salida.textContent = 'Procesando solicitud con P6...';
+    try {
+      const r = await fetch(`http://127.0.0.1:3010/api/solicitudes/${encodeURIComponent(id)}/p6/${accion}/dni`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const d = await r.json();
+      if (!r.ok || d.status !== 'OK') throw new Error(d.mensaje || `Error HTTP ${r.status}`);
+      if (accion === 'firmar') {
+        salida.textContent = 'Documento firmado con P6. SHA-256: ' + d.sha256 + (d.reutilizada ? ' (firma existente)' : '');
+      } else {
+        salida.textContent = d.valid && d.hash_coincide
+          ? 'Firma válida. El documento no ha cambiado.'
+          : 'Firma inválida o documento modificado. Revisar integridad.';
+      }
+    } catch(e) {
+      salida.textContent = 'No se pudo completar la operación: ' + e.message;
+    } finally {
+      firmar.disabled = verificar.disabled = false;
+    }
+  };
+  firmar.addEventListener('click', () => ejecutar('firmar'));
+  verificar.addEventListener('click', () => ejecutar('verificar'));
+});
+</script>
+
+<script>
+  import { configurarTema } from '../../../utils/tema.js';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    configurarTema();
+  });
+</script>
+
+<style is:inline>
+
+* {
+  box-sizing:
+    border-box;
+}
+
+
+body {
+  margin: 0;
+}
+
+
+.admin-container {
+
+  background:
+    linear-gradient(
+      135deg,
+      #121212 0%,
+      #1a1a1a 100%
+    );
+
+  min-height:
+    100vh;
+
+  display:
+    flex;
+
+  font-family:
+    'Inter',
+    sans-serif;
+
+  color:
+    #e0e0e0;
+
+}
+
+
+.main-content-viva {
+
+  flex: 1;
+
+  padding:
+    2rem 3rem;
+
+  max-width:
+    1400px;
+
+  margin:
+    0 auto;
+
+}
+
+
+/* ============================== */
+/* TARJETAS */
+/* ============================== */
+
+.info-card-wireframe {
+
+  background:
+    rgba(
+      30,
+      30,
+      30,
+      .6
+    );
+
+  backdrop-filter:
+    blur(12px);
+
+  border:
+    1px solid
+    rgba(
+      255,
+      215,
+      0,
+      .15
+    );
+
+  border-radius:
+    16px;
+
+  box-shadow:
+    0 8px 32px
+    rgba(
+      0,
+      0,
+      0,
+      .3
+    );
+
+  transition:
+    transform .3s ease,
+    box-shadow .3s ease;
+
+  overflow:
+    hidden;
+
+}
+
+
+.info-card-wireframe:hover {
+
+  box-shadow:
+    0 12px 40px
+    rgba(
+      0,
+      0,
+      0,
+      .4
+    );
+
+  border-color:
+    rgba(
+      255,
+      215,
+      0,
+      .3
+    );
+
+}
+
+
+.assigned-details {
+
+  background:
+    linear-gradient(
+      145deg,
+      #181818,
+      #222
+    );
+
+  border:
+    1px dashed
+    #FFD700;
+
+  border-radius:
+    12px;
+
+}
+
+
+/* ============================== */
+/* ESTADO */
+/* ============================== */
+
+.status-pill-fixed {
+
+  background:
+    linear-gradient(
+      90deg,
+      #FFD700,
+      #FDB931
+    );
+
+  color:
+    #000;
+
+  font-weight:
+    700;
+
+  padding:
+    8px 24px;
+
+  border-radius:
+    50px;
+
+  text-transform:
+    uppercase;
+
+  letter-spacing:
+    .5px;
+
+  box-shadow:
+    0 4px 15px
+    rgba(
+      253,
+      185,
+      49,
+      .4
+    );
+
+  font-size:
+    .85rem;
+
+}
+
+
+/* ============================== */
+/* INPUTS */
+/* ============================== */
+
+.viva-input-black,
+.viva-textarea {
+
+  background:
+    #252525;
+
+  border:
+    1px solid #444;
+
+  color:
+    #fff;
+
+  width:
+    100%;
+
+  padding:
+    14px 16px;
+
+  border-radius:
+    10px;
+
+  outline:
+    none;
+
+  transition:
+    all .3s ease;
+
+  font-size:
+    .95rem;
+
+}
+
+
+.viva-input-black:focus,
+.viva-textarea:focus {
+
+  border-color:
+    #FFD700;
+
+  background:
+    #2a2a2a;
+
+  box-shadow:
+    0 0 0 3px
+    rgba(
+      255,
+      215,
+      0,
+      .1
+    );
+
+}
+
+
+/* ============================== */
+/* BOTONES */
+/* ============================== */
+
+.btn-viva-white,
+.btn-action-white {
+
+  background:
+    #fff;
+
+  color:
+    #121212;
+
+  border:
+    none;
+
+  font-weight:
+    700;
+
+  padding:
+    12px 20px;
+
+  border-radius:
+    10px;
+
+  cursor:
+    pointer;
+
+  text-transform:
+    uppercase;
+
+  font-size:
+    .8rem;
+
+  letter-spacing:
+    .5px;
+
+  transition:
+    all .2s ease;
+
+}
+
+
+.btn-viva-white:hover,
+.btn-action-white:hover {
+
+  transform:
+    translateY(-2px);
+
+  box-shadow:
+    0 5px 15px
+    rgba(
+      255,
+      255,
+      255,
+      .2
+    );
+
+}
+
+
+.btn-green-viva {
+
+  background:
+    linear-gradient(
+      90deg,
+      #28a745,
+      #218838
+    );
+
+  color:
+    #fff;
+
+  border:
+    none;
+
+  font-weight:
+    700;
+
+  padding:
+    14px;
+
+  border-radius:
+    10px;
+
+  cursor:
+    pointer;
+
+  transition:
+    all .3s;
+
+  font-size:
+    .9rem;
+
+  text-transform:
+    uppercase;
+
+  letter-spacing:
+    1px;
+
+}
+
+
+.btn-green-viva:hover {
+
+  transform:
+    translateY(-2px);
+
+  box-shadow:
+    0 8px 25px
+    rgba(
+      40,
+      167,
+      69,
+      .3
+    );
+
+}
+
+
+/* ============================== */
+/* MODAL */
+/* ============================== */
+
+.viva-modal-overlay {
+
+  position:
+    fixed;
+
+  inset:
+    0;
+
+  width:
+    100%;
+
+  height:
+    100%;
+
+  background:
+    rgba(
+      0,
+      0,
+      0,
+      .7
+    );
+
+  backdrop-filter:
+    blur(8px);
+
+  display:
+    flex;
+
+  justify-content:
+    center;
+
+  align-items:
+    center;
+
+  z-index:
+    2000;
+
+}
+
+
+.viva-modal-card {
+
+  background:
+    #1e1e1e;
+
+  padding:
+    40px;
+
+  border-radius:
+    20px;
+
+  border:
+    1px solid
+    #FFD700;
+
+  width:
+    500px;
+
+  box-shadow:
+    0 20px 50px
+    rgba(
+      0,
+      0,
+      0,
+      .5
+    );
+
+}
+
+
+.close-viva {
+
+  border:
+    none;
+
+  background:
+    transparent;
+
+  color:
+    #fff;
+
+  font-size:
+    2rem;
+
+  line-height:
+    1;
+
+  cursor:
+    pointer;
+
+}
+
+
+.btn-modal-send {
+
+  background:
+    #FFD700;
+
+  border:
+    none;
+
+  color:
+    #000;
+
+  font-weight:
+    700;
+
+  padding:
+    12px;
+
+  border-radius:
+    10px;
+
+}
+
+
+/* ============================== */
+/* UTILIDADES */
+/* ============================== */
+
+.text-warning {
+
+  color:
+    #FFD700 !important;
+
+}
+
+
+.text-secondary {
+
+  color:
+    #a0a0a0 !important;
+
+}
+
+
+.small {
+
+  font-size:
+    .9rem !important;
+
+}
+
+
+hr {
+
+  border-color:
+    rgba(
+      255,
+      255,
+      255,
+      .1
+    );
+
+}
+
+
+/* ============================== */
+/* RESPONSIVE */
+/* ============================== */
+
+@media (
+  max-width: 768px
+) {
+
+  .main-content-viva {
+
+    padding:
+      1rem !important;
+
+  }
+
+
+  header {
+
+    gap:
+      1rem;
+
+    flex-wrap:
+      wrap;
+
+  }
+
+
+  .viva-modal-card {
+
+    width:
+      calc(100% - 30px);
+
+    padding:
+      25px;
+
+  }
+
+}
+/* ==========================================
+   TAREA 7 - DIRECTOR
+   DETALLE DE SOLICITUD
+   ========================================== */
+
+/* BOTÓN DE TEMA: MODO OSCURO */
+
+#btnAlternarTema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 14px;
+  background: #171717;
+  color: #ffd600;
+  border: 1px solid #ffd600;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#btnAlternarTema:hover {
+  background: #333333;
+}
+
+html[data-tema="claro"] #btnAlternarTema {
+  background: #fff0bf;
+  color: #674900;
+  border-color: #b78a18;
+}
+
+html[data-tema="claro"] #btnAlternarTema:hover {
+  background: #ffe49a;
+}
+
+/* FONDO GENERAL */
+
+html[data-tema="claro"] body,
+html[data-tema="claro"] .admin-container,
+html[data-tema="claro"] .main-content-viva {
+  background: #edece7;
+  color: #252525;
+}
+
+/* TARJETAS PRINCIPALES */
+
+html[data-tema="claro"] .info-card-wireframe {
+  background: #faf9f5;
+  color: #252525;
+  border: 1px solid #d4cfc2;
+  box-shadow: 0 4px 14px rgba(55,45,20,0.07);
+}
+
+html[data-tema="claro"] .info-card-wireframe:hover {
+  border-color: #c99e00;
+  box-shadow: 0 8px 20px rgba(55,45,20,0.12);
+}
+
+/* TEXTOS Y DATOS DEL EXPEDIENTE */
+
+html[data-tema="claro"] .main-content-viva .text-white,
+html[data-tema="claro"] .info-card-wireframe .text-white,
+html[data-tema="claro"] .assigned-details .text-white {
+  color: #252525 !important;
+}
+
+html[data-tema="claro"] .text-warning {
+  color: #765300 !important;
+}
+
+html[data-tema="claro"] .text-secondary {
+  color: #525252 !important;
+}
+
+html[data-tema="claro"] .text-info {
+  color: #155e75 !important;
+}
+
+html[data-tema="claro"] .text-success {
+  color: #187443 !important;
+}
+
+html[data-tema="claro"] .text-danger {
+  color: #b91c1c !important;
+}
+
+/* DATOS GENERADOS DINÁMICAMENTE */
+
+html[data-tema="claro"] #datosSolicitante,
+html[data-tema="claro"] #datosInvitado,
+html[data-tema="claro"] #datosApoderado,
+html[data-tema="claro"] #datosConciliador {
+  color: #252525;
+}
+
+/* APODERADO */
+
+html[data-tema="claro"] #seccionApoderado > div {
+  background: #fff4df !important;
+  border-left-color: #b78a18 !important;
+}
+
+/* ESTADOS DEL EXPEDIENTE */
+
+html[data-tema="claro"] .status-pill-fixed {
+  background: #ffd600;
+  color: #171717;
+  box-shadow: none;
+}
+
+html[data-tema="claro"] .badge.bg-warning {
+  background: #ffd600 !important;
+  color: #171717 !important;
+}
+
+/* CAMPOS Y SELECTORES */
+
+html[data-tema="claro"] .viva-input-black,
+html[data-tema="claro"] .viva-textarea {
+  background: #ffffff;
+  color: #252525;
+  border: 1px solid #aa842d;
+  color-scheme: light;
+}
+
+html[data-tema="claro"] .viva-input-black:focus,
+html[data-tema="claro"] .viva-textarea:focus {
+  background: #ffffff;
+  color: #252525;
+  border-color: #765300;
+  box-shadow: 0 0 0 3px rgba(168,121,0,0.2);
+}
+
+html[data-tema="claro"] .viva-textarea::placeholder {
+  color: #596273;
+  opacity: 1;
+}
+
+/* PLACEHOLDER EN MODO OSCURO */
+
+html[data-tema="oscuro"] .viva-textarea::placeholder {
+  color: #aeb7c2;
+  opacity: 1;
+}
+
+/* VOLVER Y DESCARGAR FORMATOS */
+
+html[data-tema="claro"] .btn-viva-white {
+  background: #fff4cf;
+  color: #674900;
+  border: 1px solid #b78a18;
+}
+
+html[data-tema="claro"] .btn-viva-white:hover {
+  background: #ffe49a;
+  color: #4d3700;
+}
+
+html[data-tema="claro"] #btnDni {
+  background: #fff4cf !important;
+  color: #674900 !important;
+  border-color: #b78a18 !important;
+}
+
+/* ACCIONES DE APROBACIÓN */
+
+html[data-tema="claro"] #btnAprobar {
+  background: #187443;
+  color: #ffffff;
+  border: 1px solid #146c3d;
+}
+
+html[data-tema="claro"] #btnAprobar:hover {
+  background: #145c35;
+  color: #ffffff;
+}
+
+html[data-tema="claro"] #btnObservar {
+  background: #ffd600;
+  color: #171717;
+  border: 1px solid #c99e00;
+}
+
+html[data-tema="claro"] #btnObservar:hover {
+  background: #f5c900;
+  color: #171717;
+}
+
+html[data-tema="claro"] #btnRechazar {
+  background: #b91c1c;
+  color: #ffffff;
+  border: 1px solid #991b1b;
+}
+
+html[data-tema="claro"] #btnRechazar:hover {
+  background: #991b1b;
+  color: #ffffff;
+}
+
+/* DESIGNACIÓN DE CONCILIADOR */
+
+html[data-tema="claro"] .assigned-details {
+  background: #fff4df;
+  color: #252525;
+  border: 1px dashed #b78a18;
+}
+
+html[data-tema="claro"] #btnAsignar {
+  background: #187443;
+  color: #ffffff;
+}
+
+html[data-tema="claro"] #btnAsignar:hover {
+  background: #145c35;
+  color: #ffffff;
+}
+
+html[data-tema="claro"] #conciliadorAsignado {
+  background: #e7f6ec !important;
+  border-color: #187443 !important;
+  color: #166534;
+}
+
+/* MODAL DE OBSERVACIÓN */
+
+html[data-tema="claro"] .viva-modal-overlay {
+  background: rgba(40,35,20,0.58);
+}
+
+html[data-tema="claro"] .viva-modal-card {
+  background: #faf9f5;
+  color: #252525;
+  border: 1px solid #b78a18;
+  box-shadow: 0 12px 35px rgba(40,35,20,0.22);
+}
+
+html[data-tema="claro"] .close-viva {
+  color: #674900;
+}
+
+html[data-tema="claro"] .close-viva:hover {
+  color: #252525;
+}
+
+html[data-tema="claro"] .btn-modal-send {
+  background: #ffd600;
+  color: #171717;
+  border: 1px solid #c99e00;
+}
+
+html[data-tema="claro"] .btn-modal-send:hover {
+  background: #f5c900;
+}
+
+/* ERRORES */
+
+html[data-tema="claro"] #mensajeError {
+  background: #fff1f2;
+  color: #881337;
+  border: 1px solid #be123c;
+}
+
+/* LÍNEAS DIVISORIAS */
+
+html[data-tema="claro"] hr {
+  border-color: #d4cfc2 !important;
+  opacity: 1;
+}
+
+/* ACCESIBILIDAD */
+
+#btnAlternarTema:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+html[data-tema="claro"] button:focus-visible,
+html[data-tema="claro"] a:focus-visible,
+html[data-tema="claro"] select:focus-visible,
+html[data-tema="claro"] textarea:focus-visible {
+  outline: 3px solid #252525 !important;
+  outline-offset: 3px;
+}
+
+/* DISEÑO ADAPTABLE */
+
+.controles-detalle {
+  justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+  .controles-detalle {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .main-content-viva {
+    padding: 16px !important;
+  }
+
+  #btnFormatoAPDF,
+  #btnFormatoAWord {
+    margin-bottom: 8px;
+  }
+
+  .viva-modal-card {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+}
+</style>
+
+
+<script>
+  import { iniciarConexionGlobal } from '../../../utils/conexion-global.js';
+
+  iniciarConexionGlobal();
+</script>
+
+<ModalSistema />
+
+<script>
+  import { mostrarModalSistema } from '../../../utils/modal-sistema.js';
+  Object.assign(window, { mostrarModalSistema });
+</script>
+</body>
+</html>

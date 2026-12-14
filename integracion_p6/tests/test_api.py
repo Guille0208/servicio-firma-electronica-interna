@@ -1,5 +1,5 @@
 """Pruebas de la PASARELA, con un servidor TCP SIMULADO.
-No prueban OpenSSL, Ed25519 real ni la conexión con G2/G10.
+No prueban OpenSSL, Ed25519 real ni la conexión con G10.
 """
 import base64
 import hashlib
@@ -12,8 +12,8 @@ from urllib.request import Request, urlopen
 
 from integracion_p6.api import Config, MAX_FILE, P6Server
 
-TOKEN_G2 = "g2_" + "a" * 50
 TOKEN_G10 = "g10_" + "b" * 50
+CLAVE_G10 = "edge_" + "c" * 50
 
 
 class FakeSigner(socketserver.StreamRequestHandler):
@@ -42,7 +42,7 @@ class TestsPasarela(unittest.TestCase):
         cls.fake.daemon_threads = True
         cls.fake_thread = threading.Thread(target=cls.fake.serve_forever, daemon=True)
         cls.fake_thread.start()
-        cls.conf = Config("127.0.0.1", 0, "127.0.0.1", cls.fake.server_address[1], TOKEN_G2, TOKEN_G10)
+        cls.conf = Config("127.0.0.1", 0, "127.0.0.1", cls.fake.server_address[1], TOKEN_G10, CLAVE_G10)
         cls.api = P6Server(cls.conf)
         cls.api_thread = threading.Thread(target=cls.api.serve_forever, daemon=True)
         cls.api_thread.start()
@@ -53,9 +53,9 @@ class TestsPasarela(unittest.TestCase):
         cls.api.shutdown(); cls.api.server_close()
         cls.fake.shutdown(); cls.fake.server_close()
 
-    def request(self, ruta, objeto=None, token=TOKEN_G2, ctype="application/json", metodo=None):
+    def request(self, ruta, objeto=None, token=TOKEN_G10, ctype="application/json", metodo=None):
         body = None if objeto is None else json.dumps(objeto).encode()
-        headers = {"Authorization": "Bearer " + token}
+        headers = {"Authorization": "Bearer " + token, "X-P6-Edge-Key": CLAVE_G10}
         if body is not None:
             headers["Content-Type"] = ctype
         req = Request(self.url + ruta, data=body, headers=headers, method=metodo)
@@ -69,12 +69,12 @@ class TestsPasarela(unittest.TestCase):
         code, body = self.request("/api/v1/health")
         self.assertEqual((code, body["firmad_tcp"]), (200, "reachable"))
 
-    def test_02_firma_y_verificacion_g2(self):
-        datos = base64.b64encode(b"contrato de prueba").decode()
-        code, firmado = self.request("/api/v1/sign", {"request_id":"g2-1", "data_b64": datos})
+    def test_02_firma_y_verificacion_g10(self):
+        datos = base64.b64encode(b"documento de prueba").decode()
+        code, firmado = self.request("/api/v1/sign", {"request_id":"g10-1", "data_b64": datos})
         self.assertEqual(code, 200)
         self.assertEqual(firmado["status"], "OK")
-        code, verificado = self.request("/api/v1/verify", {"request_id":"g2-2", "data_b64": datos,
+        code, verificado = self.request("/api/v1/verify", {"request_id":"g10-2", "data_b64": datos,
                                                             "signature_b64": firmado["signature_b64"]})
         self.assertEqual(code, 200)
         self.assertTrue(verificado["valid"])
@@ -118,7 +118,7 @@ class TestsPasarela(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertEqual(len(base64.b64decode(firmado["signature_b64"])), 64)
 
-    def test_11_archivo_mayor_720kib(self):
+    def test_11_archivo_mayor_al_limite(self):
         datos = base64.b64encode(b"x" * (MAX_FILE + 1)).decode()
         code, data = self.request("/api/v1/sign", {"request_id":"grande", "data_b64":datos})
         self.assertEqual((code, data["code"]), (413, "TOO_LARGE"))

@@ -1,0 +1,208 @@
+/* PASO 636: MODOS DE ACCESIBILIDAD */
+
+/* ALTO CONTRASTE */
+html[data-accesibilidad="alto-contraste"] {
+  color-scheme: dark;
+}
+
+html[data-accesibilidad="alto-contraste"] body {
+  background-color: #000 !important;
+  color: #fff !important;
+}
+
+html[data-accesibilidad="alto-contraste"] :is(
+  .card,
+  .glass-card,
+  .modal-content,
+  .form-control,
+  .form-select,
+  textarea,
+  input:not([type="checkbox"]):not([type="radio"])
+) {
+  border-color: #fff !important;
+}
+
+html[data-accesibilidad="alto-contraste"] :is(
+  button,
+  a,
+  input,
+  select,
+  textarea
+):focus-visible {
+  outline: 3px solid #ffff00 !important;
+  outline-offset: 3px;
+}
+
+html[data-accesibilidad="alto-contraste"] .text-secondary,
+html[data-accesibilidad="alto-contraste"] .text-muted {
+  color: #ededed !important;
+}
+
+html[data-accesibilidad="alto-contraste"] .badge.bg-secondary {
+  background-color: #454545 !important;
+  border: 1px solid #fff;
+  color: #fff !important;
+}
+
+/* COLORES ACCESIBLES: PALETA DISTINGUIBLE */
+html[data-accesibilidad="colores-accesibles"] .badge.bg-success {
+  background-color: #0072b2 !important;
+  color: #fff !important;
+}
+
+html[data-accesibilidad="colores-accesibles"] .badge.bg-danger {
+  background-color: #d55e00 !important;
+  color: #fff !important;
+}
+
+html[data-accesibilidad="colores-accesibles"] .badge.bg-warning {
+  background-color: #f0e442 !important;
+  color: #111 !important;
+}
+
+html[data-accesibilidad="colores-accesibles"] .badge.bg-info {
+  background-color: #56b4e9 !important;
+  color: #111 !important;
+}
+
+html[data-accesibilidad="colores-accesibles"] .badge.bg-primary {
+  background-color: #7b4ab2 !important;
+  color: #fff !important;
+}
+
+html[data-accesibilidad="colores-accesibles"] :is(
+  button,
+  a,
+  input,
+  select,
+  textarea
+):focus-visible {
+  outline: 3px solid #56b4e9 !important;
+  outline-offset: 3px;
+}
+
+
+/* PASO 643: COLORES DALTONISMO */
+
+/* Estados positivos: azul */
+html[data-accesibilidad="colores-accesibles"] .badge.bg-success,
+html[data-accesibilidad="colores-accesibles"] .table .badge.bg-success {
+  background-color: #0072b2 !important;
+  color: #ffffff !important;
+}
+
+/* Estados negativos: naranja */
+html[data-accesibilidad="colores-accesibles"] .badge.bg-danger,
+html[data-accesibilidad="colores-accesibles"] .table .badge.bg-danger {
+  background-color: #d55e00 !important;
+  color: #ffffff !important;
+}
+
+/* Estados pendientes: amarillo */
+html[data-accesibilidad="colores-accesibles"] .badge.bg-warning {
+  background-color: #f0e442 !important;
+  color: #111111 !important;
+}
+
+/* Estados programados: violeta distinguible */
+html[data-accesibilidad="colores-accesibles"] .badge.bg-primary {
+  background-color: #7856b8 !important;
+  color: #ffffff !important;
+}
+
+/* Estados informativos: celeste */
+html[data-accesibilidad="colores-accesibles"] .badge.bg-info {
+  background-color: #56b4e9 !important;
+  color: #111111 !important;
+}
+
+/* Refuerzo del contorno de las etiquetas */
+html[data-accesibilidad="colores-accesibles"] .badge {
+  border: 1px solid currentColor;
+  font-weight: 700;
+}
+
+
+/* PASO 645: PALETA DALTONISMO VISIBLE */
+
+/* Colores alternativos del sistema */
+html[data-accesibilidad="colores-accesibles"] {
+  --ev-accesible-azul: #0072b2;
+  --ev-accesible-turquesa: #007c91;
+  --ev-accesible-naranja: #d55e00;
+  --ev-accesible-amarillo: #f0e442;
+}
+
+/* Fondo principal: diferenciacion visual del modo */
+html[data-accesibilidad="colores-accesibles"][data-tema="oscuro"] body,
+html[data-accesibilidad="colores-accesibles"][data-tema="oscuro"] .admin-container {
+  background-color: #10283a !important;
+}
+
+html[data-accesibilidad="colores-accesibles"][data-tema="claro"] body,
+html[data-accesibilidad="colores-accesibles"][data-tema="claro"] .admin-container {
+  background-color: #e9f4f7 !important;
+}
+
+/* Cabeceras de tablas */
+html[data-accesibilidad="colores-accesibles"] .table thead,
+html[data-accesibilidad="colores-accesibles"] table thead {
+  background-color: #007c91 !important;
+}
+
+html[data-accesibilidad="colores-accesibles"] .table thead th,
+html[data-accesibilidad="colores-accesibles"] table thead th {
+  background-color: #007c91 !important;
+  color: #ffffff !important;
+  border-color: #56b4e9 !important;
+}
+
+/* Botones principales */
+html[data-accesibilidad="colores-accesibles"] .btn-primary,
+html[data-accesibilidad="colores-accesibles"] .bg-primary {
+  background-color: #0072b2 !important;
+  border-color: #0072b2 !important;
+  color: #ffffff !important;
+}
+
+html[data-accesibilidad="colores-accesibles"] .btn-success,
+html[data-accesibilidad="colores-accesibles"] .bg-success {
+  background-color: #0072b2 !important;
+  border-color: #0072b2 !important;
+  color: #ffffff !important;
+}
+
+html[data-accesibilidad="colores-accesibles"] .btn-danger,
+html[data-accesibilidad="colores-accesibles"] .bg-danger {
+  background-color: #d55e00 !important;
+  border-color: #d55e00 !important;
+  color: #ffffff !important;
+}
+
+html[data-accesibilidad="colores-accesibles"] .btn-info,
+html[data-accesibilidad="colores-accesibles"] .bg-info {
+  background-color: #56b4e9 !important;
+  border-color: #56b4e9 !important;
+  color: #111111 !important;
+}
+
+/* Colores semanticos de texto */
+html[data-accesibilidad="colores-accesibles"] .text-success {
+  color: #56b4e9 !important;
+}
+
+html[data-accesibilidad="colores-accesibles"] .text-danger {
+  color: #ffad6b !important;
+}
+
+/* Indicadores de actividad */
+html[data-accesibilidad="colores-accesibles"] .perfil-punto-viva,
+html[data-accesibilidad="colores-accesibles"] .perfil-secretario-punto {
+  background-color: #56b4e9 !important;
+}
+
+/* Resaltar el control de apariencia */
+html[data-accesibilidad="colores-accesibles"] #btnAlternarTema {
+  border-color: #56b4e9 !important;
+  box-shadow: inset 0 0 0 1px #56b4e9;
+}
