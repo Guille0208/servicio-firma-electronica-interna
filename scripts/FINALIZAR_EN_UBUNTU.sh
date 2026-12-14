@@ -100,7 +100,7 @@ case "${1:-}" in
  --zip-classroom)
    revisar_repo; cd "$REPO"
    [[ -z "$(git status --porcelain)" ]] || { echo 'DETENIDO: repo con cambios sin commit' >&2; exit 2; }
-   for f in src/firmad.c docs/Informe_Tecnico_P6_G10_UNAMBA.pdf slides/P6_Sustentacion_G10_UNAMBA.pdf scripts/setup.sh systemd/p6-api.service integraciones/G10/backend-node/src/services/p6.service.js; do
+   for f in src/firmad.c docs/Informe_Tecnico.pdf slides/Sustentacion.pdf scripts/setup.sh systemd/p6-api.service integraciones/G10/backend-node/src/services/p6.service.js; do
      git ls-files --error-unmatch "$f" >/dev/null 2>&1 || { echo "FALTA ARCHIVO VERSIONADO: $f" >&2; exit 3; }
    done
    secretos="$(git ls-files | grep -Ei '(^|/)(\.env$|\.env\.p6$|clave_g10\.txt$|clave_g2\.txt$|private\.pem$|.*\.key$)' || true)"

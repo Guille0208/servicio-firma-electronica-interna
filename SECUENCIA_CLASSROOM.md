@@ -11,13 +11,13 @@ La guía oficial Proyectos_SO.pdf pide dos elementos para la entrega digital y u
    - README.md contiene el manual.
    - docs/ contiene la versión PDF del informe y las evidencias de Ubuntu.
    - slides/ contiene las diapositivas PPTX y PDF.
-3. En la tarea Proyecto Final de Classroom adjuntar la URL pública que apunta a esa revisión y el archivo P6_G10_Entrega_Verificada.zip. Abrir ambos adjuntos antes de entregar. El archivo digital contiene el mismo informe que debe imprimirse.
+3. En la tarea Proyecto Final de Classroom adjuntar la URL pública que apunta a esa revisión y el archivo Firma_Electronica.zip. Abrir ambos adjuntos antes de entregar. El archivo digital contiene el mismo informe que debe imprimirse.
 
 El PDF fija como fecha de entrega digital el 13 de diciembre de 2026 a las 23:59. La validación final registrada se completó el 14 de diciembre. La aceptación de una entrega posterior depende del estado de la tarea en Classroom.
 
 ## B. Informe impreso
 
-Imprimir docs/Informe_Tecnico_P6_G10_UNAMBA.pdf. La carátula y las ocho secciones siguen el orden de la guía. El informe incluye la comparación de Express, la recuperación de P6, las conclusiones y el enlace al repositorio.
+Imprimir docs/Informe_Tecnico.pdf. La carátula y las ocho secciones siguen el orden de la guía. El informe incluye la comparación de Express, la recuperación de P6, las conclusiones y el enlace al repositorio.
 
 ## C. Sustentación
 
